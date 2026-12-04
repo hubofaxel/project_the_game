@@ -12,7 +12,6 @@ const SAVE_FILE_PATH = "user://save_data.json"
 
 # Public variables
 var current_level: int = 1
-var total_score: int = 0
 var player_lives: int = 3
 var settings: Dictionary = {
 	"music_volume": 0.8,
@@ -61,7 +60,6 @@ func reset_game() -> void:
 	Reset the game state
 	"""
 	current_level = 1
-	total_score = 0
 	player_lives = 3
 	_is_game_over = false
 	
@@ -69,12 +67,6 @@ func reset_game() -> void:
 		pause_game(false)
 	
 	game_reset.emit()
-
-func add_score(points: int) -> void:
-	"""
-	Add points to the total score
-	"""
-	total_score += points
 
 func lose_life() -> bool:
 	"""

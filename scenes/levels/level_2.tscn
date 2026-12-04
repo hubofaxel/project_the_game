@@ -1,0 +1,134 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" uid="uid://cydsdxwi42pv" path="res://scripts/levels/level_base.gd" id="1_rjnmv"]
+
+[ext_resource type="PackedScene" path="res://scenes/collectibles/coin.tscn" id="2_coin"]
+
+[ext_resource type="PackedScene" path="res://scenes/levels/side_wall.tscn" id="wall"]
+
+[ext_resource type="PackedScene" path="res://scenes/levels/level_3.tscn" id="next"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_e8g7t"]
+size = Vector2(1280, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_platform"]
+size = Vector2(200, 20)
+
+[node name="Level2" type="Node2D"]
+script = ExtResource("1_rjnmv")
+level_name = "Level 2"
+next_level = ExtResource("next")
+
+[node name="TutorialHint" type="Label" parent="."]
+offset_left = 240.0
+offset_top = 24.0
+offset_right = 1040.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 28
+text = "W to jump"
+horizontal_alignment = 1
+
+[node name="PlayerSpawn" type="Marker2D" parent="."]
+position = Vector2(1180, 610)
+
+[node name="Collectibles" type="Node2D" parent="."]
+
+[node name="Coin1" parent="Collectibles" instance=ExtResource("2_coin")]
+position = Vector2(980, 508)
+
+[node name="Coin2" parent="Collectibles" instance=ExtResource("2_coin")]
+position = Vector2(730, 408)
+
+[node name="Coin3" parent="Collectibles" instance=ExtResource("2_coin")]
+position = Vector2(480, 308)
+
+[node name="Coin4" parent="Collectibles" instance=ExtResource("2_coin")]
+position = Vector2(230, 208)
+
+[node name="Ground" type="StaticBody2D" parent="."]
+position = Vector2(640, 700)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground"]
+shape = SubResource("RectangleShape2D_e8g7t")
+
+[node name="ColorRect" type="ColorRect" parent="Ground"]
+offset_left = -640.0
+offset_top = -20.0
+offset_right = 640.0
+offset_bottom = 20.0
+color = Color(0.2, 0.2, 0.2, 1)
+
+[node name="Platforms" type="Node2D" parent="."]
+
+[node name="Platform1" type="StaticBody2D" parent="Platforms"]
+position = Vector2(980, 550)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/Platform1"]
+shape = SubResource("RectangleShape2D_platform")
+
+[node name="ColorRect" type="ColorRect" parent="Platforms/Platform1"]
+offset_left = -100.0
+offset_top = -10.0
+offset_right = 100.0
+offset_bottom = 10.0
+color = Color(0.4, 0.2, 0.1, 1)
+
+[node name="Platform2" type="StaticBody2D" parent="Platforms"]
+position = Vector2(730, 450)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/Platform2"]
+shape = SubResource("RectangleShape2D_platform")
+
+[node name="ColorRect" type="ColorRect" parent="Platforms/Platform2"]
+offset_left = -100.0
+offset_top = -10.0
+offset_right = 100.0
+offset_bottom = 10.0
+color = Color(0.4, 0.2, 0.1, 1)
+
+[node name="Platform3" type="StaticBody2D" parent="Platforms"]
+position = Vector2(480, 350)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/Platform3"]
+shape = SubResource("RectangleShape2D_platform")
+
+[node name="ColorRect" type="ColorRect" parent="Platforms/Platform3"]
+offset_left = -100.0
+offset_top = -10.0
+offset_right = 100.0
+offset_bottom = 10.0
+color = Color(0.4, 0.2, 0.1, 1)
+
+[node name="Platform4" type="StaticBody2D" parent="Platforms"]
+position = Vector2(230, 250)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/Platform4"]
+shape = SubResource("RectangleShape2D_platform")
+
+[node name="ColorRect" type="ColorRect" parent="Platforms/Platform4"]
+offset_left = -100.0
+offset_top = -10.0
+offset_right = 100.0
+offset_bottom = 10.0
+color = Color(0.4, 0.2, 0.1, 1)
+
+[node name="Exit" type="Area2D" parent="."]
+position = Vector2(80, 200)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exit"]
+position = Vector2(0, -20)
+scale = Vector2(0.05, 1)
+shape = SubResource("RectangleShape2D_e8g7t")
+
+[node name="ColorRect" type="ColorRect" parent="Exit"]
+offset_left = -32.0
+offset_top = -40.0
+offset_right = 32.0
+color = Color(0, 0.8, 0, 1)
+
+
+[node name="LeftWall" parent="." instance=ExtResource("wall")]
+position = Vector2(6, 0)
+
+[node name="RightWall" parent="." instance=ExtResource("wall")]
+position = Vector2(1274, 0)

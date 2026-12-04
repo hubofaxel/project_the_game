@@ -1,0 +1,90 @@
+[gd_scene format=3 uid="uid://brhqr5vfwapu5"]
+
+[ext_resource type="Script" uid="uid://cydsdxwi42pv" path="res://scripts/levels/level_base.gd" id="1_rjnmv"]
+[ext_resource type="PackedScene" path="res://scenes/collectibles/coin.tscn" id="2_coin"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/spikes.tscn" id="spikes"]
+[ext_resource type="PackedScene" path="res://scenes/levels/side_wall.tscn" id="wall"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_e8g7t"]
+size = Vector2(1280, 40)
+
+[node name="Level3" type="Node2D" unique_id=1945172813]
+script = ExtResource("1_rjnmv")
+level_name = "Level 3"
+
+[node name="TutorialHint" type="Label" parent="." unique_id=2052930526]
+offset_left = 240.0
+offset_top = 24.0
+offset_right = 1040.0
+theme_override_font_sizes/font_size = 28
+text = "Don't Hit the Spikes"
+horizontal_alignment = 1
+
+[node name="PlayerSpawn" type="Marker2D" parent="." unique_id=172666086]
+position = Vector2(64, 640)
+
+[node name="Collectibles" type="Node2D" parent="." unique_id=1359242115]
+
+[node name="Coin1" parent="Collectibles" unique_id=1998349497 instance=ExtResource("2_coin")]
+position = Vector2(314, 516)
+
+[node name="Coin2" parent="Collectibles" unique_id=1847396271 instance=ExtResource("2_coin")]
+position = Vector2(565, 508)
+
+[node name="Coin3" parent="Collectibles" unique_id=1762145740 instance=ExtResource("2_coin")]
+position = Vector2(792, 512)
+
+[node name="Coin4" parent="Collectibles" unique_id=927177004 instance=ExtResource("2_coin")]
+position = Vector2(998, 517)
+
+[node name="Ground" type="StaticBody2D" parent="." unique_id=1514154014]
+position = Vector2(640, 700)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground" unique_id=1293131813]
+shape = SubResource("RectangleShape2D_e8g7t")
+
+[node name="ColorRect" type="ColorRect" parent="Ground" unique_id=311417639]
+offset_left = -640.0
+offset_top = -20.0
+offset_right = 640.0
+offset_bottom = 20.0
+color = Color(0.2, 0.2, 0.2, 1)
+
+[node name="Platforms" type="Node2D" parent="." unique_id=2135525013]
+
+[node name="Exit" type="Area2D" parent="." unique_id=1643101865]
+position = Vector2(1220, 680)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exit" unique_id=77804208]
+position = Vector2(0, -20)
+scale = Vector2(0.05, 1)
+shape = SubResource("RectangleShape2D_e8g7t")
+
+[node name="ColorRect" type="ColorRect" parent="Exit" unique_id=979419728]
+offset_left = -32.0
+offset_top = -40.0
+offset_right = 32.0
+color = Color(0, 0.8, 0, 1)
+
+[node name="LeftWall" parent="." unique_id=1698164843 instance=ExtResource("wall")]
+position = Vector2(6, 0)
+
+[node name="RightWall" parent="." unique_id=162482438 instance=ExtResource("wall")]
+position = Vector2(1274, 0)
+
+[node name="Spikes" parent="." unique_id=542073291 instance=ExtResource("spikes")]
+position = Vector2(950, 681)
+
+[node name="Spikes2" parent="." unique_id=1556416979 instance=ExtResource("spikes")]
+position = Vector2(743, 676)
+
+[node name="Spikes3" parent="." unique_id=158506069 instance=ExtResource("spikes")]
+position = Vector2(506, 676)
+
+[node name="Spikes4" parent="." unique_id=678650619 instance=ExtResource("spikes")]
+position = Vector2(266, 678)
+
+[connection signal="body_entered" from="Spikes" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Spikes2" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Spikes3" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Spikes4" to="." method="_on_spikes_entered"]

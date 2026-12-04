@@ -1,67 +1,80 @@
 # Project_the_Game
 
-A 2D platformer with some 3D aspects, developed using Godot Engine 4.4.
+A hobby 2D platformer with a retro aesthetic and plans for some 3D elements.
+Three tutorial levels teach movement, jumping, and avoiding spikes. Collect every
+coin to open the exit. Spike deaths and resets return you to the current level’s
+spawn and restore its coins. Replay completed levels from the pause menu.
 
-## Project Overview
+## Development environment
 
-- **Genre**: 2D Platformer with some 3D aspects
-- **Art Style**: Retro pixelated aesthetic
-- **Platform**: PC
-- **Engine**: Godot Engine 4.4
+Tested with **Godot 4.7.2 standard (GDScript)**, **VS Code 1.149.0**, and
+**Godot Tools 2.7.1** on Apple Silicon macOS. The required engine version is
+recorded in `.godot-version` and checked by the development commands.
+Python 3.9+ runs the validation helper; there are no pip, npm, .NET, or third-party
+Godot dependencies to install. VS Code is optional; Godot includes a script editor.
 
-See the [Game Design Document](AIProjectDocs/GameDesignDocument.md) for more details.
+### macOS setup
 
-## Development Setup
-
-### Requirements
-
-- Godot Engine 4.4 or later
-- Visual Studio Code with Godot Tools extension
-
-### Setup Instructions
-
-1. Clone this repository
-2. Open the project folder in VS Code
-3. Ensure VS Code is configured for Godot development (see [VS Code Setup Guide](AIProjectDocs/VSCodeGodotSetup.md))
-4. Open the project in Godot Editor at least once to generate necessary project files
-
-### Development Workflow
-
-This project uses a dual-editor workflow:
-- **Godot Editor**: For scene composition, visual elements, and testing
-- **VS Code**: For script editing and version control
-
-See the [VS Code Setup Guide](AIProjectDocs/VSCodeGodotSetup.md) for detailed workflow instructions.
-
-## Project Structure
-
-The project follows a standard Godot project structure:
-
-```
-project_root/
-├── assets/
-│   ├── audio/
-│   ├── images/
-│   └── ...
-├── scenes/
-├── scripts/
-└── ...
+```sh
+brew bundle --file=Brewfile
+code --install-extension geequlim.godot-tools
+python3 tools/dev.py check
+code project_the_game.code-workspace
+python3 tools/dev.py editor
 ```
 
-For more details, see the [Godot Project Structure](AIProjectDocs/GodotProjectStructure.md) documentation.
+Homebrew installs its current stable version. If that is newer than the tested
+version, install 4.7.2 from the [official archive](https://godotengine.org/download/archive/4.7.2-stable/)
+and set `GODOT` to that executable, or validate an intentional engine upgrade and
+update `.godot-version`, the project feature version, and CI together.
+Do not bypass macOS security prompts; use the signed official build.
 
-## Coding Standards
+On Windows/Linux, install the same standard engine build and Python 3.9+.
+Put Godot on PATH as `godot`, or set `GODOT` to its executable for the helper.
+Set `godotTools.editorPath.godot4` in your VS Code **user settings** if needed;
+do not commit your machine's path to this repository. Windows may use `py -3`
+in place of `python3`.
 
-This project follows the GDScript coding standards outlined in the [GDScript Coding Standards](AIProjectDocs/GDScriptCodingStandards.md) document.
+## Daily commands
 
-## Documentation
+Run these from the repository root:
 
-All project documentation is available in the `AIProjectDocs` folder:
-- [Game Design Document](AIProjectDocs/GameDesignDocument.md)
-- [GDScript Coding Standards](AIProjectDocs/GDScriptCodingStandards.md)
-- [Godot Project Structure](AIProjectDocs/GodotProjectStructure.md)
-- [VS Code Setup for Godot](AIProjectDocs/VSCodeGodotSetup.md)
+| Command | Purpose |
+| --- | --- |
+| `python3 tools/dev.py editor` | Open the Godot editor |
+| `python3 tools/dev.py run` | Play the game |
+| `python3 tools/dev.py check` | Import assets, parse every script, run gameplay tests |
+| `code project_the_game.code-workspace` | Open the VS Code workspace |
 
-## License
+In VS Code, F5 runs the main scene with debugging. **Terminal → Run Task** offers
+Godot check/editor/run tasks. Keep the project open in Godot for language-server
+completion and diagnostics. Godot Tools supplies formatting; GDScript uses tabs.
 
-This project is a personal hobby project.
+Controls: A/D or Left/Right to move, W or Up to jump, Escape to pause/resume.
+The existing controller bindings use the D-pad/left stick. Controller behavior
+still needs a manual hardware check.
+
+## Validation and version control
+
+`tools/dev.py check` fails on engine errors even if Godot exits with status zero.
+Its smoke tests cover spawning, landing, movement, jumping, pause/resume, coin
+pickups, spike deaths, level transitions, resets, and saved replay unlocks. GitHub Actions runs the same checks when the
+workflow is pushed. Local checks do not replace visual playtesting.
+
+Keep `.gd.uid` and asset `.import` sidecars in Git; `.godot/` is generated and
+ignored. The development helper requires no extra Python packages. Export templates
+are not needed to edit or play; install matching 4.7.2 templates in Godot's template
+manager when preparing downloadable builds. Export presets are not configured yet.
+
+## Project layout
+
+- `scenes/`: main scene, player, coins, spikes, and tutorial levels.
+- `scripts/`: gameplay, UI, and audio/game-manager autoloads.
+- `assets/`: images and their import settings.
+- `tests/`: headless gameplay regression checks.
+- `tools/`: portable development commands.
+- `AIProjectDocs/`: design and development notes.
+
+See [the design document](AIProjectDocs/GameDesignDocument.md) for the broader
+vision and [editor setup](AIProjectDocs/VSCodeGodotSetup.md) for editor integration.
+Older design documents describe planned systems as well as the current prototype.

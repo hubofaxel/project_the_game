@@ -5,6 +5,8 @@ extends Node2D
 # Constants
 const PLAYER_SCENE = preload("res://scenes/characters/player.tscn")
 
+const REPLAY_LEVELS = [preload("res://scenes/levels/level_1.tscn"), preload("res://scenes/levels/level_2.tscn"), preload("res://scenes/levels/level_3.tscn")]
+
 # Exported variables
 @export var initial_level: PackedScene
 
@@ -13,7 +15,9 @@ var current_level: Node
 var player: PlayerController
 
 # Private variables
-var _score: int = 0
+var progress_path := "user://completed_levels.cfg"
+var _progress := ConfigFile.new()
+var _level_scene: PackedScene
 var _game_paused: bool = false
 
 # Onready variables
@@ -26,82 +30,62 @@ func _ready() -> void:
 	# Initialize the game
 	_pause_menu.visible = false
 	
-	# Connect UI signals
-	if _pause_menu.has_signal("resume_pressed"):
-		_pause_menu.resume_pressed.connect(_on_pause_menu_resume)
-	
-	if _pause_menu.has_signal("quit_pressed"):
-		_pause_menu.quit_pressed.connect(_on_pause_menu_quit)
-	
-	_load_initial_level()
-	_spawn_player()
+	if FileAccess.file_exists(progress_path):
+		if _progress.load(progress_path) != OK:
+			push_warning("Could not read completed levels")
+	for index in range(REPLAY_LEVELS.size()):
+		var button: Button = $UI/LevelsPanel/LevelRow.get_child(index)
+		button.pressed.connect(_replay_level.bind(index))
+	load_level(initial_level)
 
 func _process(_delta: float) -> void:
 	# Handle pause input
 	if Input.is_action_just_pressed("ui_cancel"):
-		_toggle_pause()
+		if $UI/LevelsPanel.visible:
+			_close_levels()
+		elif not _ui.game_over_panel.visible:
+			_toggle_pause()
 
 # Public methods
 func restart_game() -> void:
-	"""
-	Restart the current level
-	"""
-	_score = 0
-	_ui.update_score(_score)
-	
-	# Remove current level
-	if current_level != null:
-		current_level.queue_free()
-	
-	# Load initial level
-	_load_initial_level()
-	_spawn_player()
-	
-	# Unpause if paused
+	_ui.hide_game_over()
 	if _game_paused:
 		_toggle_pause()
-
-func add_score(points: int) -> void:
-	"""
-	Add points to the player's score
-	"""
-	_score += points
-	_ui.update_score(_score)
+	load_level(_level_scene)
 
 func load_level(level_scene: PackedScene) -> void:
-	"""
-	Load a new level
-	"""
-	# Remove current level
-	if current_level != null:
+	$UI/GameOverPanel/VBoxContainer/LevelsButton.hide()
+	if current_level:
+		_level_container.remove_child(current_level)
 		current_level.queue_free()
-	
-	# Instantiate and add the new level
+	_level_scene = level_scene
 	current_level = level_scene.instantiate()
 	_level_container.add_child(current_level)
-	
-	# Spawn player in the new level
+	current_level.coin_count_changed.connect(_ui.update_coins)
+	current_level.spike_death.connect(_restart_after_spikes.bind(current_level), CONNECT_DEFERRED)
+	current_level.level_completed.connect(_finish_level.bind(current_level), CONNECT_DEFERRED)
+	_ui.update_coins(0, current_level.coins_total)
 	_spawn_player()
 
-# Private methods
-func _load_initial_level() -> void:
-	"""
-	Load the initial level of the game
-	"""
-	if initial_level != null:
-		current_level = initial_level.instantiate()
-		_level_container.add_child(current_level)
+func _restart_after_spikes(level: Node) -> void:
+	if level == current_level:
+		restart_game()
+
+func _finish_level(level: Node) -> void:
+	if level != current_level or level.restarting:
+		return
+	_progress.set_value("completed", _level_scene.resource_path, true)
+	if _progress.save(progress_path) != OK:
+		push_warning("Could not save completed levels")
+	if level.next_level:
+		load_level(level.next_level)
 	else:
-		push_error("No initial level set!")
+		get_tree().paused = true
+		_game_paused = true
+		_ui.show_game_over("All levels complete!")
+		$UI/GameOverPanel/VBoxContainer/LevelsButton.show()
 
 func _spawn_player() -> void:
-	"""
-	Spawn the player at the spawn point
-	"""
-	# Remove existing player if any
-	if player != null:
-		player.queue_free()
-	
 	# Find spawn point in current level
 	var spawn_point = current_level.get_node_or_null("PlayerSpawn")
 	if spawn_point == null:
@@ -110,16 +94,10 @@ func _spawn_player() -> void:
 	# Instantiate player
 	player = PLAYER_SCENE.instantiate()
 	
-	# Set player position
+	player.player_died.connect(_on_player_died)
+	current_level.add_child(player)
 	if spawn_point != null:
 		player.global_position = spawn_point.global_position
-	
-	# Add player to the scene
-	current_level.add_child(player)
-	
-	# Connect player signals
-	player.health_changed.connect(_on_player_health_changed)
-	player.player_died.connect(_on_player_died)
 
 func _toggle_pause() -> void:
 	"""
@@ -130,19 +108,15 @@ func _toggle_pause() -> void:
 	_pause_menu.visible = _game_paused
 
 # Signal handlers
-func _on_player_health_changed(new_health: int) -> void:
-	"""
-	Handle player health changed signal
-	"""
-	_ui.update_health(new_health)
-
 func _on_player_died() -> void:
 	"""
 	Handle player death
 	"""
 	# Show game over screen after a short delay
-	await get_tree().create_timer(1.0).timeout
-	_ui.show_game_over()
+	var dead_player = weakref(player)
+	await get_tree().create_timer(1.0, false).timeout
+	if dead_player.get_ref() == player and is_instance_valid(player):
+		_ui.show_game_over()
 
 func _on_pause_menu_resume() -> void:
 	"""
@@ -155,3 +129,32 @@ func _on_pause_menu_quit() -> void:
 	Handle quit button pressed in pause menu
 	"""
 	get_tree().quit()
+
+func _open_levels() -> void:
+	for index in range(REPLAY_LEVELS.size()):
+		var button: Button = $UI/LevelsPanel/LevelRow.get_child(index)
+		button.disabled = not _has_beaten(index)
+		button.tooltip_text = "Beat this level to unlock replay." if button.disabled else "Replay level %d" % (index + 1)
+	_pause_menu.hide()
+	_ui.game_over_panel.hide()
+	$UI/LevelsPanel.show()
+	$UI/LevelsPanel/Back.grab_focus()
+
+func _has_beaten(index: int) -> bool:
+	return _progress.get_value("completed", REPLAY_LEVELS[index].resource_path, false) == true
+
+func _close_levels() -> void:
+	$UI/LevelsPanel.hide()
+	if current_level.completed:
+		_ui.game_over_panel.show()
+	else:
+		_pause_menu.show()
+		$UI/PauseMenu/VBoxContainer/LevelsButton.grab_focus()
+
+func _replay_level(index: int) -> void:
+	if not $UI/LevelsPanel.visible or not _has_beaten(index):
+		return
+	$UI/LevelsPanel.hide()
+	_game_paused = false
+	get_tree().paused = false
+	load_level(REPLAY_LEVELS[index])

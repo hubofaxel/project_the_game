@@ -29,7 +29,6 @@ var _invulnerability_timer: float = 0.0
 # Onready variables
 @onready var _player_visual = $PlayerVisual
 @onready var _animation_player = $AnimationPlayer
-@onready var _collision_shape = $CollisionShape2D
 
 # Built-in virtual methods
 func _ready() -> void:

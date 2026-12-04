@@ -1,150 +1,45 @@
-# VS Code Setup for Godot Development
+# VS Code and Godot setup
 
-## Official Documentation Reference
-Based on [Godot 4.x Documentation](https://docs.godotengine.org/) and [Godot Tools for VS Code](https://marketplace.visualstudio.com/items?itemName=geequlim.godot-tools)
+Use Godot **4.7.2 standard**, VS Code, and **geequlim.godot-tools** (verified with
+2.7.1). See the root README for installation and validation commands.
 
-## VS Code Configuration
+Open `project_the_game.code-workspace`. The project settings now use the supported
+`godotTools.editorPath.godot4` key and resolve `godot` from PATH. The old Windows
+paths and deprecated `godot_tools.*` settings have been removed.
 
-### Required Extensions
-- **Godot Tools** (geequlim.godot-tools): Provides GDScript language support, debugging, and integration with Godot editor
-- **GDScript Formatter** (Razoric.gdscript-toolkit-formatter): Optional but recommended for code formatting
+If your installation is elsewhere, override the executable path in VS Code user
+settings. The Python helper separately accepts a `GODOT` environment variable.
+On this Mac, Homebrew provides `/opt/homebrew/bin/godot` and `/opt/homebrew/bin/code`.
 
-### VS Code Settings
-The following settings have been configured in `.vscode/settings.json`:
+## Editing and debugging
 
-```json
-{
-    "godot_tools.editor_path": "C:/Users/axelp/Game Engines/Godot_v4.4-stable_win64.exe",
-    "godot_tools.gdscript_lsp_server_protocol": "tcp",
-    "editor.formatOnSave": true,
-    "editor.insertSpaces": true,
-    "editor.detectIndentation": false,
-    "editor.tabSize": 4
-}
-```
+1. Run `python3 tools/dev.py check` once to import assets and verify the checkout.
+2. Open Godot with `python3 tools/dev.py editor` and keep this project open for LSP.
+3. Edit scenes in Godot and scripts in either editor.
+4. Use VS Code F5 for the **Run game** debug profile (main scene, port 6007).
+5. Run **Godot: check** from Terminal → Run Task before sharing changes.
 
-- **godot_tools.editor_path**: Path to your Godot executable
-- **godot_tools.gdscript_lsp_server_protocol**: Protocol for the GDScript Language Server (tcp recommended)
-- **editor.formatOnSave**: Automatically format code when saving
-- **editor.tabSize**: Set to 4 spaces as per GDScript style guidelines
+The language server uses Godot's default local port 6008. Debugging uses 6007;
+these serve different purposes. Godot Tools provides formatting, so a separate
+GDScript formatter extension is unnecessary. GDScript indentation is tabs with
+width four, matching the existing source and `.editorconfig`.
 
-## Workflow Between VS Code and Godot
+For Godot → VS Code navigation, set Editor Settings → Text Editor → External:
 
-### Development Workflow
+- Use External Editor: on
+- Exec Path: `/opt/homebrew/bin/code` on this Mac (your local path elsewhere)
+- Exec Flags: `{project} --goto {file}:{line}:{col}`
 
-1. **Project Setup**:
-   - Create a new project in Godot Editor
-   - Open the project folder in VS Code
-
-2. **Scene Editing**:
-   - Use Godot Editor for scene composition, node setup, and visual elements
-   - Use VS Code for script editing
-
-3. **Script Editing**:
-   - Edit GDScript files in VS Code
-   - Benefit from code completion, syntax highlighting, and error checking
-   - Use F1 and type "Godot Tools" to access Godot-specific commands
-
-4. **Running the Game**:
-   - Press F5 in VS Code to run the current scene in Godot
-   - Alternatively, use the Godot Editor to run the game
-
-5. **Switching Between Editors**:
-   - In VS Code: Press F1 and select "Godot Tools: Open workspace with Godot editor"
-   - In Godot: Click on a script file to open it in VS Code (if configured as external editor)
-
-### Configuring Godot to Use VS Code as External Editor
-
-1. Open Godot Editor
-2. Go to Editor → Editor Settings
-3. Navigate to Text Editor → External
-4. Check "Use External Editor"
-5. Set "Exec Path" to your VS Code executable (e.g., `C:/Users/axelp/AppData/Local/Programs/Microsoft VS Code/Code.exe`)
-6. Set "Exec Flags" to `{project} --goto {file}:{line}:{col}`
-
-## Debugging
-
-### Setup Debugging in VS Code
-
-1. Create a `.vscode/launch.json` file with the following content:
-
-```json
-{
-    "version": "0.2.0",
-    "configurations": [
-        {
-            "name": "GDScript Godot",
-            "type": "godot",
-            "request": "launch",
-            "project": "${workspaceFolder}",
-            "port": 6007,
-            "address": "127.0.0.1",
-            "launch_game_instance": true,
-            "launch_scene": false
-        }
-    ]
-}
-```
-
-2. Set breakpoints in your GDScript files
-3. Press F5 to start debugging
-
-### Debugging Features
-
-- Set breakpoints by clicking in the gutter
-- Inspect variables in the Debug panel
-- Use the Debug Console to evaluate expressions
-- Step through code using the debug controls
-
-## Best Practices
-
-1. **Project Organization**:
-   - Follow the project structure outlined in [GodotProjectStructure.md](./GodotProjectStructure.md)
-   - Keep scripts organized in a logical folder structure
-
-2. **Code Style**:
-   - Follow the GDScript coding standards in [GDScriptCodingStandards.md](./GDScriptCodingStandards.md)
-   - Use the GDScript formatter for consistent code style
-
-3. **Version Control**:
-   - Use Git for version control
-   - Add appropriate `.gitignore` for Godot projects
-   - Commit frequently with meaningful messages
-
-4. **Scene vs Script Responsibilities**:
-   - Use Godot Editor for scene composition and visual elements
-   - Use VS Code for script logic and code organization
-
-5. **Documentation**:
-   - Document your code with comments
-   - Keep design documents updated as the project evolves
-
-## Keyboard Shortcuts
-
-| Action | VS Code Shortcut | Description |
-|--------|-----------------|-------------|
-| Run Project | F5 | Run the current project in Godot |
-| Open Godot Editor | F1 → "Godot Tools: Open workspace with Godot editor" | Switch to Godot Editor |
-| Format Document | Shift+Alt+F | Format the current document |
-| Go to Definition | F12 | Navigate to the definition of a symbol |
-| Find References | Shift+F12 | Find all references to a symbol |
+This is an optional personal editor preference, not a shared project setting.
 
 ## Troubleshooting
 
-### Common Issues
+- **Wrong engine version:** check `godot --version` against `.godot-version`.
+- **Missing completion:** open this project in Godot; ensure another Godot project
+  is not occupying port 6008, then reconnect the language server in VS Code.
+- **Debugger fails:** check the executable path and ensure port 6007 is available.
+- **Import or script errors:** run `python3 tools/dev.py check` and fix the first error.
+- **macOS app prompt:** approve the official signed app through normal macOS UI.
 
-1. **GDScript Language Server Not Starting**:
-   - Ensure the Godot executable path is correct in settings
-   - Try changing the protocol from "tcp" to "ws" in settings
-   - Restart VS Code
-
-2. **Code Completion Not Working**:
-   - Make sure the Godot project has been opened at least once in the Godot Editor
-   - Check if the language server is running (status bar should show "GDScript: Ready")
-
-3. **Debugging Not Connecting**:
-   - Verify the port in launch.json matches the debug port in Godot settings
-   - Ensure Godot is running when you start debugging
-
-## Version Information
-- Documentation based on Godot 4.4 and VS Code Godot Tools extension
+References: [Godot Tools](https://github.com/godotengine/godot-vscode-plugin),
+[Godot command line](https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html).

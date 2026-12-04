@@ -1,98 +1,79 @@
-[gd_scene load_steps=4 format=3 uid="uid://c6j8vx2x7y0qk"]
+[gd_scene format=3 uid="uid://c6j8vx2x7y0qk"]
 
 [ext_resource type="Script" uid="uid://cydsdxwi42pv" path="res://scripts/levels/level_base.gd" id="1_rjnmv"]
+[ext_resource type="PackedScene" path="res://scenes/collectibles/coin.tscn" id="2_coin"]
+[ext_resource type="PackedScene" path="res://scenes/levels/level_2.tscn" id="3_next"]
+[ext_resource type="PackedScene" path="res://scenes/levels/side_wall.tscn" id="wall"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_e8g7t"]
 size = Vector2(1280, 40)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_platform"]
-size = Vector2(200, 20)
-
-[node name="Level1" type="Node2D"]
+[node name="Level1" type="Node2D" unique_id=377355449]
 script = ExtResource("1_rjnmv")
 level_name = "Level 1"
+next_level = ExtResource("3_next")
 
-[node name="PlayerSpawn" type="Marker2D" parent="."]
-position = Vector2(640, 300)
+[node name="TutorialHint" type="Label" parent="." unique_id=548867627]
+offset_left = 240.0
+offset_top = 24.0
+offset_right = 1040.0
+offset_bottom = 63.0
+theme_override_font_sizes/font_size = 28
+text = "A and D to move"
+horizontal_alignment = 1
 
-[node name="Collectibles" type="Node2D" parent="."]
+[node name="TutorialHint2" type="Label" parent="." unique_id=47628629]
+offset_left = 247.0
+offset_top = 80.0
+offset_right = 1047.0
+offset_bottom = 119.0
+theme_override_font_sizes/font_size = 28
+text = "Collect All 3 Coins to Leave"
+horizontal_alignment = 1
 
-[node name="Ground" type="StaticBody2D" parent="."]
+[node name="PlayerSpawn" type="Marker2D" parent="." unique_id=1922839389]
+position = Vector2(88, 644)
+
+[node name="Collectibles" type="Node2D" parent="." unique_id=1572732263]
+
+[node name="Coin1" parent="Collectibles" unique_id=878962849 instance=ExtResource("2_coin")]
+position = Vector2(340, 640)
+
+[node name="Coin2" parent="Collectibles" unique_id=1490790289 instance=ExtResource("2_coin")]
+position = Vector2(630, 640)
+
+[node name="Coin3" parent="Collectibles" unique_id=498262752 instance=ExtResource("2_coin")]
+position = Vector2(920, 640)
+
+[node name="Ground" type="StaticBody2D" parent="." unique_id=1674084023]
 position = Vector2(640, 700)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground" unique_id=181998337]
 shape = SubResource("RectangleShape2D_e8g7t")
 
-[node name="ColorRect" type="ColorRect" parent="Ground"]
+[node name="ColorRect" type="ColorRect" parent="Ground" unique_id=1437023430]
 offset_left = -640.0
 offset_top = -20.0
 offset_right = 640.0
 offset_bottom = 20.0
 color = Color(0.2, 0.2, 0.2, 1)
 
-[node name="Platforms" type="Node2D" parent="."]
+[node name="Exit" type="Area2D" parent="." unique_id=441521958]
+position = Vector2(1180, 680)
 
-[node name="Platform1" type="StaticBody2D" parent="Platforms"]
-position = Vector2(300, 550)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/Platform1"]
-shape = SubResource("RectangleShape2D_platform")
-
-[node name="ColorRect" type="ColorRect" parent="Platforms/Platform1"]
-offset_left = -100.0
-offset_top = -10.0
-offset_right = 100.0
-offset_bottom = 10.0
-color = Color(0.855677, 0.466082, 9.62615e-07, 1)
-
-[node name="Platform2" type="StaticBody2D" parent="Platforms"]
-position = Vector2(550, 450)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/Platform2"]
-shape = SubResource("RectangleShape2D_platform")
-
-[node name="ColorRect" type="ColorRect" parent="Platforms/Platform2"]
-offset_left = -100.0
-offset_top = -10.0
-offset_right = 100.0
-offset_bottom = 10.0
-
-[node name="Platform3" type="StaticBody2D" parent="Platforms"]
-position = Vector2(800, 350)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/Platform3"]
-shape = SubResource("RectangleShape2D_platform")
-
-[node name="ColorRect" type="ColorRect" parent="Platforms/Platform3"]
-offset_left = -100.0
-offset_top = -10.0
-offset_right = 100.0
-offset_bottom = 10.0
-color = Color(0.4, 0.2, 0.1, 1)
-
-[node name="Platform4" type="StaticBody2D" parent="Platforms"]
-position = Vector2(1050, 250)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/Platform4"]
-shape = SubResource("RectangleShape2D_platform")
-
-[node name="ColorRect" type="ColorRect" parent="Platforms/Platform4"]
-offset_left = -100.0
-offset_top = -10.0
-offset_right = 100.0
-offset_bottom = 10.0
-color = Color(0.4, 0.2, 0.1, 1)
-
-[node name="Exit" type="Area2D" parent="."]
-position = Vector2(1200, 200)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Exit"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exit" unique_id=1686246810]
 position = Vector2(0, -20)
-scale = Vector2(0.1, 1)
+scale = Vector2(0.05, 1)
 shape = SubResource("RectangleShape2D_e8g7t")
 
-[node name="ColorRect" type="ColorRect" parent="Exit"]
+[node name="ColorRect" type="ColorRect" parent="Exit" unique_id=113928253]
 offset_left = -32.0
 offset_top = -40.0
 offset_right = 32.0
 color = Color(0, 0.8, 0, 1)
+
+[node name="LeftWall" parent="." unique_id=1193805848 instance=ExtResource("wall")]
+position = Vector2(6, 0)
+
+[node name="RightWall" parent="." unique_id=1186195379 instance=ExtResource("wall")]
+position = Vector2(1274, 0)

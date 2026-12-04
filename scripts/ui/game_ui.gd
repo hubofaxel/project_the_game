@@ -8,7 +8,6 @@ signal quit_pressed
 
 # Exported variables
 @export var health_bar: ProgressBar
-@export var score_label: Label
 @export var game_over_panel: Panel
 @export var pause_menu: Panel
 
@@ -21,9 +20,6 @@ func _ready() -> void:
 	if health_bar:
 		health_bar.max_value = _max_health
 		health_bar.value = _max_health
-	
-	if score_label:
-		score_label.text = "Score: 0"
 	
 	if game_over_panel:
 		game_over_panel.visible = false
@@ -38,13 +34,6 @@ func update_health(new_health: int) -> void:
 	"""
 	if health_bar:
 		health_bar.value = new_health
-
-func update_score(new_score: int) -> void:
-	"""
-	Update the score display
-	"""
-	if score_label:
-		score_label.text = "Score: %d" % new_score
 
 func show_game_over() -> void:
 	"""

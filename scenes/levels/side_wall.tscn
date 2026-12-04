@@ -1,0 +1,14 @@
+[gd_scene load_steps=2 format=3]
+
+[sub_resource type="RectangleShape2D" id="WallShape"]
+size = Vector2(12, 720)
+
+[node name="SideWall" type="StaticBody2D"]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 360)
+shape = SubResource("WallShape")
+
+[node name="Edge" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-6, 0, 6, 0, 6, 720, -6, 720)
+color = Color(0.36, 0.34, 0.32, 1)

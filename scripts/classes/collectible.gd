@@ -7,7 +7,6 @@ extends Area2D
 signal collected
 
 # Exported variables
-@export var points: int = 10
 @export var auto_collect: bool = true  # If true, collects on body_entered
 @export var respawn_time: float = 0.0  # 0 means no respawn
 
@@ -22,8 +21,8 @@ var _initial_modulate: Color
 # Onready variables
 @onready var _sprite = $Sprite2D
 @onready var _collision_shape = $CollisionShape2D
-@onready var _animation_player = $AnimationPlayer
-@onready var _audio_player = $AudioStreamPlayer2D
+@onready var _animation_player = get_node_or_null("AnimationPlayer")
+@onready var _audio_player = get_node_or_null("AudioStreamPlayer2D")
 
 # Built-in virtual methods
 func _ready() -> void:
@@ -118,12 +117,6 @@ func reset() -> void:
 		_animation_player.stop()
 		if _animation_player.has_animation("idle"):
 			_animation_player.play("idle")
-
-func get_points() -> int:
-	"""
-	Get the point value of this collectible
-	"""
-	return points
 
 # Private methods
 func _play_idle_animation() -> void:

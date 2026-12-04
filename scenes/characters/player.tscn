@@ -1,9 +1,6 @@
-[gd_scene load_steps=7 format=3 uid="uid://bqo8j5vxbh5yw"]
+[gd_scene load_steps=6 format=3 uid="uid://bqo8j5vxbh5yw"]
 
 [ext_resource type="Script" uid="uid://b5x1wwpgsh0t" path="res://scripts/classes/player_controller.gd" id="1_8p4vj"]
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_j6ywx"]
-size = Vector2(40, 72)
 
 [sub_resource type="Animation" id="Animation_idle"]
 resource_name = "idle"
@@ -249,9 +246,8 @@ offset_right = 12.0
 offset_bottom = 32.0
 color = Color(0.2, 0.6, 1, 1)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, -12)
-shape = SubResource("RectangleShape2D_j6ywx")
+[node name="BodyOutline" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(-12,-56,12,-56,12,-40,16,-40,16,-36,24,-36,24,-12,16,-12,16,8,12,8,12,32,4,32,4,8,-4,8,-4,32,-12,32,-12,8,-16,8,-16,-12,-24,-12,-24,-36,-16,-36,-16,-40,-12,-40)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {
