@@ -1,6 +1,8 @@
 extends SceneTree
 ## Exercises the real main scene without a display or third-party test packages.
 
+const DROP_HEIGHT := 150.0
+
 var failures: Array[String] = []
 
 func _initialize() -> void:
@@ -53,6 +55,7 @@ func _run() -> void:
 	await physics_frame
 	Input.action_release("ui_up")
 	check(game.player.velocity.y < 0, "Jump input launches player")
+	await check_forgiving_jump(game.player)
 
 	game._toggle_pause()
 	await process_frame
@@ -261,22 +264,28 @@ func _run() -> void:
 		Input.action_release("ui_left")
 		if absf(dx) > 8:
 			Input.action_press("ui_right" if dx > 0 else "ui_left")
-		Input.action_release("ui_up")
+		# Hold jump until falling so each jump reaches full height. A press
+		# lands on the next tick, so never release while still on the floor.
+		if game.player.velocity.y >= 0.0 and not game.player.is_on_floor():
+			Input.action_release("ui_up")
 		if game.player.is_on_floor():
 			if absf(game.player.position.y + 32 - target.position.y) < 3:
 				landed += 1
-			elif absf(dx) < 250:
+			elif absf(dx) < 300:
 				Input.parse_input_event(spike_jump.duplicate())
 		await physics_frame
 	Input.action_release("ui_right")
 	Input.action_release("ui_left")
 	Input.action_release("ui_up")
-	check(landed >= steps.size() - 1 and paused and game.current_level.completed, "Full climb reaches summit using normal controls")
-	check(game.get_node("UI/GameOverPanel").visible, "Summit opens victory screen")
+	await process_frame
+	check(landed >= steps.size() - 1 and game.current_level.level_name == "Level 6", "Full climb reaches summit and opens level six")
+	await check_level_six(game)
 	game.get_node("UI/GameOverPanel/VBoxContainer/LevelsButton").pressed.emit()
 	check(not five.disabled and five.get_node("Crown").visible and not five.get_node("Skull").visible, "Winning awards bronze crown")
+	check(not levels.get_node("LevelRow/Six").disabled, "Completed level six unlocks")
 	five.pressed.emit()
 	check(not paused and not game.current_level.rising, "Climb replay starts with magma stopped")
+	await check_ledge_landings(game)
 	game._toggle_pause()
 	open_levels.pressed.emit()
 	check(not one.disabled and not two.disabled and not levels.get_node("LevelRow/Three").disabled, "All completed levels unlocked")
@@ -298,7 +307,7 @@ func _run() -> void:
 	var reopened = scene.instantiate()
 	reopened.progress_path = game.progress_path
 	root.add_child(reopened)
-	check(reopened._has_beaten(0) and reopened._has_beaten(1) and reopened._has_beaten(2) and reopened._has_beaten(3) and reopened._has_beaten(4), "Replay unlocks survive relaunch")
+	check(reopened._has_beaten(0) and reopened._has_beaten(1) and reopened._has_beaten(2) and reopened._has_beaten(3) and reopened._has_beaten(4) and reopened._has_beaten(5), "Replay unlocks survive relaunch")
 	reopened.queue_free()
 	DirAccess.remove_absolute(game.progress_path)
 	game.queue_free()
@@ -306,6 +315,182 @@ func _run() -> void:
 	print("Gameplay smoke tests: ", failures.size(), " failures")
 	quit(0 if failures.is_empty() else 1)
 
+
+## Tap vs hold, ledge grace, and early presses, on level one's open floor.
+## Inputs are set right after a physics_frame await. A press made there is
+## seen as just-pressed on the next physics tick; a release applies at once.
+func check_forgiving_jump(player: PlayerController) -> void:
+	var gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity")
+	var full_height := pow(PlayerController.JUMP_VELOCITY, 2) / (2.0 * gravity)
+	await settle(player)
+	var held: float = await jump_apex(player, 60)
+	check(absf(held - full_height) < 8, "Held jump keeps full height (%.1f px)" % held)
+	await settle(player)
+	var tapped: float = await jump_apex(player, 1)
+	check(tapped > 10 and tapped < held * 0.5, "Tapped jump is a short hop (%.1f px)" % tapped)
+
+	# Lifting the player off the ground acts like walking off a ledge.
+	for late in [3, 12]:
+		await settle(player)
+		player.position.y -= 200.0
+		player.velocity = Vector2.ZERO
+		for tick in range(late - 1):
+			await physics_frame
+		press_jump()
+		await physics_frame
+		await physics_frame
+		var jumped := player.velocity.y < -400.0
+		if late == 3:
+			check(jumped, "Jump 0.05 s after leaving a ledge works")
+		else:
+			check(not jumped, "Jump 0.2 s after leaving a ledge does nothing")
+
+	await settle(player)
+	press_jump()
+	for tick in range(3):
+		await physics_frame
+	Input.action_release("ui_up")
+	await physics_frame
+	var rising_speed := player.velocity.y
+	press_jump()
+	await physics_frame
+	await physics_frame
+	check(player.velocity.y > rising_speed, "No extra jump in mid-air")
+
+	var fall_ticks: int = await drop_ticks(player)
+	var speed: float = await early_press_speed(player, fall_ticks, 3, true)
+	check(is_equal_approx(speed, PlayerController.JUMP_VELOCITY), "Jump pressed 0.05 s before landing fires on landing")
+	speed = await early_press_speed(player, fall_ticks, 3, false)
+	check(is_equal_approx(speed, PlayerController.JUMP_VELOCITY * player.jump_cut), "Early tap fires a short hop on landing")
+	speed = await early_press_speed(player, fall_ticks, 12, true)
+	check(speed >= 0.0, "Jump pressed 0.2 s before landing is forgotten")
+	await settle(player)
+
+func press_jump() -> void:
+	var event := InputEventAction.new()
+	event.action = "ui_up"
+	event.pressed = true
+	Input.parse_input_event(event)
+
+func settle(player: PlayerController) -> void:
+	Input.action_release("ui_up")
+	var grounded := 0
+	for tick in range(240):
+		await physics_frame
+		grounded = grounded + 1 if player.is_on_floor() else 0
+		if grounded >= 5:
+			return
+
+func jump_apex(player: PlayerController, hold_ticks: int) -> float:
+	var start_y := player.position.y
+	var top := start_y
+	press_jump()
+	for tick in range(1, 120):
+		await physics_frame
+		if tick == hold_ticks:
+			Input.action_release("ui_up")
+		top = minf(top, player.position.y)
+		if tick > 2 and player.is_on_floor():
+			break
+	Input.action_release("ui_up")
+	return start_y - top
+
+func drop_ticks(player: PlayerController) -> int:
+	await settle(player)
+	player.position.y -= DROP_HEIGHT
+	player.velocity = Vector2.ZERO
+	for tick in range(1, 240):
+		await physics_frame
+		if player.is_on_floor():
+			return tick
+	return -1
+
+## Drops the player, presses jump `early` ticks before the measured landing,
+## and returns vertical speed one tick after touchdown (negative = jumped).
+func early_press_speed(player: PlayerController, fall_ticks: int, early: int, hold: bool) -> float:
+	await settle(player)
+	player.position.y -= DROP_HEIGHT
+	player.velocity = Vector2.ZERO
+	var landed := false
+	for tick in range(1, 240):
+		await physics_frame
+		if landed:
+			break
+		landed = player.is_on_floor()
+		if tick == fall_ticks - early - 1:
+			press_jump()
+		elif tick == fall_ticks - early and not hold:
+			Input.action_release("ui_up")
+	var speed := player.velocity.y
+	Input.action_release("ui_up")
+	return speed
+
+## Level six: a tapped hop is safe under the spiked ceiling, a held jump is not,
+## and its exit ends the game. Layout is sampled from the scene so it can move.
+func check_level_six(game: Node) -> void:
+	var level = game.current_level
+	var coin_label = game.get_node("UI/CoinLabel")
+	check(coin_label.visible and coin_label.text == "Coins: 0/4", "Level six has four coins")
+	var spike: Node2D = level.get_node("Hazards/SmallSpikes1")
+	game.player.global_position = Vector2(spike.global_position.x - 300, 640)
+	game.player.velocity = Vector2.ZERO
+	await settle(game.player)
+	Input.action_press("ui_right")
+	var hopped := false
+	for frame in range(120):
+		if not hopped and game.player.global_position.x >= spike.global_position.x - 60:
+			press_jump()
+			hopped = true
+		elif hopped:
+			Input.action_release("ui_up")
+		await physics_frame
+		if game.current_level != level or game.player.global_position.x > spike.global_position.x + 100:
+			break
+	Input.action_release("ui_right")
+	Input.action_release("ui_up")
+	check(game.current_level == level and game.player.global_position.x > spike.global_position.x + 100, "Tapped hop clears a small spike under the low ceiling")
+
+	var ceiling_coin: Node2D = level.get_node("Collectibles/CorridorCoin")
+	game.player.global_position = Vector2(ceiling_coin.global_position.x, 640)
+	game.player.velocity = Vector2.ZERO
+	await settle(game.player)
+	press_jump()
+	for frame in range(40):
+		await physics_frame
+		if game.current_level != level:
+			break
+	Input.action_release("ui_up")
+	check(game.current_level != level and game.current_level.level_name == "Level 6", "Full jump under the low ceiling hits the spikes")
+
+	for coin in game.current_level.get_node("Collectibles").get_children():
+		game.player.global_position = coin.global_position
+		game.player.velocity = Vector2.ZERO
+		for frame in range(4):
+			await physics_frame
+	check(coin_label.text == "Coins: 4/4", "All level six coins can be picked up")
+	await touch_exit(game)
+	check(paused and game.get_node("UI/GameOverPanel").visible, "Level six exit opens victory screen")
+
+## Magma ledges hold the player only by the feet: a short jump that gets the
+## hips (or one arm) over a ledge falls back down instead of sticking.
+func check_ledge_landings(game: Node) -> void:
+	var ledge: Node2D = game.current_level.get_node("Ledges/Ledge02")
+	var top := ledge.global_position.y
+	var cases := [
+		["Feet that clear a ledge land on top", Vector2(0, -36), true],
+		["Hips over a ledge, feet below, falls through", Vector2(0, -20), false],
+		["One arm over a ledge edge does not hold the player", Vector2(-110, -36), false],
+	]
+	for entry in cases:
+		game.player.global_position = ledge.global_position + entry[1]
+		game.player.velocity = Vector2.ZERO
+		for frame in range(40):
+			await physics_frame
+		var feet_below_top: float = game.player.global_position.y + 32 - top
+		if entry[2]:
+			check(game.player.is_on_floor() and absf(feet_below_top) < 1.5, "%s (feet %.1f px below top)" % [entry[0], feet_below_top])
+		else:
+			check(feet_below_top > 60, "%s (feet %.1f px below top)" % [entry[0], feet_below_top])
 
 func touch_exit(game: Node) -> void:
 	game.player.global_position = game.current_level.get_node("Exit").global_position

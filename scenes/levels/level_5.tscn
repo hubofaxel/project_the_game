@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://scenes/levels/magma_ledge.tscn" id="ledge"]
 [ext_resource type="Script" uid="uid://bfws5hla32t0r" path="res://scripts/levels/magma_climb.gd" id="script"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/spikes.tscn" id="spikes"]
+[ext_resource type="PackedScene" path="res://scenes/levels/level_6.tscn" id="next"]
 
 [sub_resource type="RectangleShape2D" id="FloorShape"]
 size = Vector2(1280, 40)
@@ -16,6 +17,7 @@ size = Vector2(1280, 6400)
 [node name="Level5" type="Node2D" unique_id=2000188073]
 script = ExtResource("script")
 level_name = "Level 5"
+next_level = ExtResource("next")
 
 [node name="PlayerSpawn" type="Marker2D" parent="." unique_id=193741499]
 position = Vector2(260, 622)
@@ -51,171 +53,171 @@ text = "Start magma climb  [E]"
 [node name="Ledges" type="Node2D" parent="." unique_id=372870601]
 
 [node name="Ledge01" parent="Ledges" unique_id=437327014 instance=ExtResource("ledge")]
-position = Vector2(470, 556)
+position = Vector2(355, 556)
 
 [node name="Spikes" parent="Ledges/Ledge01" unique_id=772064488 instance=ExtResource("spikes")]
 position = Vector2(41, 0)
 scale = Vector2(0.52, 0.8)
 
 [node name="Ledge02" parent="Ledges" unique_id=1419311815 instance=ExtResource("ledge")]
-position = Vector2(706, 446)
+position = Vector2(635, 446)
 
 [node name="Spikes" parent="Ledges/Ledge02" unique_id=1392336992 instance=ExtResource("spikes")]
 position = Vector2(41, 0)
 scale = Vector2(0.52, 0.8)
 
 [node name="Ledge03" parent="Ledges" unique_id=1468678069 instance=ExtResource("ledge")]
-position = Vector2(946, 330)
+position = Vector2(915, 330)
 
 [node name="Spikes" parent="Ledges/Ledge03" unique_id=2044219561 instance=ExtResource("spikes")]
 position = Vector2(41, 0)
 scale = Vector2(0.52, 0.8)
 
 [node name="Ledge04" parent="Ledges" unique_id=1411693465 instance=ExtResource("ledge")]
-position = Vector2(1134, 200)
+position = Vector2(1185, 200)
 
 [node name="Spikes" parent="Ledges/Ledge04" unique_id=1857824232 instance=ExtResource("spikes")]
 position = Vector2(41, 0)
 scale = Vector2(0.52, 0.8)
 
 [node name="Ledge05" parent="Ledges" unique_id=1189303131 instance=ExtResource("ledge")]
-position = Vector2(1088, 66)
+position = Vector2(1155, 66)
 
 [node name="Spikes" parent="Ledges/Ledge05" unique_id=217461080 instance=ExtResource("spikes")]
 position = Vector2(-91, 0)
 scale = Vector2(0.52, 0.8)
 
 [node name="Ledge06" parent="Ledges" unique_id=223574276 instance=ExtResource("ledge")]
-position = Vector2(1040, -70)
+position = Vector2(1125, -70)
 
 [node name="Spikes" parent="Ledges/Ledge06" unique_id=1324479858 instance=ExtResource("spikes")]
 position = Vector2(-91, 0)
 scale = Vector2(0.52, 0.8)
 
 [node name="Ledge07" parent="Ledges" unique_id=1824381738 instance=ExtResource("ledge")]
-position = Vector2(811, -178)
+position = Vector2(869, -178)
 
 [node name="Spikes" parent="Ledges/Ledge07" unique_id=500784343 instance=ExtResource("spikes")]
 position = Vector2(-91, 0)
 scale = Vector2(0.52, 0.8)
 
 [node name="Ledge08" parent="Ledges" unique_id=1763694371 instance=ExtResource("ledge")]
-position = Vector2(579, -296)
+position = Vector2(613, -296)
 
 [node name="Spikes" parent="Ledges/Ledge08" unique_id=1039382683 instance=ExtResource("spikes")]
 position = Vector2(-91, 0)
 scale = Vector2(0.52, 0.8)
 
 [node name="Ledge09" parent="Ledges" unique_id=448376980 instance=ExtResource("ledge")]
-position = Vector2(342, -410)
+position = Vector2(357, -410)
 
 [node name="Spikes" parent="Ledges/Ledge09" unique_id=2044659545 instance=ExtResource("spikes")]
 position = Vector2(-91, 0)
 scale = Vector2(0.52, 0.8)
 
 [node name="Ledge10" parent="Ledges" unique_id=1345237739 instance=ExtResource("ledge")]
-position = Vector2(117, -536)
+position = Vector2(100, -536)
 
 [node name="Spikes" parent="Ledges/Ledge10" unique_id=449319203 instance=ExtResource("spikes")]
 position = Vector2(-91, 0)
 scale = Vector2(0.52, 0.8)
 
 [node name="Ledge11" parent="Ledges" unique_id=168484031 instance=ExtResource("ledge")]
-position = Vector2(180, -671)
+position = Vector2(163, -671)
 
 [node name="Spikes" parent="Ledges/Ledge11" unique_id=1316605801 instance=ExtResource("spikes")]
 position = Vector2(41, 0)
 scale = Vector2(0.52, 0.8)
 
 [node name="Ledge12" parent="Ledges" unique_id=693832261 instance=ExtResource("ledge")]
-position = Vector2(393, -790)
+position = Vector2(443, -790)
 
 [node name="Spikes" parent="Ledges/Ledge12" unique_id=311855403 instance=ExtResource("spikes")]
 position = Vector2(41, 0)
 scale = Vector2(0.52, 0.8)
 
 [node name="Ledge13" parent="Ledges" unique_id=1243146774 instance=ExtResource("ledge")]
-position = Vector2(638, -908)
+position = Vector2(723, -908)
 
 [node name="Spikes" parent="Ledges/Ledge13" unique_id=563058192 instance=ExtResource("spikes")]
 position = Vector2(41, 0)
 scale = Vector2(0.52, 0.8)
 
 [node name="Ledge14" parent="Ledges" unique_id=1613557581 instance=ExtResource("ledge")]
-position = Vector2(856, -1032)
+position = Vector2(1003, -1032)
 
 [node name="Spikes" parent="Ledges/Ledge14" unique_id=190657938 instance=ExtResource("spikes")]
 position = Vector2(41, 0)
 scale = Vector2(0.52, 0.8)
 
 [node name="Ledge15" parent="Ledges" unique_id=123386498 instance=ExtResource("ledge")]
-position = Vector2(946, -1165)
+position = Vector2(1093, -1165)
 
 [node name="Spikes" parent="Ledges/Ledge15" unique_id=2125641729 instance=ExtResource("spikes")]
 position = Vector2(41, 0)
 scale = Vector2(0.52, 0.8)
 
 [node name="Ledge16" parent="Ledges" unique_id=198656338 instance=ExtResource("ledge")]
-position = Vector2(730, -1275)
+position = Vector2(808, -1275)
 
 [node name="Spikes" parent="Ledges/Ledge16" unique_id=1511327639 instance=ExtResource("spikes")]
 position = Vector2(-91, 0)
 scale = Vector2(0.52, 0.8)
 
 [node name="Ledge17" parent="Ledges" unique_id=853765354 instance=ExtResource("ledge")]
-position = Vector2(490, -1393)
+position = Vector2(523, -1393)
 
 [node name="Spikes" parent="Ledges/Ledge17" unique_id=1779487158 instance=ExtResource("spikes")]
 position = Vector2(-91, 0)
 scale = Vector2(0.52, 0.8)
 
 [node name="Ledge18" parent="Ledges" unique_id=344760697 instance=ExtResource("ledge")]
-position = Vector2(262, -1506)
+position = Vector2(238, -1506)
 
 [node name="Spikes" parent="Ledges/Ledge18" unique_id=1152007215 instance=ExtResource("spikes")]
 position = Vector2(-91, 0)
 scale = Vector2(0.52, 0.8)
 
 [node name="Ledge19" parent="Ledges" unique_id=2136747406 instance=ExtResource("ledge")]
-position = Vector2(174, -1638)
+position = Vector2(120, -1638)
 
 [node name="Spikes" parent="Ledges/Ledge19" unique_id=1505485598 instance=ExtResource("spikes")]
 position = Vector2(-91, 0)
 scale = Vector2(0.52, 0.8)
 
 [node name="Ledge20" parent="Ledges" unique_id=1176060219 instance=ExtResource("ledge")]
-position = Vector2(352, -1763)
+position = Vector2(365, -1763)
 
 [node name="Spikes" parent="Ledges/Ledge20" unique_id=2097007467 instance=ExtResource("spikes")]
 position = Vector2(41, 0)
 scale = Vector2(0.52, 0.8)
 
 [node name="Ledge21" parent="Ledges" unique_id=1201050650 instance=ExtResource("ledge")]
-position = Vector2(587, -1875)
+position = Vector2(610, -1875)
 
 [node name="Spikes" parent="Ledges/Ledge21" unique_id=1113902703 instance=ExtResource("spikes")]
 position = Vector2(41, 0)
 scale = Vector2(0.52, 0.8)
 
 [node name="Ledge22" parent="Ledges" unique_id=1230246953 instance=ExtResource("ledge")]
-position = Vector2(819, -1994)
+position = Vector2(855, -1994)
 
 [node name="Spikes" parent="Ledges/Ledge22" unique_id=1568272019 instance=ExtResource("spikes")]
 position = Vector2(41, 0)
 scale = Vector2(0.52, 0.8)
 
 [node name="Ledge23" parent="Ledges" unique_id=2120256443 instance=ExtResource("ledge")]
-position = Vector2(1047, -2113)
+position = Vector2(1100, -2113)
 
 [node name="Spikes" parent="Ledges/Ledge23" unique_id=1365346560 instance=ExtResource("spikes")]
 position = Vector2(41, 0)
 scale = Vector2(0.52, 0.8)
 
 [node name="Summit" parent="Ledges" unique_id=316676617 instance=ExtResource("ledge")]
-position = Vector2(1132, -2220)
+position = Vector2(1185, -2220)
 
 [node name="ForkStep" parent="." instance=ExtResource("ledge")]
-position = Vector2(517, -844)
+position = Vector2(583, -844)
 scale = Vector2(0.56, 1)
 modulate = Color(1, 0.84, 0.64, 1)
 

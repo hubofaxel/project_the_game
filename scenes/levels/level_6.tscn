@@ -1,0 +1,224 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://cydsdxwi42pv" path="res://scripts/levels/level_base.gd" id="1_base"]
+[ext_resource type="PackedScene" path="res://scenes/collectibles/coin.tscn" id="2_coin"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/spikes.tscn" id="spikes"]
+[ext_resource type="PackedScene" path="res://scenes/levels/side_wall.tscn" id="wall"]
+
+[sub_resource type="RectangleShape2D" id="GroundShape"]
+size = Vector2(2560, 40)
+
+[sub_resource type="RectangleShape2D" id="PortalShape"]
+size = Vector2(64, 40)
+
+[sub_resource type="RectangleShape2D" id="LongCeilingShape"]
+size = Vector2(600, 20)
+
+[sub_resource type="RectangleShape2D" id="ShortCeilingShape"]
+size = Vector2(300, 20)
+
+[sub_resource type="RectangleShape2D" id="StepShape"]
+size = Vector2(200, 130)
+
+[node name="Level6" type="Node2D"]
+script = ExtResource("1_base")
+level_name = "Level 6"
+
+[node name="FollowCamera" type="Camera2D" parent="."]
+position = Vector2(640, 360)
+limit_left = 0
+limit_top = 0
+limit_right = 2560
+limit_bottom = 720
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0
+drag_horizontal_enabled = true
+drag_left_margin = 0.1
+drag_right_margin = 0.1
+
+[node name="HopHint" type="Label" parent="."]
+offset_left = 180.0
+offset_top = 120.0
+offset_right = 740.0
+offset_bottom = 160.0
+theme_override_font_sizes/font_size = 28
+text = "Tap jump for a small hop"
+horizontal_alignment = 1
+
+[node name="HoldHint" type="Label" parent="."]
+offset_left = 1020.0
+offset_top = 120.0
+offset_right = 1580.0
+offset_bottom = 160.0
+theme_override_font_sizes/font_size = 28
+text = "Hold jump to go high"
+horizontal_alignment = 1
+
+[node name="PlayerSpawn" type="Marker2D" parent="."]
+position = Vector2(64, 640)
+
+[node name="Collectibles" type="Node2D" parent="."]
+
+[node name="CorridorCoin" parent="Collectibles" instance=ExtResource("2_coin")]
+position = Vector2(725, 640)
+
+[node name="StepCoin" parent="Collectibles" instance=ExtResource("2_coin")]
+position = Vector2(1300, 505)
+
+[node name="SecondCorridorCoin" parent="Collectibles" instance=ExtResource("2_coin")]
+position = Vector2(1940, 640)
+
+[node name="PitCoin" parent="Collectibles" instance=ExtResource("2_coin")]
+position = Vector2(2196, 540)
+
+[node name="Ground" type="StaticBody2D" parent="."]
+position = Vector2(1280, 700)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground"]
+shape = SubResource("GroundShape")
+
+[node name="ColorRect" type="ColorRect" parent="Ground"]
+offset_left = -1280.0
+offset_top = -20.0
+offset_right = 1280.0
+offset_bottom = 20.0
+color = Color(0.2, 0.2, 0.2, 1)
+
+[node name="Platforms" type="Node2D" parent="."]
+
+[node name="LowCeiling" type="StaticBody2D" parent="Platforms"]
+position = Vector2(750, 480)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/LowCeiling"]
+shape = SubResource("LongCeilingShape")
+
+[node name="ColorRect" type="ColorRect" parent="Platforms/LowCeiling"]
+offset_left = -300.0
+offset_top = -10.0
+offset_right = 300.0
+offset_bottom = 10.0
+color = Color(0.4, 0.2, 0.1, 1)
+
+[node name="BigStep" type="StaticBody2D" parent="Platforms"]
+position = Vector2(1300, 615)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/BigStep"]
+shape = SubResource("StepShape")
+
+[node name="ColorRect" type="ColorRect" parent="Platforms/BigStep"]
+offset_left = -100.0
+offset_top = -65.0
+offset_right = 100.0
+offset_bottom = 65.0
+color = Color(0.4, 0.2, 0.1, 1)
+
+[node name="SecondLowCeiling" type="StaticBody2D" parent="Platforms"]
+position = Vector2(1850, 480)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/SecondLowCeiling"]
+shape = SubResource("ShortCeilingShape")
+
+[node name="ColorRect" type="ColorRect" parent="Platforms/SecondLowCeiling"]
+offset_left = -150.0
+offset_top = -10.0
+offset_right = 150.0
+offset_bottom = 10.0
+color = Color(0.4, 0.2, 0.1, 1)
+
+[node name="Exit" type="Area2D" parent="."]
+position = Vector2(2480, 680)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exit"]
+position = Vector2(0, -20)
+shape = SubResource("PortalShape")
+
+[node name="ColorRect" type="ColorRect" parent="Exit"]
+offset_left = -32.0
+offset_top = -40.0
+offset_right = 32.0
+color = Color(0, 0.8, 0, 1)
+
+[node name="LeftWall" parent="." instance=ExtResource("wall")]
+position = Vector2(6, 0)
+
+[node name="RightWall" parent="." instance=ExtResource("wall")]
+position = Vector2(2554, 0)
+
+[node name="Hazards" type="Node2D" parent="."]
+
+[node name="CeilingSpikes1" parent="Hazards" instance=ExtResource("spikes")]
+position = Vector2(566, 490)
+rotation = 3.1415927
+
+[node name="CeilingSpikes2" parent="Hazards" instance=ExtResource("spikes")]
+position = Vector2(662, 490)
+rotation = 3.1415927
+
+[node name="CeilingSpikes3" parent="Hazards" instance=ExtResource("spikes")]
+position = Vector2(758, 490)
+rotation = 3.1415927
+
+[node name="CeilingSpikes4" parent="Hazards" instance=ExtResource("spikes")]
+position = Vector2(854, 490)
+rotation = 3.1415927
+
+[node name="CeilingSpikes5" parent="Hazards" instance=ExtResource("spikes")]
+position = Vector2(950, 490)
+rotation = 3.1415927
+
+[node name="CeilingSpikes6" parent="Hazards" instance=ExtResource("spikes")]
+position = Vector2(1046, 490)
+rotation = 3.1415927
+
+[node name="SecondCeilingSpikes1" parent="Hazards" instance=ExtResource("spikes")]
+position = Vector2(1808, 490)
+rotation = 3.1415927
+
+[node name="SecondCeilingSpikes2" parent="Hazards" instance=ExtResource("spikes")]
+position = Vector2(1904, 490)
+rotation = 3.1415927
+
+[node name="SecondCeilingSpikes3" parent="Hazards" instance=ExtResource("spikes")]
+position = Vector2(2000, 490)
+rotation = 3.1415927
+
+[node name="SmallSpikes1" parent="Hazards" instance=ExtResource("spikes")]
+position = Vector2(600, 680)
+scale = Vector2(0.5, 0.5)
+
+[node name="SmallSpikes2" parent="Hazards" instance=ExtResource("spikes")]
+position = Vector2(850, 680)
+scale = Vector2(0.5, 0.5)
+
+[node name="SmallSpikes3" parent="Hazards" instance=ExtResource("spikes")]
+position = Vector2(1830, 680)
+scale = Vector2(0.5, 0.5)
+
+[node name="StepDropSpikes1" parent="Hazards" instance=ExtResource("spikes")]
+position = Vector2(1410, 680)
+
+[node name="StepDropSpikes2" parent="Hazards" instance=ExtResource("spikes")]
+position = Vector2(1506, 680)
+
+[node name="PitSpikes1" parent="Hazards" instance=ExtResource("spikes")]
+position = Vector2(2100, 680)
+
+[node name="PitSpikes2" parent="Hazards" instance=ExtResource("spikes")]
+position = Vector2(2196, 680)
+
+[connection signal="body_entered" from="Hazards/CeilingSpikes1" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CeilingSpikes2" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CeilingSpikes3" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CeilingSpikes4" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CeilingSpikes5" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CeilingSpikes6" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/SecondCeilingSpikes1" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/SecondCeilingSpikes2" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/SecondCeilingSpikes3" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/SmallSpikes1" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/SmallSpikes2" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/SmallSpikes3" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/StepDropSpikes1" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/StepDropSpikes2" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/PitSpikes1" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/PitSpikes2" to="." method="_on_spikes_entered"]

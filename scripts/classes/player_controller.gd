@@ -16,6 +16,13 @@ const MAX_HEALTH = 100
 @export var acceleration = 0.25
 @export var friction = 0.1
 @export var air_friction = 0.05
+## How much upward speed is kept when jump is released while still rising.
+## Lower makes taps shorter hops; 1.0 makes every jump full height.
+@export_range(0.0, 1.0, 0.05) var jump_cut: float = 0.5
+## How long after leaving a ledge a jump still works. 0 turns it off.
+@export_range(0.0, 0.3, 0.01, "suffix:s") var coyote_time: float = 0.1
+## How long before landing a jump press is remembered. 0 turns it off.
+@export_range(0.0, 0.3, 0.01, "suffix:s") var jump_buffer_time: float = 0.1
 
 # Public variables
 var health: int = MAX_HEALTH
@@ -25,6 +32,10 @@ var is_invulnerable: bool = false
 var _gravity = ProjectSettings.get_setting("physics/2d/default_gravity")
 var _input_vector = Vector2.ZERO
 var _invulnerability_timer: float = 0.0
+var _time_since_floor: float = INF
+var _time_since_jump_press: float = INF
+var _jump_held: bool = false
+var _feet_offset: float = 0.0
 
 # Onready variables
 @onready var _player_visual = $PlayerVisual
@@ -35,17 +46,32 @@ func _ready() -> void:
 	# Initialize the player
 	_player_visual.modulate = Color(1, 1, 1, 1)
 	health_changed.emit(health)
+	# The lowest point of the collision outline is the soles of the feet
+	for point in $BodyOutline.polygon:
+		_feet_offset = maxf(_feet_offset, point.y)
 
 func _physics_process(delta: float) -> void:
-	# Apply gravity
-	if not is_on_floor():
+	# Apply gravity and track how long since the player last stood on something
+	if is_on_floor():
+		_time_since_floor = 0.0
+	else:
 		velocity.y += _gravity * delta
-	
-	# Handle jump
-	if Input.is_action_just_pressed("ui_up") and is_on_floor():
-		velocity.y = JUMP_VELOCITY
-		_play_animation("jump")
-	
+		_time_since_floor += delta
+
+	# Handle jump, forgiving a press slightly after leaving a ledge or before landing
+	if Input.is_action_just_pressed("ui_up"):
+		_time_since_jump_press = 0.0
+	else:
+		_time_since_jump_press += delta
+	if _time_since_jump_press <= jump_buffer_time and _time_since_floor <= coyote_time:
+		_jump()
+
+	# Letting go of jump while still rising turns it into a short hop
+	if _jump_held and (velocity.y >= 0.0 or not Input.is_action_pressed("ui_up")):
+		if velocity.y < 0.0:
+			velocity.y *= jump_cut
+		_jump_held = false
+
 	# Get input direction
 	_input_vector.x = Input.get_axis("ui_left", "ui_right")
 	
@@ -90,6 +116,12 @@ func take_damage(amount: int) -> void:
 		_start_invulnerability(1.0)
 		_play_animation("hurt")
 
+func get_feet_y() -> float:
+	"""
+	World height of the soles of the player's feet
+	"""
+	return global_position.y + _feet_offset
+
 func heal(amount: int) -> void:
 	"""
 	Increase player health by the specified amount
@@ -99,6 +131,16 @@ func heal(amount: int) -> void:
 	_play_animation("heal")
 
 # Private methods
+func _jump() -> void:
+	"""
+	Launch a jump, using up the remembered press and the ledge grace
+	"""
+	velocity.y = JUMP_VELOCITY
+	_jump_held = true
+	_time_since_jump_press = INF
+	_time_since_floor = INF
+	_play_animation("jump")
+
 func _flip_sprite(direction: float) -> void:
 	"""
 	Flip the sprite based on movement direction

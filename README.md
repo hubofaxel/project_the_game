@@ -50,7 +50,8 @@ In VS Code, F5 runs the main scene with debugging. **Terminal → Run Task** off
 Godot check/editor/run tasks. Keep the project open in Godot for language-server
 completion and diagnostics. Godot Tools supplies formatting; GDScript uses tabs.
 
-Controls: A/D or Left/Right to move, W or Up to jump, Escape to pause/resume.
+Controls: A/D or Left/Right to move, W or Up to jump (tap for a hop, hold for full
+height), E to start the magma climb, Escape to pause/resume.
 The existing controller bindings use the D-pad/left stick. Controller behavior
 still needs a manual hardware check.
 

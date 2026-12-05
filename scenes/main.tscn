@@ -161,6 +161,10 @@ polygon = PackedVector2Array(3,-13,10,-14,9,-9,4,-8)
 color = Color(0.16,0.09,0.06,1)
 polygon = PackedVector2Array(0,-8,3,-4,-3,-4)
 
+[node name="Six" type="Button" parent="UI/LevelsPanel/LevelRow"]
+custom_minimum_size = Vector2(68, 60)
+text = "6"
+
 [node name="Back" type="Button" parent="UI/LevelsPanel"]
 offset_left = 32.0
 offset_top = 160.0
