@@ -5,12 +5,15 @@
 [ext_resource type="PackedScene" path="res://scenes/hazards/spikes.tscn" id="spikes"]
 [ext_resource type="PackedScene" path="res://scenes/levels/side_wall.tscn" id="wall"]
 
+[ext_resource type="PackedScene" path="res://scenes/levels/level_4.tscn" id="next"]
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_e8g7t"]
 size = Vector2(1280, 40)
 
 [node name="Level3" type="Node2D" unique_id=1945172813]
 script = ExtResource("1_rjnmv")
 level_name = "Level 3"
+next_level = ExtResource("next")
 
 [node name="TutorialHint" type="Label" parent="." unique_id=2052930526]
 offset_left = 240.0

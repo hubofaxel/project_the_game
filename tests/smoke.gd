@@ -174,13 +174,109 @@ func _run() -> void:
 	Input.parse_input_event(spike_jump)
 	for frame in range(120):
 		await physics_frame
-		if paused:
+		if game.current_level.level_name == "Level 4":
 			break
 	Input.action_release("ui_up")
 	Input.action_release("ui_right")
-	check(paused and game.get_node("UI/GameOverPanel").visible, "Final exit shows completion")
-	game.get_node("UI/GameOverPanel/VBoxContainer/RestartButton").pressed.emit()
-	check(not paused and coin_label.text == "Coins: 0/4", "Can replay after winning")
+	check(game.current_level.level_name == "Level 4", "Third portal loads level four")
+	game._toggle_pause()
+	open_levels.pressed.emit()
+	var four = levels.get_node("LevelRow/Four")
+	check(four.disabled, "Level four replay locked before completion")
+	levels.get_node("Back").pressed.emit()
+	game._toggle_pause()
+	for frame in range(20):
+		await physics_frame
+	Input.action_press("ui_right")
+	var camera := root.get_camera_2d()
+	check(camera != null and camera.get_screen_center_position().is_equal_approx(Vector2(640, 360)), "Camera frames left edge at spawn")
+	var hud_start: Vector2 = coin_label.get_global_transform_with_canvas().origin
+	# Sample the editor-authored placements so designers can rearrange this level.
+	Input.action_release("ui_right")
+	for coin in game.current_level.get_node("Collectibles").get_children():
+		game.player.global_position = coin.global_position
+		game.player.velocity = Vector2.ZERO
+		for frame in range(4):
+			await physics_frame
+		check(is_equal_approx(camera.get_screen_center_position().y, 360), "Camera stays level")
+	game.player.position = Vector2(2070, 648)
+	for frame in range(100):
+		await physics_frame
+	check(camera.get_screen_center_position().is_equal_approx(Vector2(1600, 360)), "Camera stops at right wall")
+	check(coin_label.text == "Coins: 6/6", "Fourth level coins collected")
+	await touch_exit(game)
+	check(coin_label.get_global_transform_with_canvas().origin.is_equal_approx(hud_start), "HUD stays pinned")
+	check(game.current_level.level_name == "Level 5", "Fourth portal opens the magma climb")
+	var five = levels.get_node("LevelRow/Five")
+	game._toggle_pause()
+	open_levels.pressed.emit()
+	check(five.disabled and five.get_node("Skull").visible and not five.get_node("Crown").visible, "Unbeaten climb has bronze skull")
+	levels.get_node("Back").pressed.emit()
+	game._toggle_pause()
+	var magma = game.current_level.get_node("Magma")
+	var start_height: float = magma.position.y
+	for frame in range(120):
+		await physics_frame
+	check(not coin_label.visible and magma.position.y == start_height, "Climb waits for button")
+	game.current_level.get_node("StartButton").pressed.emit()
+	for frame in range(30):
+		await physics_frame
+	var climb_camera := root.get_camera_2d()
+	check(magma.position.y < start_height and absf(climb_camera.get_screen_center_position().y - (magma.position.y - 320)) < 2, "Camera tracks rising lava")
+	game._toggle_pause()
+	var paused_height: float = magma.position.y
+	for frame in range(15):
+		await physics_frame
+	check(magma.position.y == paused_height, "Pause freezes magma")
+	game._toggle_pause()
+	for frame in range(200):
+		await physics_frame
+	check(not game.current_level.rising and game.current_level.get_node("Magma").position.y == start_height, "Magma death restores idle climb")
+	var start_event := InputEventAction.new()
+	start_event.action = "start_climb"
+	start_event.pressed = true
+	Input.parse_input_event(start_event)
+	for frame in range(3):
+		await physics_frame
+	Input.action_release("start_climb")
+	check(game.current_level.rising, "Start action activates magma")
+	var tower = game.current_level
+	var first_spikes = tower.get_node("Ledges/Ledge04/Spikes")
+	game.player.position = first_spikes.global_position + Vector2(12, -16)
+	for frame in range(6):
+		await physics_frame
+	check(game.current_level != tower and not game.current_level.rising, "Ledge spikes reset the climb and switch")
+	game.current_level.get_node("StartButton").pressed.emit()
+	check(game.current_level.get_node("Floor/Surface").polygon[0].y - game.current_level.get_node("Ledges/Summit").position.y == 2880, "Summit is four screens above floor")
+	var steps = game.current_level.get_node("Ledges").get_children()
+	var landed := 0
+	for frame in range(7000):
+		if paused:
+			break
+		if not is_instance_valid(steps[0]):
+			break
+		var target = steps[mini(landed, steps.size() - 1)]
+		var dx: float = target.position.x - game.player.position.x
+		Input.action_release("ui_right")
+		Input.action_release("ui_left")
+		if absf(dx) > 8:
+			Input.action_press("ui_right" if dx > 0 else "ui_left")
+		Input.action_release("ui_up")
+		if game.player.is_on_floor():
+			if absf(game.player.position.y + 32 - target.position.y) < 3:
+				landed += 1
+			elif absf(dx) < 250:
+				Input.parse_input_event(spike_jump.duplicate())
+		await physics_frame
+	Input.action_release("ui_right")
+	Input.action_release("ui_left")
+	Input.action_release("ui_up")
+	check(landed >= steps.size() - 1 and paused and game.current_level.completed, "Full climb reaches summit using normal controls")
+	check(game.get_node("UI/GameOverPanel").visible, "Summit opens victory screen")
+	game.get_node("UI/GameOverPanel/VBoxContainer/LevelsButton").pressed.emit()
+	check(not five.disabled and five.get_node("Crown").visible and not five.get_node("Skull").visible, "Winning awards bronze crown")
+	five.pressed.emit()
+	check(not paused and not game.current_level.rising, "Climb replay starts with magma stopped")
 	game._toggle_pause()
 	open_levels.pressed.emit()
 	check(not one.disabled and not two.disabled and not levels.get_node("LevelRow/Three").disabled, "All completed levels unlocked")
@@ -194,10 +290,15 @@ func _run() -> void:
 	open_levels.pressed.emit()
 	levels.get_node("LevelRow/Three").pressed.emit()
 	check(not paused and game.current_level.level_name == "Level 3", "Replays level three")
+	game._toggle_pause()
+	open_levels.pressed.emit()
+	check(not four.disabled, "Completed level four unlocks")
+	four.pressed.emit()
+	check(not paused and game.current_level.level_name == "Level 4", "Replays level four")
 	var reopened = scene.instantiate()
 	reopened.progress_path = game.progress_path
 	root.add_child(reopened)
-	check(reopened._has_beaten(0) and reopened._has_beaten(1) and reopened._has_beaten(2), "Replay unlocks survive relaunch")
+	check(reopened._has_beaten(0) and reopened._has_beaten(1) and reopened._has_beaten(2) and reopened._has_beaten(3) and reopened._has_beaten(4), "Replay unlocks survive relaunch")
 	reopened.queue_free()
 	DirAccess.remove_absolute(game.progress_path)
 	game.queue_free()

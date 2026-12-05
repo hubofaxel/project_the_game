@@ -1,0 +1,230 @@
+[gd_scene format=3 uid="uid://dmalkclqoig8n"]
+
+[ext_resource type="Script" uid="uid://cydsdxwi42pv" path="res://scripts/levels/level_base.gd" id="1_rjnmv"]
+[ext_resource type="PackedScene" path="res://scenes/collectibles/coin.tscn" id="2_coin"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/spikes.tscn" id="spikes"]
+[ext_resource type="PackedScene" path="res://scenes/levels/side_wall.tscn" id="wall"]
+
+[ext_resource type="PackedScene" path="res://scenes/levels/level_5.tscn" id="next"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_e8g7t"]
+size = Vector2(2240, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_platform"]
+size = Vector2(200, 20)
+
+[sub_resource type="RectangleShape2D" id="PortalShape"]
+size = Vector2(64, 40)
+
+[node name="Level4" type="Node2D" unique_id=1398453642]
+script = ExtResource("1_rjnmv")
+level_name = "Level 4"
+next_level = ExtResource("next")
+
+[node name="FollowCamera" type="Camera2D" parent="." unique_id=1926918676]
+position = Vector2(640, 360)
+limit_left = 0
+limit_top = 0
+limit_right = 2240
+limit_bottom = 720
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0
+drag_horizontal_enabled = true
+drag_left_margin = 0.1
+drag_right_margin = 0.1
+
+[node name="PlayerSpawn" type="Marker2D" parent="." unique_id=154282393]
+position = Vector2(64, 640)
+
+[node name="Collectibles" type="Node2D" parent="." unique_id=1564195977]
+
+[node name="Coin1" parent="Collectibles" unique_id=1985657946 instance=ExtResource("2_coin")]
+position = Vector2(260, 548)
+
+[node name="Coin2" parent="Collectibles" unique_id=301855181 instance=ExtResource("2_coin")]
+position = Vector2(520, 420)
+
+[node name="Coin3" parent="Collectibles" unique_id=1115781968 instance=ExtResource("2_coin")]
+position = Vector2(780, 358)
+
+[node name="Coin4" parent="Collectibles" unique_id=1272815355 instance=ExtResource("2_coin")]
+position = Vector2(1040, 453)
+
+[node name="Coin5" parent="Collectibles" unique_id=2052137765 instance=ExtResource("2_coin")]
+position = Vector2(1520, 548)
+
+[node name="Coin6" parent="Collectibles" unique_id=2037825250 instance=ExtResource("2_coin")]
+position = Vector2(1800, 420)
+
+[node name="Ground" type="StaticBody2D" parent="." unique_id=2083781198]
+position = Vector2(1120, 700)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground" unique_id=610689685]
+shape = SubResource("RectangleShape2D_e8g7t")
+
+[node name="ColorRect" type="ColorRect" parent="Ground" unique_id=148966933]
+offset_left = -1120.0
+offset_top = -20.0
+offset_right = 1120.0
+offset_bottom = 20.0
+color = Color(0.2, 0.2, 0.2, 1)
+
+[node name="Platforms" type="Node2D" parent="." unique_id=898603567]
+
+[node name="Platform1" type="StaticBody2D" parent="Platforms" unique_id=2104844481]
+position = Vector2(260, 590)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/Platform1" unique_id=1921559269]
+shape = SubResource("RectangleShape2D_platform")
+
+[node name="ColorRect" type="ColorRect" parent="Platforms/Platform1" unique_id=1650421257]
+offset_left = -100.0
+offset_top = -10.0
+offset_right = 100.0
+offset_bottom = 10.0
+color = Color(0.4, 0.2, 0.1, 1)
+
+[node name="Platform2" type="StaticBody2D" parent="Platforms" unique_id=1995710446]
+position = Vector2(520, 500)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/Platform2" unique_id=875832504]
+shape = SubResource("RectangleShape2D_platform")
+
+[node name="ColorRect" type="ColorRect" parent="Platforms/Platform2" unique_id=530891736]
+offset_left = -100.0
+offset_top = -10.0
+offset_right = 100.0
+offset_bottom = 10.0
+color = Color(0.4, 0.2, 0.1, 1)
+
+[node name="Platform3" type="StaticBody2D" parent="Platforms" unique_id=2011090518]
+position = Vector2(780, 400)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/Platform3" unique_id=707357232]
+shape = SubResource("RectangleShape2D_platform")
+
+[node name="ColorRect" type="ColorRect" parent="Platforms/Platform3" unique_id=1548595245]
+offset_left = -100.0
+offset_top = -10.0
+offset_right = 100.0
+offset_bottom = 10.0
+color = Color(0.4, 0.2, 0.1, 1)
+
+[node name="Platform4" type="StaticBody2D" parent="Platforms" unique_id=1469590991]
+position = Vector2(1040, 495)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/Platform4" unique_id=1932990471]
+shape = SubResource("RectangleShape2D_platform")
+
+[node name="ColorRect" type="ColorRect" parent="Platforms/Platform4" unique_id=2083552730]
+offset_left = -100.0
+offset_top = -10.0
+offset_right = 100.0
+offset_bottom = 10.0
+color = Color(0.4, 0.2, 0.1, 1)
+
+[node name="Platform5" type="StaticBody2D" parent="Platforms" unique_id=368025291]
+position = Vector2(1520, 590)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/Platform5" unique_id=18936353]
+shape = SubResource("RectangleShape2D_platform")
+
+[node name="ColorRect" type="ColorRect" parent="Platforms/Platform5" unique_id=1747144107]
+offset_left = -100.0
+offset_top = -10.0
+offset_right = 100.0
+offset_bottom = 10.0
+color = Color(0.4, 0.2, 0.1, 1)
+
+[node name="Platform6" type="StaticBody2D" parent="Platforms" unique_id=1114104213]
+position = Vector2(1800, 500)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/Platform6" unique_id=1055148109]
+shape = SubResource("RectangleShape2D_platform")
+
+[node name="ColorRect" type="ColorRect" parent="Platforms/Platform6" unique_id=1772536694]
+offset_left = -100.0
+offset_top = -10.0
+offset_right = 100.0
+offset_bottom = 10.0
+color = Color(0.4, 0.2, 0.1, 1)
+
+[node name="Exit" type="Area2D" parent="." unique_id=1363575773]
+position = Vector2(2150, 680)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exit" unique_id=1000299615]
+position = Vector2(0, -20)
+shape = SubResource("PortalShape")
+
+[node name="ColorRect" type="ColorRect" parent="Exit" unique_id=757610701]
+offset_left = -32.0
+offset_top = -40.0
+offset_right = 32.0
+color = Color(0, 0.8, 0, 1)
+
+[node name="LeftWall" parent="." unique_id=1418007466 instance=ExtResource("wall")]
+position = Vector2(6, 0)
+
+[node name="RightWall" parent="." unique_id=1167965548 instance=ExtResource("wall")]
+position = Vector2(2234, 0)
+
+[node name="FirstGap" parent="." unique_id=966561777 instance=ExtResource("spikes")]
+position = Vector2(702, 680)
+
+[node name="FirstGap2" parent="." unique_id=1886144368 instance=ExtResource("spikes")]
+position = Vector2(598, 680)
+
+[node name="FirstGap3" parent="." unique_id=1619611210 instance=ExtResource("spikes")]
+position = Vector2(494, 680)
+
+[node name="FirstGap4" parent="." unique_id=231063603 instance=ExtResource("spikes")]
+position = Vector2(494, 680)
+
+[node name="HighGap" parent="." unique_id=116944523 instance=ExtResource("spikes")]
+position = Vector2(807, 680)
+
+[node name="DropGap" parent="." unique_id=2081806186 instance=ExtResource("spikes")]
+position = Vector2(908, 680)
+
+[node name="LastGap" parent="." unique_id=1154226198 instance=ExtResource("spikes")]
+position = Vector2(1630, 680)
+
+[node name="LastGap8" parent="." unique_id=1255371774 instance=ExtResource("spikes")]
+position = Vector2(1732, 680)
+
+[node name="LastGap9" parent="." unique_id=2059010993 instance=ExtResource("spikes")]
+position = Vector2(1836, 680)
+
+[node name="LastGap2" parent="." unique_id=699245234 instance=ExtResource("spikes")]
+position = Vector2(1529, 680)
+
+[node name="LastGap3" parent="." unique_id=1782682587 instance=ExtResource("spikes")]
+position = Vector2(1425, 680)
+
+[node name="LastGap4" parent="." unique_id=1423279739 instance=ExtResource("spikes")]
+position = Vector2(1321, 680)
+
+[node name="LastGap5" parent="." unique_id=2056194014 instance=ExtResource("spikes")]
+position = Vector2(1216, 680)
+
+[node name="LastGap6" parent="." unique_id=2042055217 instance=ExtResource("spikes")]
+position = Vector2(1112, 680)
+
+[node name="LastGap7" parent="." unique_id=815964320 instance=ExtResource("spikes")]
+position = Vector2(1010, 680)
+
+[connection signal="body_entered" from="FirstGap" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="FirstGap2" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="FirstGap3" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="FirstGap4" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="HighGap" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="DropGap" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="LastGap" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="LastGap8" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="LastGap9" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="LastGap2" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="LastGap3" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="LastGap4" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="LastGap5" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="LastGap6" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="LastGap7" to="." method="_on_spikes_entered"]

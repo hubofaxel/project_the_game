@@ -5,7 +5,13 @@ extends Node2D
 # Constants
 const PLAYER_SCENE = preload("res://scenes/characters/player.tscn")
 
-const REPLAY_LEVELS = [preload("res://scenes/levels/level_1.tscn"), preload("res://scenes/levels/level_2.tscn"), preload("res://scenes/levels/level_3.tscn")]
+const REPLAY_LEVELS = [
+	preload("res://scenes/levels/level_1.tscn"),
+	preload("res://scenes/levels/level_2.tscn"),
+	preload("res://scenes/levels/level_3.tscn"),
+	preload("res://scenes/levels/level_4.tscn"),
+	preload("res://scenes/levels/level_5.tscn"),
+]
 
 # Exported variables
 @export var initial_level: PackedScene
@@ -64,6 +70,7 @@ func load_level(level_scene: PackedScene) -> void:
 	current_level.coin_count_changed.connect(_ui.update_coins)
 	current_level.spike_death.connect(_restart_after_spikes.bind(current_level), CONNECT_DEFERRED)
 	current_level.level_completed.connect(_finish_level.bind(current_level), CONNECT_DEFERRED)
+	_ui.get_node("CoinLabel").visible = current_level.coins_total > 0
 	_ui.update_coins(0, current_level.coins_total)
 	_spawn_player()
 
@@ -98,6 +105,12 @@ func _spawn_player() -> void:
 	current_level.add_child(player)
 	if spawn_point != null:
 		player.global_position = spawn_point.global_position
+	var camera := current_level.get_node_or_null("FollowCamera") as Camera2D
+	if camera:
+		camera.reparent(player, false)
+		camera.position = Vector2.ZERO
+		camera.reset_smoothing()
+		camera.force_update_scroll()
 
 func _toggle_pause() -> void:
 	"""
@@ -135,6 +148,9 @@ func _open_levels() -> void:
 		var button: Button = $UI/LevelsPanel/LevelRow.get_child(index)
 		button.disabled = not _has_beaten(index)
 		button.tooltip_text = "Beat this level to unlock replay." if button.disabled else "Replay level %d" % (index + 1)
+	var five := $UI/LevelsPanel/LevelRow/Five
+	five.get_node("Skull").visible = five.disabled
+	five.get_node("Crown").visible = not five.disabled
 	_pause_menu.hide()
 	_ui.game_over_panel.hide()
 	$UI/LevelsPanel.show()
