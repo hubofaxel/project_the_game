@@ -280,9 +280,11 @@ func _run() -> void:
 	await process_frame
 	check(landed >= steps.size() - 1 and game.current_level.level_name == "Level 6", "Full climb reaches summit and opens level six")
 	await check_level_six(game)
+	await check_level_seven(game)
 	game.get_node("UI/GameOverPanel/VBoxContainer/LevelsButton").pressed.emit()
 	check(not five.disabled and five.get_node("Crown").visible and not five.get_node("Skull").visible, "Winning awards bronze crown")
 	check(not levels.get_node("LevelRow/Six").disabled, "Completed level six unlocks")
+	check(not levels.get_node("LevelRow/Seven").disabled, "Completed level seven unlocks")
 	five.pressed.emit()
 	check(not paused and not game.current_level.rising, "Climb replay starts with magma stopped")
 	await check_ledge_landings(game)
@@ -307,7 +309,7 @@ func _run() -> void:
 	var reopened = scene.instantiate()
 	reopened.progress_path = game.progress_path
 	root.add_child(reopened)
-	check(reopened._has_beaten(0) and reopened._has_beaten(1) and reopened._has_beaten(2) and reopened._has_beaten(3) and reopened._has_beaten(4) and reopened._has_beaten(5), "Replay unlocks survive relaunch")
+	check(reopened._has_beaten(0) and reopened._has_beaten(1) and reopened._has_beaten(2) and reopened._has_beaten(3) and reopened._has_beaten(4) and reopened._has_beaten(5) and reopened._has_beaten(6), "Replay unlocks survive relaunch")
 	reopened.queue_free()
 	DirAccess.remove_absolute(game.progress_path)
 	game.queue_free()
@@ -469,7 +471,183 @@ func check_level_six(game: Node) -> void:
 			await physics_frame
 	check(coin_label.text == "Coins: 4/4", "All level six coins can be picked up")
 	await touch_exit(game)
-	check(paused and game.get_node("UI/GameOverPanel").visible, "Level six exit opens victory screen")
+	check(not paused and game.current_level.level_name == "Level 7", "Level six exit leads to level seven")
+
+## Level seven: cracked blocks hold the player for their shake time, drop away,
+## and come back after their return time. Timings come from the blocks
+## themselves, so they can be tuned in the Inspector without breaking this.
+func check_level_seven(game: Node) -> void:
+	var level = game.current_level
+	var coin_label = game.get_node("UI/CoinLabel")
+	check(coin_label.visible and coin_label.text == "Coins: 0/4", "Level seven has four coins")
+	var block = level.get_node("Crumbles/TryIt")
+	var shake_ticks := roundi(block.shake_time * Engine.physics_ticks_per_second)
+	var return_ticks := roundi(block.return_time * Engine.physics_ticks_per_second)
+
+	# Land on the Try It block and time the shake, then the return.
+	game.player.global_position = block.global_position + Vector2(0, -52)
+	game.player.velocity = Vector2.ZERO
+	var shaking := 0
+	for tick in range(shake_ticks + 60):
+		await physics_frame
+		if block.is_shaking():
+			shaking += 1
+		if not block.is_solid():
+			break
+	check(not block.is_solid() and absi(shaking - shake_ticks) <= 2, "Cracked block drops after its shake time (%d ticks)" % shaking)
+	check(coin_label.text == "Coins: 1/4", "Try It coin sits on the cracked block")
+	var gone := 0
+	while not block.is_solid() and gone < return_ticks + 60:
+		await physics_frame
+		gone += 1
+	check(block.is_solid() and absi(gone - return_ticks) <= 2, "Dropped block comes back after its return time (%d ticks)" % gone)
+
+	# A hop from underneath pokes into the block without setting it off.
+	await settle(game.player)
+	var hop: float = await jump_apex(game.player, 1)
+	for tick in range(5):
+		await physics_frame
+	var reach: float = (game.player.global_position.y - 56 - hop) - (block.global_position.y + 16)
+	check(reach < 0 and block.is_solid() and not block.is_shaking(), "Bumping a block from below does not crack it")
+
+	# Drop it again, then hold the player where it would come back.
+	game.player.global_position = block.global_position + Vector2(0, -40)
+	game.player.velocity = Vector2.ZERO
+	for tick in range(shake_ticks + 30):
+		await physics_frame
+		if not block.is_solid():
+			break
+	game.player.set_physics_process(false)
+	game.player.global_position = block.global_position + Vector2(0, 20)
+	for tick in range(return_ticks + 30):
+		await physics_frame
+	check(not block.is_solid(), "Dropped block waits while the player is in its spot")
+	game.player.global_position = Vector2(block.global_position.x - 200, 648)
+	for tick in range(3):
+		await physics_frame
+	check(block.is_solid(), "Dropped block returns once its spot is clear")
+	game.player.set_physics_process(true)
+
+	# A full jump on the low bridge hits the spiked ceiling.
+	game.player.global_position = level.get_node("Crumbles/LowBridge1").global_position + Vector2(0, -34)
+	game.player.velocity = Vector2.ZERO
+	await settle(game.player)
+	press_jump()
+	for frame in range(40):
+		await physics_frame
+		if game.current_level != level:
+			break
+	Input.action_release("ui_up")
+	check(game.current_level != level and game.current_level.level_name == "Level 7", "Full jump on the low bridge hits the ceiling spikes")
+
+	# Standing still on the bridge drops the player into the spikes.
+	level = game.current_level
+	game.player.global_position = level.get_node("Crumbles/Bridge2").global_position + Vector2(0, -34)
+	game.player.velocity = Vector2.ZERO
+	for frame in range(shake_ticks + 90):
+		await physics_frame
+		if game.current_level != level:
+			break
+	check(game.current_level != level and game.current_level.level_name == "Level 7", "Standing still on the bridge drops the player into the spikes")
+	level = game.current_level
+	var all_back := true
+	for crumble in level.get_node("Crumbles").get_children():
+		all_back = all_back and crumble.is_solid() and not crumble.is_shaking()
+	check(all_back and coin_label.text == "Coins: 0/4", "Spike restart brings back every block and coin")
+
+	# Hop across the bridge without stopping, then wait for it to come back.
+	var bridge: Array = []
+	for index in range(1, 6):
+		bridge.append(level.get_node("Crumbles/Bridge%d" % index))
+	var takeoffs: Array = [bridge[0].global_position.x - 142]
+	for crumble in bridge:
+		takeoffs.append(crumble.global_position.x)
+	game.player.global_position = Vector2(bridge[0].global_position.x - 248, 648)
+	game.player.velocity = Vector2.ZERO
+	await settle(game.player)
+	var rest_x: float = level.get_node("Ground/RestGround").global_position.x
+	check(await hop_across(game, takeoffs, rest_x - 60), "Quick hops cross the bridge to the rest stop")
+	check(coin_label.text == "Coins: 1/4", "Hopping the bridge picks up its coin")
+	check(not bridge[0].is_solid(), "Bridge blocks drop behind a running player")
+	for tick in range(return_ticks + 10):
+		await physics_frame
+	var bridge_back := true
+	for crumble in bridge:
+		bridge_back = bridge_back and crumble.is_solid()
+	check(bridge_back, "Waiting at the rest stop brings the bridge back")
+
+	# Tapped hops cross the low bridge under the spikes.
+	takeoffs = [rest_x + 114]
+	for index in range(1, 6):
+		takeoffs.append(level.get_node("Crumbles/LowBridge%d" % index).global_position.x)
+	var landing_x: float = level.get_node("Ground/LandingGround").global_position.x
+	check(await hop_across(game, takeoffs, landing_x - 60), "Tapped hops cross the low bridge")
+	check(coin_label.text == "Coins: 2/4", "Hopping the low bridge picks up its coin")
+
+	# Held jumps climb the cracked stairs to the exit tower.
+	var tower: Node2D = level.get_node("Platforms/ExitTower")
+	var steps: Array = []
+	for name in ["Stair1", "Stair2", "Stair3"]:
+		steps.append(level.get_node("Crumbles/" + name).global_position)
+	steps.append(Vector2(tower.global_position.x - 50, tower.global_position.y - 200))
+	var climbed: int = await climb_steps(game, steps)
+	check(game.current_level == level and climbed == steps.size(), "Held jumps climb the cracked stairs to the tower (%d of %d)" % [climbed, steps.size()])
+	check(coin_label.text == "Coins: 3/4", "Top stair coin collected")
+
+	game.player.global_position = level.get_node("Collectibles/TryItCoin").global_position
+	game.player.velocity = Vector2.ZERO
+	for frame in range(4):
+		await physics_frame
+	check(coin_label.text == "Coins: 4/4", "All level seven coins can be picked up")
+	await touch_exit(game)
+	check(paused and game.get_node("UI/GameOverPanel").visible, "Level seven exit opens victory screen")
+
+## Runs right and taps a hop at each takeoff mark, like a player in a hurry.
+## True once standing past goal_x without the level restarting.
+func hop_across(game: Node, takeoffs: Array, goal_x: float) -> bool:
+	var level = game.current_level
+	var next := 0
+	Input.action_press("ui_right")
+	for tick in range(600):
+		Input.action_release("ui_up")
+		if next < takeoffs.size() and game.player.is_on_floor() and game.player.global_position.x >= takeoffs[next]:
+			press_jump()
+			next += 1
+		await physics_frame
+		if game.current_level != level:
+			break
+		if game.player.is_on_floor() and game.player.global_position.x >= goal_x:
+			break
+	Input.action_release("ui_right")
+	Input.action_release("ui_up")
+	return game.current_level == level and game.player.global_position.x >= goal_x
+
+## Steers onto each target top in turn with full held jumps, jumping again
+## right after each landing. Returns how many targets were reached.
+func climb_steps(game: Node, targets: Array) -> int:
+	var level = game.current_level
+	var landed := 0
+	for tick in range(900):
+		if landed >= targets.size() or game.current_level != level:
+			break
+		var target: Vector2 = targets[landed]
+		var dx: float = target.x - game.player.global_position.x
+		Input.action_release("ui_right")
+		Input.action_release("ui_left")
+		if absf(dx) > 8:
+			Input.action_press("ui_right" if dx > 0 else "ui_left")
+		if game.player.velocity.y >= 0.0 and not game.player.is_on_floor():
+			Input.action_release("ui_up")
+		if game.player.is_on_floor():
+			if absf(game.player.get_feet_y() - target.y) < 3:
+				landed += 1
+			elif not Input.is_action_pressed("ui_up"):
+				press_jump()
+		await physics_frame
+	Input.action_release("ui_right")
+	Input.action_release("ui_left")
+	Input.action_release("ui_up")
+	return landed
 
 ## Magma ledges hold the player only by the feet: a short jump that gets the
 ## hips (or one arm) over a ledge falls back down instead of sticking.

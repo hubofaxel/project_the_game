@@ -1,0 +1,403 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://cydsdxwi42pv" path="res://scripts/levels/level_base.gd" id="1_base"]
+[ext_resource type="PackedScene" path="res://scenes/collectibles/coin.tscn" id="2_coin"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/spikes.tscn" id="spikes"]
+[ext_resource type="PackedScene" path="res://scenes/levels/side_wall.tscn" id="wall"]
+[ext_resource type="PackedScene" path="res://scenes/levels/crumble_platform.tscn" id="crumble"]
+
+[sub_resource type="RectangleShape2D" id="StartGroundShape"]
+size = Vector2(640, 40)
+
+[sub_resource type="RectangleShape2D" id="RestGroundShape"]
+size = Vector2(256, 40)
+
+[sub_resource type="RectangleShape2D" id="LandingGroundShape"]
+size = Vector2(192, 40)
+
+[sub_resource type="RectangleShape2D" id="TowerShape"]
+size = Vector2(192, 400)
+
+[sub_resource type="RectangleShape2D" id="CeilingShape"]
+size = Vector2(1056, 20)
+
+[sub_resource type="RectangleShape2D" id="PortalShape"]
+size = Vector2(64, 40)
+
+[node name="Level7" type="Node2D"]
+script = ExtResource("1_base")
+level_name = "Level 7"
+
+[node name="FollowCamera" type="Camera2D" parent="."]
+position = Vector2(640, 360)
+limit_left = 0
+limit_top = 0
+limit_right = 3968
+limit_bottom = 720
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0
+drag_horizontal_enabled = true
+drag_left_margin = 0.1
+drag_right_margin = 0.1
+
+[node name="CrumbleHint" type="Label" parent="."]
+offset_left = 100.0
+offset_top = 90.0
+offset_right = 700.0
+offset_bottom = 170.0
+theme_override_font_sizes/font_size = 28
+text = "Cracked platforms fall...
+and come back in 3 seconds"
+horizontal_alignment = 1
+
+[node name="PlayerSpawn" type="Marker2D" parent="."]
+position = Vector2(64, 640)
+
+[node name="Collectibles" type="Node2D" parent="."]
+
+[node name="TryItCoin" parent="Collectibles" instance=ExtResource("2_coin")]
+position = Vector2(400, 540)
+
+[node name="BridgeCoin" parent="Collectibles" instance=ExtResource("2_coin")]
+position = Vector2(1152, 640)
+
+[node name="LowBridgeCoin" parent="Collectibles" instance=ExtResource("2_coin")]
+position = Vector2(2432, 640)
+
+[node name="StairsCoin" parent="Collectibles" instance=ExtResource("2_coin")]
+position = Vector2(3648, 370)
+
+[node name="Ground" type="Node2D" parent="."]
+
+[node name="StartGround" type="StaticBody2D" parent="Ground"]
+position = Vector2(320, 700)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground/StartGround"]
+shape = SubResource("StartGroundShape")
+
+[node name="ColorRect" type="ColorRect" parent="Ground/StartGround"]
+offset_left = -320.0
+offset_top = -20.0
+offset_right = 320.0
+offset_bottom = 20.0
+color = Color(0.2, 0.2, 0.2, 1)
+
+[node name="RestGround" type="StaticBody2D" parent="Ground"]
+position = Vector2(1792, 700)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground/RestGround"]
+shape = SubResource("RestGroundShape")
+
+[node name="ColorRect" type="ColorRect" parent="Ground/RestGround"]
+offset_left = -128.0
+offset_top = -20.0
+offset_right = 128.0
+offset_bottom = 20.0
+color = Color(0.2, 0.2, 0.2, 1)
+
+[node name="LandingGround" type="StaticBody2D" parent="Ground"]
+position = Vector2(3040, 700)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground/LandingGround"]
+shape = SubResource("LandingGroundShape")
+
+[node name="ColorRect" type="ColorRect" parent="Ground/LandingGround"]
+offset_left = -96.0
+offset_top = -20.0
+offset_right = 96.0
+offset_bottom = 20.0
+color = Color(0.2, 0.2, 0.2, 1)
+
+[node name="Platforms" type="Node2D" parent="."]
+
+[node name="LowCeiling" type="StaticBody2D" parent="Platforms"]
+position = Vector2(2432, 480)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/LowCeiling"]
+shape = SubResource("CeilingShape")
+
+[node name="ColorRect" type="ColorRect" parent="Platforms/LowCeiling"]
+offset_left = -528.0
+offset_top = -10.0
+offset_right = 528.0
+offset_bottom = 10.0
+color = Color(0.4, 0.2, 0.1, 1)
+
+[node name="ExitTower" type="StaticBody2D" parent="Platforms"]
+position = Vector2(3872, 520)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/ExitTower"]
+shape = SubResource("TowerShape")
+
+[node name="ColorRect" type="ColorRect" parent="Platforms/ExitTower"]
+offset_left = -96.0
+offset_top = -200.0
+offset_right = 96.0
+offset_bottom = 200.0
+color = Color(0.4, 0.2, 0.1, 1)
+
+[node name="Crumbles" type="Node2D" parent="."]
+
+[node name="TryIt" parent="Crumbles" instance=ExtResource("crumble")]
+position = Vector2(400, 570)
+
+[node name="Bridge1" parent="Crumbles" instance=ExtResource("crumble")]
+position = Vector2(768, 680)
+
+[node name="Bridge2" parent="Crumbles" instance=ExtResource("crumble")]
+position = Vector2(960, 680)
+
+[node name="Bridge3" parent="Crumbles" instance=ExtResource("crumble")]
+position = Vector2(1152, 680)
+
+[node name="Bridge4" parent="Crumbles" instance=ExtResource("crumble")]
+position = Vector2(1344, 680)
+
+[node name="Bridge5" parent="Crumbles" instance=ExtResource("crumble")]
+position = Vector2(1536, 680)
+
+[node name="LowBridge1" parent="Crumbles" instance=ExtResource("crumble")]
+position = Vector2(2048, 680)
+
+[node name="LowBridge2" parent="Crumbles" instance=ExtResource("crumble")]
+position = Vector2(2240, 680)
+
+[node name="LowBridge3" parent="Crumbles" instance=ExtResource("crumble")]
+position = Vector2(2432, 680)
+
+[node name="LowBridge4" parent="Crumbles" instance=ExtResource("crumble")]
+position = Vector2(2624, 680)
+
+[node name="LowBridge5" parent="Crumbles" instance=ExtResource("crumble")]
+position = Vector2(2816, 680)
+
+[node name="Stair1" parent="Crumbles" instance=ExtResource("crumble")]
+position = Vector2(3264, 590)
+
+[node name="Stair2" parent="Crumbles" instance=ExtResource("crumble")]
+position = Vector2(3456, 500)
+
+[node name="Stair3" parent="Crumbles" instance=ExtResource("crumble")]
+position = Vector2(3648, 410)
+
+[node name="Exit" type="Area2D" parent="."]
+position = Vector2(3872, 320)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exit"]
+position = Vector2(0, -20)
+shape = SubResource("PortalShape")
+
+[node name="ColorRect" type="ColorRect" parent="Exit"]
+offset_left = -32.0
+offset_top = -40.0
+offset_right = 32.0
+color = Color(0, 0.8, 0, 1)
+
+[node name="LeftWall" parent="." instance=ExtResource("wall")]
+position = Vector2(6, 0)
+
+[node name="RightWall" parent="." instance=ExtResource("wall")]
+position = Vector2(3962, 0)
+
+[node name="Hazards" type="Node2D" parent="."]
+
+[node name="BridgePitSpikes1" parent="Hazards" instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(624, 720)
+
+[node name="BridgePitSpikes2" parent="Hazards" instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(720, 720)
+
+[node name="BridgePitSpikes3" parent="Hazards" instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(816, 720)
+
+[node name="BridgePitSpikes4" parent="Hazards" instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(912, 720)
+
+[node name="BridgePitSpikes5" parent="Hazards" instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(1008, 720)
+
+[node name="BridgePitSpikes6" parent="Hazards" instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(1104, 720)
+
+[node name="BridgePitSpikes7" parent="Hazards" instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(1200, 720)
+
+[node name="BridgePitSpikes8" parent="Hazards" instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(1296, 720)
+
+[node name="BridgePitSpikes9" parent="Hazards" instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(1392, 720)
+
+[node name="BridgePitSpikes10" parent="Hazards" instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(1488, 720)
+
+[node name="BridgePitSpikes11" parent="Hazards" instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(1584, 720)
+
+[node name="LowBridgePitSpikes1" parent="Hazards" instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(1904, 720)
+
+[node name="LowBridgePitSpikes2" parent="Hazards" instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(2000, 720)
+
+[node name="LowBridgePitSpikes3" parent="Hazards" instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(2096, 720)
+
+[node name="LowBridgePitSpikes4" parent="Hazards" instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(2192, 720)
+
+[node name="LowBridgePitSpikes5" parent="Hazards" instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(2288, 720)
+
+[node name="LowBridgePitSpikes6" parent="Hazards" instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(2384, 720)
+
+[node name="LowBridgePitSpikes7" parent="Hazards" instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(2480, 720)
+
+[node name="LowBridgePitSpikes8" parent="Hazards" instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(2576, 720)
+
+[node name="LowBridgePitSpikes9" parent="Hazards" instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(2672, 720)
+
+[node name="LowBridgePitSpikes10" parent="Hazards" instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(2768, 720)
+
+[node name="LowBridgePitSpikes11" parent="Hazards" instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(2864, 720)
+
+[node name="StairsPitSpikes1" parent="Hazards" instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(3120, 720)
+
+[node name="StairsPitSpikes2" parent="Hazards" instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(3216, 720)
+
+[node name="StairsPitSpikes3" parent="Hazards" instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(3312, 720)
+
+[node name="StairsPitSpikes4" parent="Hazards" instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(3408, 720)
+
+[node name="StairsPitSpikes5" parent="Hazards" instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(3504, 720)
+
+[node name="StairsPitSpikes6" parent="Hazards" instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(3600, 720)
+
+[node name="StairsPitSpikes7" parent="Hazards" instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(3696, 720)
+
+[node name="CeilingSpikes1" parent="Hazards" instance=ExtResource("spikes")]
+position = Vector2(2000, 490)
+rotation = 3.1415927
+
+[node name="CeilingSpikes2" parent="Hazards" instance=ExtResource("spikes")]
+position = Vector2(2096, 490)
+rotation = 3.1415927
+
+[node name="CeilingSpikes3" parent="Hazards" instance=ExtResource("spikes")]
+position = Vector2(2192, 490)
+rotation = 3.1415927
+
+[node name="CeilingSpikes4" parent="Hazards" instance=ExtResource("spikes")]
+position = Vector2(2288, 490)
+rotation = 3.1415927
+
+[node name="CeilingSpikes5" parent="Hazards" instance=ExtResource("spikes")]
+position = Vector2(2384, 490)
+rotation = 3.1415927
+
+[node name="CeilingSpikes6" parent="Hazards" instance=ExtResource("spikes")]
+position = Vector2(2480, 490)
+rotation = 3.1415927
+
+[node name="CeilingSpikes7" parent="Hazards" instance=ExtResource("spikes")]
+position = Vector2(2576, 490)
+rotation = 3.1415927
+
+[node name="CeilingSpikes8" parent="Hazards" instance=ExtResource("spikes")]
+position = Vector2(2672, 490)
+rotation = 3.1415927
+
+[node name="CeilingSpikes9" parent="Hazards" instance=ExtResource("spikes")]
+position = Vector2(2768, 490)
+rotation = 3.1415927
+
+[node name="CeilingSpikes10" parent="Hazards" instance=ExtResource("spikes")]
+position = Vector2(2864, 490)
+rotation = 3.1415927
+
+[node name="CeilingSpikes11" parent="Hazards" instance=ExtResource("spikes")]
+position = Vector2(2960, 490)
+rotation = 3.1415927
+
+[connection signal="body_entered" from="Hazards/BridgePitSpikes1" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/BridgePitSpikes2" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/BridgePitSpikes3" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/BridgePitSpikes4" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/BridgePitSpikes5" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/BridgePitSpikes6" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/BridgePitSpikes7" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/BridgePitSpikes8" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/BridgePitSpikes9" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/BridgePitSpikes10" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/BridgePitSpikes11" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/LowBridgePitSpikes1" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/LowBridgePitSpikes2" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/LowBridgePitSpikes3" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/LowBridgePitSpikes4" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/LowBridgePitSpikes5" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/LowBridgePitSpikes6" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/LowBridgePitSpikes7" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/LowBridgePitSpikes8" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/LowBridgePitSpikes9" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/LowBridgePitSpikes10" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/LowBridgePitSpikes11" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/StairsPitSpikes1" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/StairsPitSpikes2" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/StairsPitSpikes3" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/StairsPitSpikes4" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/StairsPitSpikes5" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/StairsPitSpikes6" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/StairsPitSpikes7" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CeilingSpikes1" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CeilingSpikes2" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CeilingSpikes3" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CeilingSpikes4" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CeilingSpikes5" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CeilingSpikes6" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CeilingSpikes7" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CeilingSpikes8" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CeilingSpikes9" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CeilingSpikes10" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CeilingSpikes11" to="." method="_on_spikes_entered"]

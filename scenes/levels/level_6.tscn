@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/collectibles/coin.tscn" id="2_coin"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/spikes.tscn" id="spikes"]
 [ext_resource type="PackedScene" path="res://scenes/levels/side_wall.tscn" id="wall"]
+[ext_resource type="PackedScene" path="res://scenes/levels/level_7.tscn" id="next"]
 
 [sub_resource type="RectangleShape2D" id="GroundShape"]
 size = Vector2(2560, 40)
@@ -23,6 +24,7 @@ size = Vector2(200, 130)
 [node name="Level6" type="Node2D"]
 script = ExtResource("1_base")
 level_name = "Level 6"
+next_level = ExtResource("next")
 
 [node name="FollowCamera" type="Camera2D" parent="."]
 position = Vector2(640, 360)
