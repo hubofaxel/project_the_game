@@ -45,7 +45,8 @@ def main():
         for script in sorted(ROOT.rglob('*.gd')):
             if '.godot' not in script.parts:
                 checked(binary, ['--check-only', '--script', str(script)])
-        checked(binary, ['--script', 'res://tests/smoke.gd'])
+        # The gameplay tests play levels in real time, so they grow with each level.
+        checked(binary, ['--script', 'res://tests/smoke.gd'], timeout=300)
         print('PASS: imports, all scripts, and gameplay smoke tests.')
     else:
         command = [binary, '--path', str(ROOT)]

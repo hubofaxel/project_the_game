@@ -1,0 +1,275 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://cydsdxwi42pv" path="res://scripts/levels/level_base.gd" id="1_base"]
+[ext_resource type="PackedScene" path="res://scenes/collectibles/coin.tscn" id="2_coin"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/spikes.tscn" id="spikes"]
+[ext_resource type="PackedScene" path="res://scenes/levels/magma_ledge.tscn" id="ledge"]
+[ext_resource type="PackedScene" path="res://scenes/levels/crumble_platform.tscn" id="crumble"]
+
+[sub_resource type="RectangleShape2D" id="GroundShape"]
+size = Vector2(1280, 40)
+
+[sub_resource type="RectangleShape2D" id="DuckCeilingShape"]
+size = Vector2(768, 20)
+
+[sub_resource type="RectangleShape2D" id="LeapArrivalShape"]
+size = Vector2(128, 80)
+
+[sub_resource type="RectangleShape2D" id="SummitShape"]
+size = Vector2(318, 20)
+
+[sub_resource type="RectangleShape2D" id="WallShape"]
+size = Vector2(12, 1680)
+
+[sub_resource type="RectangleShape2D" id="PortalShape"]
+size = Vector2(64, 40)
+
+[node name="Level8" type="Node2D"]
+script = ExtResource("1_base")
+level_name = "Level 8"
+
+[node name="FollowCamera" type="Camera2D" parent="."]
+position = Vector2(640, 360)
+limit_left = 0
+limit_top = -960
+limit_right = 1280
+limit_bottom = 720
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0
+
+[node name="PlayerSpawn" type="Marker2D" parent="."]
+position = Vector2(100, 640)
+
+[node name="Collectibles" type="Node2D" parent="."]
+
+[node name="WarmCoin" parent="Collectibles" instance=ExtResource("2_coin")]
+position = Vector2(950, 288)
+
+[node name="StairsCoin" parent="Collectibles" instance=ExtResource("2_coin")]
+position = Vector2(376, 18)
+
+[node name="DuckCoin" parent="Collectibles" instance=ExtResource("2_coin")]
+position = Vector2(724, -182)
+
+[node name="StoneCoin" parent="Collectibles" instance=ExtResource("2_coin")]
+position = Vector2(800, -480)
+
+[node name="Ground" type="StaticBody2D" parent="."]
+position = Vector2(640, 700)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground"]
+shape = SubResource("GroundShape")
+
+[node name="ColorRect" type="ColorRect" parent="Ground"]
+offset_left = -640.0
+offset_top = -20.0
+offset_right = 640.0
+offset_bottom = 20.0
+color = Color(0.2, 0.2, 0.2, 1)
+
+[node name="Platforms" type="Node2D" parent="."]
+
+[node name="DuckCeiling" type="StaticBody2D" parent="Platforms"]
+position = Vector2(684, -350)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/DuckCeiling"]
+shape = SubResource("DuckCeilingShape")
+
+[node name="ColorRect" type="ColorRect" parent="Platforms/DuckCeiling"]
+offset_left = -384.0
+offset_top = -10.0
+offset_right = 384.0
+offset_bottom = 10.0
+color = Color(0.4, 0.2, 0.1, 1)
+
+[node name="LeapArrival" type="StaticBody2D" parent="Platforms"]
+position = Vector2(1004, -400)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/LeapArrival"]
+shape = SubResource("LeapArrivalShape")
+
+[node name="ColorRect" type="ColorRect" parent="Platforms/LeapArrival"]
+offset_left = -64.0
+offset_top = -40.0
+offset_right = 64.0
+offset_bottom = 40.0
+color = Color(0.4, 0.2, 0.1, 1)
+
+[node name="Summit" type="StaticBody2D" parent="Platforms"]
+position = Vector2(171, -620)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/Summit"]
+shape = SubResource("SummitShape")
+
+[node name="ColorRect" type="ColorRect" parent="Platforms/Summit"]
+offset_left = -159.0
+offset_top = -10.0
+offset_right = 159.0
+offset_bottom = 10.0
+color = Color(0.4, 0.2, 0.1, 1)
+
+[node name="Ledges" type="Node2D" parent="."]
+
+[node name="Warm1" parent="Ledges" instance=ExtResource("ledge")]
+position = Vector2(420, 560)
+
+[node name="Warm2" parent="Ledges" instance=ExtResource("ledge")]
+position = Vector2(700, 440)
+
+[node name="Warm3" parent="Ledges" instance=ExtResource("ledge")]
+position = Vector2(980, 320)
+
+[node name="DuckStart" parent="Ledges" instance=ExtResource("ledge")]
+position = Vector2(110, -150)
+
+[node name="DuckExit1" parent="Ledges" instance=ExtResource("ledge")]
+position = Vector2(1168, -270)
+
+[node name="DuckExit2" parent="Ledges" instance=ExtResource("ledge")]
+position = Vector2(1168, -375)
+
+[node name="LeapLanding" parent="Ledges" instance=ExtResource("ledge")]
+position = Vector2(510, -510)
+
+[node name="Crumbles" type="Node2D" parent="."]
+
+[node name="Stair1" parent="Crumbles" instance=ExtResource("crumble")]
+position = Vector2(760, 230)
+
+[node name="Stair2" parent="Crumbles" instance=ExtResource("crumble")]
+position = Vector2(568, 140)
+
+[node name="Stair3" parent="Crumbles" instance=ExtResource("crumble")]
+position = Vector2(376, 50)
+
+[node name="Stair4" parent="Crumbles" instance=ExtResource("crumble")]
+position = Vector2(184, -40)
+
+[node name="Duck1" parent="Crumbles" instance=ExtResource("crumble")]
+position = Vector2(340, -150)
+
+[node name="Duck2" parent="Crumbles" instance=ExtResource("crumble")]
+position = Vector2(532, -150)
+
+[node name="Duck3" parent="Crumbles" instance=ExtResource("crumble")]
+position = Vector2(724, -150)
+
+[node name="Duck4" parent="Crumbles" instance=ExtResource("crumble")]
+position = Vector2(916, -150)
+
+[node name="Duck5" parent="Crumbles" instance=ExtResource("crumble")]
+position = Vector2(1108, -150)
+
+[node name="Stone" parent="Crumbles" instance=ExtResource("crumble")]
+position = Vector2(800, -440)
+
+[node name="Exit" type="Area2D" parent="."]
+position = Vector2(150, -630)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exit"]
+position = Vector2(0, -20)
+shape = SubResource("PortalShape")
+
+[node name="ColorRect" type="ColorRect" parent="Exit"]
+offset_left = -32.0
+offset_top = -40.0
+offset_right = 32.0
+color = Color(0, 0.8, 0, 1)
+
+[node name="LeftWall" type="StaticBody2D" parent="."]
+position = Vector2(6, -120.0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftWall"]
+shape = SubResource("WallShape")
+
+[node name="Edge" type="Polygon2D" parent="LeftWall"]
+color = Color(0.36, 0.34, 0.32, 1)
+polygon = PackedVector2Array(-6, -840.0, 6, -840.0, 6, 840.0, -6, 840.0)
+
+[node name="RightWall" type="StaticBody2D" parent="."]
+position = Vector2(1274, -120.0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightWall"]
+shape = SubResource("WallShape")
+
+[node name="Edge" type="Polygon2D" parent="RightWall"]
+color = Color(0.36, 0.34, 0.32, 1)
+polygon = PackedVector2Array(-6, -840.0, 6, -840.0, 6, 840.0, -6, 840.0)
+
+[node name="Hazards" type="Node2D" parent="."]
+
+[node name="CeilingSpikes1" parent="Hazards" instance=ExtResource("spikes")]
+position = Vector2(396, -340)
+rotation = 3.1415927
+
+[node name="CeilingSpikes2" parent="Hazards" instance=ExtResource("spikes")]
+position = Vector2(492, -340)
+rotation = 3.1415927
+
+[node name="CeilingSpikes3" parent="Hazards" instance=ExtResource("spikes")]
+position = Vector2(588, -340)
+rotation = 3.1415927
+
+[node name="CeilingSpikes4" parent="Hazards" instance=ExtResource("spikes")]
+position = Vector2(684, -340)
+rotation = 3.1415927
+
+[node name="CeilingSpikes5" parent="Hazards" instance=ExtResource("spikes")]
+position = Vector2(780, -340)
+rotation = 3.1415927
+
+[node name="CeilingSpikes6" parent="Hazards" instance=ExtResource("spikes")]
+position = Vector2(876, -340)
+rotation = 3.1415927
+
+[node name="CeilingSpikes7" parent="Hazards" instance=ExtResource("spikes")]
+position = Vector2(972, -340)
+rotation = 3.1415927
+
+[node name="CeilingSpikes8" parent="Hazards" instance=ExtResource("spikes")]
+position = Vector2(1068, -340)
+rotation = 3.1415927
+
+[node name="PitSpikes1" parent="Hazards" instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(300, -360)
+
+[node name="PitSpikes2" parent="Hazards" instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(396, -360)
+
+[node name="PitSpikes3" parent="Hazards" instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(492, -360)
+
+[node name="PitSpikes4" parent="Hazards" instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(588, -360)
+
+[node name="PitSpikes5" parent="Hazards" instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(684, -360)
+
+[node name="PitSpikes6" parent="Hazards" instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(780, -360)
+
+[node name="PitSpikes7" parent="Hazards" instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(876, -360)
+
+[connection signal="body_entered" from="Hazards/CeilingSpikes1" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CeilingSpikes2" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CeilingSpikes3" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CeilingSpikes4" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CeilingSpikes5" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CeilingSpikes6" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CeilingSpikes7" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CeilingSpikes8" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/PitSpikes1" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/PitSpikes2" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/PitSpikes3" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/PitSpikes4" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/PitSpikes5" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/PitSpikes6" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/PitSpikes7" to="." method="_on_spikes_entered"]

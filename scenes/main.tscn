@@ -169,6 +169,10 @@ text = "6"
 custom_minimum_size = Vector2(68, 60)
 text = "7"
 
+[node name="Eight" type="Button" parent="UI/LevelsPanel/LevelRow"]
+custom_minimum_size = Vector2(68, 60)
+text = "8"
+
 [node name="Back" type="Button" parent="UI/LevelsPanel"]
 offset_left = 32.0
 offset_top = 160.0

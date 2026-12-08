@@ -281,10 +281,12 @@ func _run() -> void:
 	check(landed >= steps.size() - 1 and game.current_level.level_name == "Level 6", "Full climb reaches summit and opens level six")
 	await check_level_six(game)
 	await check_level_seven(game)
+	await check_level_eight(game)
 	game.get_node("UI/GameOverPanel/VBoxContainer/LevelsButton").pressed.emit()
 	check(not five.disabled and five.get_node("Crown").visible and not five.get_node("Skull").visible, "Winning awards bronze crown")
 	check(not levels.get_node("LevelRow/Six").disabled, "Completed level six unlocks")
 	check(not levels.get_node("LevelRow/Seven").disabled, "Completed level seven unlocks")
+	check(not levels.get_node("LevelRow/Eight").disabled, "Completed level eight unlocks")
 	five.pressed.emit()
 	check(not paused and not game.current_level.rising, "Climb replay starts with magma stopped")
 	await check_ledge_landings(game)
@@ -309,7 +311,7 @@ func _run() -> void:
 	var reopened = scene.instantiate()
 	reopened.progress_path = game.progress_path
 	root.add_child(reopened)
-	check(reopened._has_beaten(0) and reopened._has_beaten(1) and reopened._has_beaten(2) and reopened._has_beaten(3) and reopened._has_beaten(4) and reopened._has_beaten(5) and reopened._has_beaten(6), "Replay unlocks survive relaunch")
+	check(reopened._has_beaten(0) and reopened._has_beaten(1) and reopened._has_beaten(2) and reopened._has_beaten(3) and reopened._has_beaten(4) and reopened._has_beaten(5) and reopened._has_beaten(6) and reopened._has_beaten(7), "Replay unlocks survive relaunch")
 	reopened.queue_free()
 	DirAccess.remove_absolute(game.progress_path)
 	game.queue_free()
@@ -600,31 +602,127 @@ func check_level_seven(game: Node) -> void:
 		await physics_frame
 	check(coin_label.text == "Coins: 4/4", "All level seven coins can be picked up")
 	await touch_exit(game)
-	check(paused and game.get_node("UI/GameOverPanel").visible, "Level seven exit opens victory screen")
+	check(not paused and game.current_level.level_name == "Level 8", "Level seven exit leads to level eight")
 
-## Runs right and taps a hop at each takeoff mark, like a player in a hurry.
-## True once standing past goal_x without the level restarting.
-func hop_across(game: Node, takeoffs: Array, goal_x: float) -> bool:
+## Level eight: a tower with no magma. Falls cost height, not lives; only the
+## spikes kill. Positions are read from the scene so the tower can be reshaped.
+func check_level_eight(game: Node) -> void:
 	var level = game.current_level
+	var coin_label = game.get_node("UI/CoinLabel")
+	check(coin_label.visible and coin_label.text == "Coins: 0/4", "Level eight has four coins")
+	var shake_ticks := roundi(level.get_node("Crumbles/Stair2").shake_time * Engine.physics_ticks_per_second)
+
+	# Falling off a stair or the Duck drops the player lower, alive.
+	for spot in ["Crumbles/Stair2", "Crumbles/Duck3"]:
+		var block: Node2D = level.get_node(spot)
+		game.player.global_position = block.global_position + Vector2(0, -34)
+		game.player.velocity = Vector2.ZERO
+		for frame in range(shake_ticks * 3 + 120):
+			await physics_frame
+			if game.current_level != level:
+				break
+			if game.player.is_on_floor() and game.player.global_position.y > block.global_position.y + 60:
+				break
+		check(game.current_level == level and game.player.health > 0 and game.player.is_on_floor() and game.player.global_position.y > block.global_position.y + 60, "Dropping through %s lands lower in the tower, alive" % spot)
+
+	# A full jump on the Duck hits the ceiling spikes.
+	game.player.global_position = level.get_node("Crumbles/Duck2").global_position + Vector2(0, -34)
+	game.player.velocity = Vector2.ZERO
+	await settle(game.player)
+	press_jump()
+	for frame in range(40):
+		await physics_frame
+		if game.current_level != level:
+			break
+	Input.action_release("ui_up")
+	check(game.current_level != level and game.current_level.level_name == "Level 8", "Full jump on the Duck hits the ceiling spikes")
+
+	# Two hops in a row at the Leap: the second can't reach the high landing.
+	level = game.current_level
+	var arrival: Node2D = level.get_node("Platforms/LeapArrival")
+	var stone: Node2D = level.get_node("Crumbles/Stone")
+	game.player.global_position = top_of(arrival) + Vector2(0, -34)
+	game.player.velocity = Vector2.ZERO
+	await settle(game.player)
+	var hopped: bool = await hop_across(game, [arrival.global_position.x - 50, stone.global_position.x], 0.0, -1)
+	check(not hopped and game.current_level != level, "A hop off the stepping stone falls into the spikes")
+
+	# The full climb from the floor, using normal controls. On the safe
+	# warm-up ledges the player can walk to the edge before jumping; on the
+	# crumbling stairs they have to jump straight away.
+	level = game.current_level
+	arrival = level.get_node("Platforms/LeapArrival")
+	stone = level.get_node("Crumbles/Stone")
+	var camera := root.get_camera_2d()
+	for frame in range(30):
+		await physics_frame
+	var floor_view: float = camera.get_screen_center_position().y
+	check(is_equal_approx(floor_view + 360, camera.limit_bottom), "Tower view starts with the floor along the bottom edge")
+	var warm_up: Array = []
+	for path in ["Ledges/Warm1", "Ledges/Warm2", "Ledges/Warm3"]:
+		warm_up.append(level.get_node(path).global_position)
+	var stairs: Array = []
+	for path in ["Crumbles/Stair1", "Crumbles/Stair2", "Crumbles/Stair3", "Crumbles/Stair4", "Ledges/DuckStart"]:
+		stairs.append(level.get_node(path).global_position)
+	var climbed: int = await climb_steps(game, warm_up, 220.0)
+	climbed += await climb_steps(game, stairs)
+	check(game.current_level == level and climbed == warm_up.size() + stairs.size(), "Held jumps climb the warm-up and crumble stairs (%d of %d)" % [climbed, warm_up.size() + stairs.size()])
+	for frame in range(60):
+		await physics_frame
+	var view: Vector2 = camera.get_screen_center_position()
+	check(is_equal_approx(view.x, 640) and view.y < floor_view - 500, "Camera climbs with the player and stays inside the tower")
+
+	var duck_start: Node2D = level.get_node("Ledges/DuckStart")
+	var takeoffs: Array = [duck_start.global_position.x + 75]
+	for index in range(1, 5):
+		takeoffs.append(level.get_node("Crumbles/Duck%d" % index).global_position.x)
+	var last_duck: Node2D = level.get_node("Crumbles/Duck5")
+	check(await hop_across(game, takeoffs, last_duck.global_position.x - 60), "Tapped hops cross the Duck under the spikes")
+
+	var reached: int = await climb_steps(game, [level.get_node("Ledges/DuckExit1").global_position, level.get_node("Ledges/DuckExit2").global_position], 20.0)
+	reached += await climb_steps(game, [top_of(arrival)])
+	check(game.current_level == level and reached == 3, "The gap past the Duck leads up to the Leap (%d of 3)" % reached)
+	check(await hop_across(game, [arrival.global_position.x - 50], stone.global_position.x + 40, -1), "A hop reaches the stepping stone")
+	reached = await climb_steps(game, [level.get_node("Ledges/LeapLanding").global_position, top_of(level.get_node("Platforms/Summit"))])
+	check(game.current_level == level and reached == 2, "A held jump off the stone reaches the far side, then the summit (%d of 2)" % reached)
+	for frame in range(60):
+		await physics_frame
+	check(is_equal_approx(camera.get_screen_center_position().y - 360, camera.limit_top), "Summit view stops at the top of the tower")
+	check(coin_label.text == "Coins: 4/4", "Climbing the tower collects every coin")
+	await touch_exit(game)
+	check(paused and game.get_node("UI/GameOverPanel").visible, "Level eight exit opens victory screen")
+
+## Top-center of a solid block, read from its collision shape.
+func top_of(body: Node2D) -> Vector2:
+	var shape: RectangleShape2D = body.get_node("CollisionShape2D").shape
+	return body.global_position - Vector2(0, shape.size.y / 2.0)
+
+## Runs (right for direction 1, left for -1) and taps a hop at each takeoff
+## mark, like a player in a hurry. True once standing past goal_x without the
+## level restarting.
+func hop_across(game: Node, takeoffs: Array, goal_x: float, direction: int = 1) -> bool:
+	var level = game.current_level
+	var action := "ui_right" if direction > 0 else "ui_left"
 	var next := 0
-	Input.action_press("ui_right")
+	Input.action_press(action)
 	for tick in range(600):
 		Input.action_release("ui_up")
-		if next < takeoffs.size() and game.player.is_on_floor() and game.player.global_position.x >= takeoffs[next]:
+		if next < takeoffs.size() and game.player.is_on_floor() and (game.player.global_position.x - takeoffs[next]) * direction >= 0:
 			press_jump()
 			next += 1
 		await physics_frame
 		if game.current_level != level:
 			break
-		if game.player.is_on_floor() and game.player.global_position.x >= goal_x:
+		if game.player.is_on_floor() and (game.player.global_position.x - goal_x) * direction >= 0:
 			break
-	Input.action_release("ui_right")
+	Input.action_release(action)
 	Input.action_release("ui_up")
-	return game.current_level == level and game.player.global_position.x >= goal_x
+	return game.current_level == level and (game.player.global_position.x - goal_x) * direction >= 0
 
 ## Steers onto each target top in turn with full held jumps, jumping again
-## right after each landing. Returns how many targets were reached.
-func climb_steps(game: Node, targets: Array) -> int:
+## right after each landing (or once within jump_within of the target's x).
+## Returns how many targets were reached.
+func climb_steps(game: Node, targets: Array, jump_within: float = INF) -> int:
 	var level = game.current_level
 	var landed := 0
 	for tick in range(900):
@@ -641,7 +739,7 @@ func climb_steps(game: Node, targets: Array) -> int:
 		if game.player.is_on_floor():
 			if absf(game.player.get_feet_y() - target.y) < 3:
 				landed += 1
-			elif not Input.is_action_pressed("ui_up"):
+			elif absf(dx) < jump_within and not Input.is_action_pressed("ui_up"):
 				press_jump()
 		await physics_frame
 	Input.action_release("ui_right")
