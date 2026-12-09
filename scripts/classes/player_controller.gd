@@ -14,8 +14,12 @@ const MAX_HEALTH = 100
 
 # Exported variables
 @export var acceleration = 0.25
-@export var friction = 0.1
-@export var air_friction = 0.05
+## How fast the player stops on the ground after letting go of left/right.
+## 1.0 stops dead; lower values slide (0.1 was the old icy feel).
+@export_range(0.0, 1.0, 0.05) var friction: float = 1.0
+## How fast sideways drift stops in mid-air after letting go of left/right.
+## 1.0 drops straight down; lower values keep drifting.
+@export_range(0.0, 1.0, 0.05) var air_friction: float = 1.0
 ## How much upward speed is kept when jump is released while still rising.
 ## Lower makes taps shorter hops; 1.0 makes every jump full height.
 @export_range(0.0, 1.0, 0.05) var jump_cut: float = 0.5
@@ -83,9 +87,9 @@ func _physics_process(delta: float) -> void:
 		if is_on_floor():
 			_play_animation("run")
 	else:
-		# Apply friction
+		# Apply friction (capped at a full stop so it never overshoots backwards)
 		var friction_to_apply = friction if is_on_floor() else air_friction
-		velocity.x = lerp(velocity.x, 0.0, friction_to_apply * delta * 60.0)
+		velocity.x = lerp(velocity.x, 0.0, minf(friction_to_apply * delta * 60.0, 1.0))
 		
 		if is_on_floor():
 			_play_animation("idle")

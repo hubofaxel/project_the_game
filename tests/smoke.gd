@@ -45,6 +45,8 @@ func _run() -> void:
 		await physics_frame
 	Input.action_release("ui_left")
 	check(game.player.position.x < start_x, "Left input moves player")
+	await physics_frame
+	check(is_zero_approx(game.player.velocity.x), "Letting go on the ground stops the player without sliding")
 	# Inject an input event between physics ticks, as the window normally does.
 	await process_frame
 	var jump_event = InputEventAction.new()
@@ -55,6 +57,12 @@ func _run() -> void:
 	await physics_frame
 	Input.action_release("ui_up")
 	check(game.player.velocity.y < 0, "Jump input launches player")
+	Input.action_press("ui_right")
+	for frame in range(6):
+		await physics_frame
+	Input.action_release("ui_right")
+	await physics_frame
+	check(not game.player.is_on_floor() and is_zero_approx(game.player.velocity.x), "Letting go in mid-air stops sideways drift")
 	await check_forgiving_jump(game.player)
 
 	game._toggle_pause()
@@ -647,9 +655,10 @@ func check_level_eight(game: Node) -> void:
 	var hopped: bool = await hop_across(game, [arrival.global_position.x - 50, stone.global_position.x], 0.0, -1)
 	check(not hopped and game.current_level != level, "A hop off the stepping stone falls into the spikes")
 
-	# The full climb from the floor, using normal controls. On the safe
-	# warm-up ledges the player can walk to the edge before jumping; on the
-	# crumbling stairs they have to jump straight away.
+	# The full climb from the floor, using normal controls. Each warm-up
+	# ledge has spikes in the middle: land beside them and hop over. On the
+	# third ledge, hop over and back for the coin above its spikes. On the
+	# crumbling stairs the player has to jump straight away.
 	level = game.current_level
 	arrival = level.get_node("Platforms/LeapArrival")
 	stone = level.get_node("Crumbles/Stone")
@@ -658,13 +667,18 @@ func check_level_eight(game: Node) -> void:
 		await physics_frame
 	var floor_view: float = camera.get_screen_center_position().y
 	check(is_equal_approx(floor_view + 360, camera.limit_bottom), "Tower view starts with the floor along the bottom edge")
-	var warm_up: Array = []
-	for path in ["Ledges/Warm1", "Ledges/Warm2", "Ledges/Warm3"]:
-		warm_up.append(level.get_node(path).global_position)
+	var warm_up: Array = [
+		beside_spikes(level, "Warm1", -1), beside_spikes(level, "Warm1", 1),
+		beside_spikes(level, "Warm2", -1), beside_spikes(level, "Warm2", 1),
+		beside_spikes(level, "Warm3", -1), beside_spikes(level, "Warm3", 1),
+		beside_spikes(level, "Warm3", -1),
+	]
 	var stairs: Array = []
-	for path in ["Crumbles/Stair1", "Crumbles/Stair2", "Crumbles/Stair3", "Crumbles/Stair4", "Ledges/DuckStart"]:
+	for path in ["Crumbles/Stair1", "Crumbles/Stair2", "Crumbles/Stair3", "Crumbles/Stair4"]:
 		stairs.append(level.get_node(path).global_position)
-	var climbed: int = await climb_steps(game, warm_up, 220.0)
+	stairs.append(beside_spikes(level, "DuckStart", 1))
+	var climbed: int = await climb_steps(game, warm_up, 150.0, 24.0)
+	check(coin_label.text == "Coins: 1/4", "Hopping the third warm-up spikes grabs the coin above them")
 	climbed += await climb_steps(game, stairs)
 	check(game.current_level == level and climbed == warm_up.size() + stairs.size(), "Held jumps climb the warm-up and crumble stairs (%d of %d)" % [climbed, warm_up.size() + stairs.size()])
 	for frame in range(60):
@@ -679,12 +693,13 @@ func check_level_eight(game: Node) -> void:
 	var last_duck: Node2D = level.get_node("Crumbles/Duck5")
 	check(await hop_across(game, takeoffs, last_duck.global_position.x - 60), "Tapped hops cross the Duck under the spikes")
 
-	var reached: int = await climb_steps(game, [level.get_node("Ledges/DuckExit1").global_position, level.get_node("Ledges/DuckExit2").global_position], 20.0)
+	var reached: int = await climb_steps(game, [beside_spikes(level, "DuckExit1", -1), beside_spikes(level, "DuckExit2", -1)], 20.0)
 	reached += await climb_steps(game, [top_of(arrival)])
 	check(game.current_level == level and reached == 3, "The gap past the Duck leads up to the Leap (%d of 3)" % reached)
 	check(await hop_across(game, [arrival.global_position.x - 50], stone.global_position.x + 40, -1), "A hop reaches the stepping stone")
-	reached = await climb_steps(game, [level.get_node("Ledges/LeapLanding").global_position, top_of(level.get_node("Platforms/Summit"))])
-	check(game.current_level == level and reached == 2, "A held jump off the stone reaches the far side, then the summit (%d of 2)" % reached)
+	reached = await climb_steps(game, [beside_spikes(level, "LeapLanding", 1), beside_spikes(level, "LeapLanding", -1)], INF, 24.0)
+	reached += await climb_steps(game, [top_of(level.get_node("Platforms/Summit"))])
+	check(game.current_level == level and reached == 3, "A held jump off the stone lands beside the far spikes, hops them, then reaches the summit (%d of 3)" % reached)
 	for frame in range(60):
 		await physics_frame
 	check(is_equal_approx(camera.get_screen_center_position().y - 360, camera.limit_top), "Summit view stops at the top of the tower")
@@ -719,10 +734,28 @@ func hop_across(game: Node, takeoffs: Array, goal_x: float, direction: int = 1) 
 	Input.action_release("ui_up")
 	return game.current_level == level and (game.player.global_position.x - goal_x) * direction >= 0
 
+## Middle of the bare ledge on one side (-1 left, 1 right) of the spikes
+## sitting on it. Each set of ledge spikes is named after its ledge.
+func beside_spikes(level: Node, ledge_name: String, side: int) -> Vector2:
+	var ledge: Node2D = level.get_node("Ledges/" + ledge_name)
+	var spikes: Node2D = level.get_node("Hazards/%sSpikes" % ledge_name)
+	var half_ledge: float = ledge.get_node("CollisionShape2D").shape.size.x / 2.0
+	var spike_width := 0.0
+	for point in spikes.get_node("Hitbox").polygon:
+		spike_width = maxf(spike_width, point.x)
+	var x: float
+	if side < 0:
+		x = (ledge.global_position.x - half_ledge + spikes.global_position.x) / 2.0
+	else:
+		x = (spikes.global_position.x + spike_width + ledge.global_position.x + half_ledge) / 2.0
+	return Vector2(x, ledge.global_position.y)
+
 ## Steers onto each target top in turn with full held jumps, jumping again
 ## right after each landing (or once within jump_within of the target's x).
+## A landing counts once the feet are at the target's height and the player
+## is within land_within of its x, so two spots on one ledge can be targets.
 ## Returns how many targets were reached.
-func climb_steps(game: Node, targets: Array, jump_within: float = INF) -> int:
+func climb_steps(game: Node, targets: Array, jump_within: float = INF, land_within: float = INF) -> int:
 	var level = game.current_level
 	var landed := 0
 	for tick in range(900):
@@ -737,7 +770,7 @@ func climb_steps(game: Node, targets: Array, jump_within: float = INF) -> int:
 		if game.player.velocity.y >= 0.0 and not game.player.is_on_floor():
 			Input.action_release("ui_up")
 		if game.player.is_on_floor():
-			if absf(game.player.get_feet_y() - target.y) < 3:
+			if absf(game.player.get_feet_y() - target.y) < 3 and absf(dx) <= land_within:
 				landed += 1
 			elif absf(dx) < jump_within and not Input.is_action_pressed("ui_up"):
 				press_jump()
