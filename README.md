@@ -43,6 +43,7 @@ Run these from the repository root:
 | --- | --- |
 | `python3 tools/dev.py editor` | Open the Godot editor |
 | `python3 tools/dev.py run` | Play the game |
+| `python3 tools/dev.py check-levels` | Import assets, inspect configured levels, and test loads and coin gates |
 | `python3 tools/dev.py check` | Import assets, parse every script, run gameplay tests |
 | `code project_the_game.code-workspace` | Open the VS Code workspace |
 
@@ -61,6 +62,17 @@ still needs a manual hardware check.
 Its smoke tests cover spawning, landing, movement, jumping, pause/resume, coin
 pickups, spike deaths, level transitions, resets, and saved replay unlocks. GitHub Actions runs the same checks when the
 workflow is pushed. Local checks do not replace visual playtesting.
+
+### Following a level change
+
+| Player action | Where the decision lives | How to verify it |
+| --- | --- | --- |
+| Pick up a coin | `Collectible.collect` marks that coin once. `LevelBase` in `scripts/levels/level_base.gd` counts pickups for the active attempt and signals the HUD. | `tests/progression.gd` checks partial collection and the fresh coin set after reset. |
+| Enter a coin-gated exit | The level checks its coin count, the entering player, and its completion/restart flags. The final pickup also schedules a check for a player already inside the exit. | `tests/progression.gd` exercises ordinary entry and a constructed last-coin overlap on seven levels. |
+| Advance or replay | `scripts/main.gd` prepares the destination, records successful completion by source scene path, and swaps the stage. It accepts completion/restart events only from the current instance. | `tests/level_load.gd` checks rejected destinations, saved progress, and a successful retry. `tests/smoke.gd` drives the replay menu. |
+| Finish the magma climb | `scripts/levels/magma_climb.gd` detects the summit landing. Main handles its completion signal. | `tests/level_authoring.gd` checks the summit binding. `tests/smoke.gd` exercises the climb. |
+
+Run `check-levels` while editing a level and `check` before handing off a shared gameplay change. Include the scene, expected player action, observed result and test command in the handoff.
 
 Keep `.gd.uid` and asset `.import` sidecars in Git; `.godot/` is generated and
 ignored. The development helper requires no extra Python packages. Export templates

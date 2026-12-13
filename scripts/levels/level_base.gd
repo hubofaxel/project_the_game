@@ -35,8 +35,11 @@ func _on_coin_collected() -> void:
 	coins_collected += 1
 	coin_count_changed.emit(coins_collected, coins_total)
 	_update_exit()
-	if coins_collected == coins_total:
+	if _has_all_coins():
 		_check_open_exit.call_deferred()
+
+func _has_all_coins() -> bool:
+	return coins_collected == coins_total
 
 func _check_open_exit() -> void:
 	if is_inside_tree():
@@ -44,10 +47,10 @@ func _check_open_exit() -> void:
 			_on_exit_entered(body)
 
 func _update_exit() -> void:
-	$Exit/ColorRect.color = Color.LIME_GREEN if coins_collected == coins_total else Color.DIM_GRAY
+	$Exit/ColorRect.color = Color.LIME_GREEN if _has_all_coins() else Color.DIM_GRAY
 
 func _on_exit_entered(body: Node2D) -> void:
-	if restarting or completed or coins_collected != coins_total:
+	if restarting or completed or not _has_all_coins():
 		return
 	if body is PlayerController and body.health > 0:
 		completed = true

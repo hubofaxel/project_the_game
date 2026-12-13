@@ -45,28 +45,34 @@ def checked(binary, args, timeout=120, completion=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['check', 'editor', 'run'])
+    parser.add_argument('action', choices=['check', 'check-levels', 'editor', 'run'])
     args = parser.parse_args()
     binary = engine()
+    if args.action in ('editor', 'run'):
+        command = [binary, '--path', str(ROOT)]
+        if args.action == 'editor':
+            command.append('--editor')
+        return subprocess.call(command, cwd=ROOT)
+
+    checked(binary, ['--editor', '--import'])
     if args.action == 'check':
-        checked(binary, ['--editor', '--import'])
         for script in sorted(ROOT.rglob('*.gd')):
             if '.godot' not in script.parts:
                 checked(binary, ['--check-only', '--script', str(script)])
         # The gameplay tests play levels in real time, so they grow with each level.
         checked(binary, ['--script', 'res://tests/smoke.gd'], timeout=300,
                 completion=r'Gameplay smoke tests: [1-9]\d* assertions, 0 failures')
-        load_log = checked(binary, ['--script', 'res://tests/level_load.gd'], timeout=30,
-                           completion=r'PASS: level load rejection and recovery')
-        rejection = 'WARNING: Main.load_level rejected a missing level scene. Assign Main.initial_level for startup.'
-        if load_log.splitlines().count(rejection) != 2:
-            raise RuntimeError('Expected one missing-level warning for cold startup and one for the live request.')
+    checked(binary, ['--script', 'res://tests/level_authoring.gd'],
+            completion=r'PASS: configured level authoring')
+    load_log = checked(binary, ['--script', 'res://tests/level_load.gd'], timeout=30,
+                       completion=r'PASS: level load rejection and recovery')
+    rejection = 'WARNING: Main.load_level rejected a missing level scene. Assign Main.initial_level for startup.'
+    if load_log.splitlines().count(rejection) != 2:
+        raise RuntimeError('Expected one missing-level warning for cold startup and one for the live request.')
+    checked(binary, ['--script', 'res://tests/progression.gd'],
+            completion=r'PASS: ordinary coin gate progression')
+    if args.action == 'check':
         print('PASS: imports, all scripts, and gameplay smoke tests.')
-    else:
-        command = [binary, '--path', str(ROOT)]
-        if args.action == 'editor':
-            command.append('--editor')
-        return subprocess.call(command, cwd=ROOT)
     return 0
 
 

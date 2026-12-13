@@ -65,16 +65,49 @@ func restart_game() -> void:
 		_toggle_pause()
 
 func load_level(level_scene: PackedScene) -> bool:
+	var replacement := _prepare_level(level_scene)
+	if replacement == null:
+		return false
+	_activate_level(level_scene, replacement)
+	return true
+
+static func level_contract_error(level: Node) -> String:
+	for event in [&"coin_count_changed", &"spike_death", &"level_completed"]:
+		if not level.has_signal(event):
+			return "root is missing signal %s" % event
+	for field in [&"coins_total", &"restarting", &"completed", &"next_level"]:
+		if field not in level:
+			return "root is missing property %s" % field
+	var spawn := level.get_node_or_null("PlayerSpawn")
+	if spawn != null and not spawn is Node2D:
+		return "PlayerSpawn must be a Node2D"
+	return ""
+
+func _prepare_level(level_scene: PackedScene) -> Node:
 	if level_scene == null:
 		push_warning("Main.load_level rejected a missing level scene. Assign Main.initial_level for startup.")
-		return false
+		return null
+	if not level_scene.can_instantiate():
+		push_warning("Main.load_level rejected an empty PackedScene.")
+		return null
+	var replacement := level_scene.instantiate()
+	if replacement == null:
+		push_warning("Main.load_level could not instantiate %s." % level_scene.resource_path)
+		return null
+	var problem := level_contract_error(replacement)
+	if not problem.is_empty():
+		push_warning("Main.load_level rejected %s: %s." % [level_scene.resource_path, problem])
+		replacement.free()
+		return null
+	return replacement
 
+func _activate_level(level_scene: PackedScene, replacement: Node) -> void:
 	$UI/GameOverPanel/VBoxContainer/LevelsButton.hide()
 	if current_level:
 		_level_container.remove_child(current_level)
 		current_level.queue_free()
 	_level_scene = level_scene
-	current_level = level_scene.instantiate()
+	current_level = replacement
 	_level_container.add_child(current_level)
 	current_level.coin_count_changed.connect(_ui.update_coins)
 	current_level.spike_death.connect(_restart_after_spikes.bind(current_level), CONNECT_DEFERRED)
@@ -82,7 +115,6 @@ func load_level(level_scene: PackedScene) -> bool:
 	_ui.get_node("CoinLabel").visible = current_level.coins_total > 0
 	_ui.update_coins(0, current_level.coins_total)
 	_spawn_player()
-	return true
 
 func _restart_after_spikes(level: Node) -> void:
 	if level == current_level:
@@ -91,11 +123,18 @@ func _restart_after_spikes(level: Node) -> void:
 func _finish_level(level: Node) -> void:
 	if level != current_level or level.restarting:
 		return
+	var successor: PackedScene = level.next_level
+	var replacement: Node
+	if successor:
+		replacement = _prepare_level(successor)
+		if replacement == null:
+			level.completed = false
+			return
 	_progress.set_value("completed", _level_scene.resource_path, true)
 	if _progress.save(progress_path) != OK:
 		push_warning("Could not save completed levels")
-	if level.next_level:
-		load_level(level.next_level)
+	if replacement:
+		_activate_level(successor, replacement)
 	else:
 		get_tree().paused = true
 		_game_paused = true

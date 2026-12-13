@@ -67,6 +67,8 @@ func _exercise_loads() -> bool:
 	var container: Node = game.get_node("LevelContainer")
 	if game.load_level(null) != false:
 		return _fail("a missing live Level 1 replacement was not explicitly rejected")
+	if game.load_level(PackedScene.new()) != false:
+		return _fail("an empty PackedScene was accepted as a replacement level")
 	if level.is_queued_for_deletion() or player.is_queued_for_deletion() or level.get_parent() != container:
 		return _fail("rejection removed or queued the active Level 1 or its player")
 	await process_frame
@@ -93,14 +95,28 @@ func _exercise_loads() -> bool:
 
 	var previous_level: WeakRef = weakref(level)
 	var previous_player: WeakRef = weakref(player)
-	if game.load_level(LEVEL_TWO) != true:
-		return _fail("a valid Level 2 request after rejection was not accepted")
+	# A PackedScene can resolve successfully yet point to a coin instead of a level.
+	# Exercise the actual completion signal and deferred Main handler on both attempts.
+	level.next_level = preload("res://scenes/collectibles/coin.tscn")
+	for collectible in level.get_node("Collectibles").get_children():
+		collectible.collect()
+	level.get_node("Exit").body_entered.emit(player)
+	await process_frame
+	await process_frame
+	if not is_instance_valid(level) or game.current_level != level or game.player != player:
+		return _fail("a bad exit destination displaced the playable Level 1")
+	if level.completed or game._has_beaten(0) or FileAccess.get_file_as_bytes(progress_path) != saved_bytes:
+		return _fail("a rejected exit locked the door against retry or wrote replay progress")
+	level.next_level = LEVEL_TWO
+	level.get_node("Exit").body_entered.emit(player)
 	await process_frame
 	await process_frame
 	if previous_level.get_ref() != null or previous_player.get_ref() != null:
 		return _fail("Level 1 or its player survived the valid replacement")
 	if not is_instance_valid(game.current_level) or game.current_level.scene_file_path != LEVEL_TWO.resource_path:
 		return _fail("valid recovery did not activate Level 2")
+	if not game._has_beaten(0):
+		return _fail("the successful retry did not unlock Level 1 for replay")
 	if container.get_child_count() != 1 or get_nodes_in_group("player") != [game.player] or game.player.get_parent() != game.current_level:
 		return _fail("Level 2 did not take over with exactly one stage and one player")
 	return true

@@ -15,3 +15,5 @@ Once the director has chosen the behavior and is ready to build, offer a short, 
 ## Learning from a build
 
 In planning conversations, use code only for a requested example, small tweak, or walkthrough. When reviewing an agent's work, trace one player action through the actual scenes and scripts. Explain why the pieces fit together, identify a setting the director can tune when one exists, and say what changing it should feel like. Introduce Godot concepts such as nodes, signals, and resources as they become relevant. Use the project's pinned Godot 4.x version and consult the official documentation when engine behavior is uncertain.
+
+For implementation, see the [development commands](README.md#daily-commands) and [level ownership and checks](README.md#following-a-level-change). Keep generated imports in the ignored `.godot/` directory and use isolated progress files for gameplay tests.
