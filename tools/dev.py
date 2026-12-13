@@ -25,14 +25,22 @@ def engine():
     return candidate
 
 
-def checked(binary, args, timeout=120):
-    result = subprocess.run([binary, '--headless', '--path', str(ROOT), *args],
-                            cwd=ROOT, text=True, stdout=subprocess.PIPE,
-                            stderr=subprocess.STDOUT, timeout=timeout)
+def checked(binary, args, timeout=120, completion=None):
+    try:
+        result = subprocess.run([binary, '--headless', '--path', str(ROOT), *args],
+                                cwd=ROOT, text=True, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, timeout=timeout)
+    except subprocess.TimeoutExpired as exc:
+        if exc.stdout:
+            print(exc.stdout.decode(errors='replace'), end='', flush=True)
+        raise RuntimeError(f'Godot timed out after {timeout}s: ' + ' '.join(args)) from exc
     print(result.stdout, end='', flush=True)
     # Godot can report script/resource errors while returning exit code zero.
     if result.returncode or re.search(r'(?:SCRIPT ERROR|ERROR):', result.stdout):
         raise RuntimeError('Godot validation failed: ' + ' '.join(args))
+    if completion and not any(re.fullmatch(completion, line) for line in result.stdout.splitlines()):
+        raise RuntimeError('Godot exited without confirming test completion: ' + ' '.join(args))
+    return result.stdout
 
 
 def main():
@@ -46,7 +54,13 @@ def main():
             if '.godot' not in script.parts:
                 checked(binary, ['--check-only', '--script', str(script)])
         # The gameplay tests play levels in real time, so they grow with each level.
-        checked(binary, ['--script', 'res://tests/smoke.gd'], timeout=300)
+        checked(binary, ['--script', 'res://tests/smoke.gd'], timeout=300,
+                completion=r'Gameplay smoke tests: [1-9]\d* assertions, 0 failures')
+        load_log = checked(binary, ['--script', 'res://tests/level_load.gd'], timeout=30,
+                           completion=r'PASS: level load rejection and recovery')
+        rejection = 'WARNING: Main.load_level rejected a missing level scene. Assign Main.initial_level for startup.'
+        if load_log.splitlines().count(rejection) != 2:
+            raise RuntimeError('Expected one missing-level warning for cold startup and one for the live request.')
         print('PASS: imports, all scripts, and gameplay smoke tests.')
     else:
         command = [binary, '--path', str(ROOT)]

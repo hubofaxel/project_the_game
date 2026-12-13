@@ -52,7 +52,6 @@ func _on_restart_button_pressed() -> void:
 	"""
 	Handle restart button press on game over screen
 	"""
-	hide_game_over()
 	restart_pressed.emit()
 
 func _on_quit_button_pressed() -> void:

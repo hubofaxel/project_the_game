@@ -4,17 +4,19 @@ extends SceneTree
 const DROP_HEIGHT := 150.0
 
 var failures: Array[String] = []
+var assertion_count := 0
 
 func _initialize() -> void:
 	_run.call_deferred()
 
 func check(condition: bool, description: String) -> void:
+	assertion_count += 1
 	if not condition:
 		failures.append(description)
 		push_error(description)
 
 func _run() -> void:
-	var scene = load("res://scenes/main.tscn") as PackedScene
+	var scene = load(ProjectSettings.get_setting("application/run/main_scene")) as PackedScene
 	if scene == null:
 		push_error("Main scene failed to load")
 		quit(1)
@@ -24,8 +26,16 @@ func _run() -> void:
 	root.add_child(game)
 	current_scene = game
 	await process_frame
-	check(is_instance_valid(game.player), "Player spawned")
-	check(game.player.is_in_group("player"), "Player belongs to player group")
+	if not is_instance_valid(game.current_level) or not is_instance_valid(game.player):
+		push_error("Startup / Level 1: expected a playable level and player. Check Main.initial_level in scenes/main.tscn.")
+		quit(1)
+		return
+	check(game.current_level.scene_file_path == "res://scenes/levels/level_1.tscn", "Startup opens Level 1")
+	check(game.get_node("LevelContainer").get_child_count() == 1, "Startup creates one level")
+	check(get_nodes_in_group("player") == [game.player], "Level 1 starts with one player receiving input")
+	if not failures.is_empty():
+		quit(1)
+		return
 	check(not game.has_node("UI/HealthBar"), "Health bar removed")
 
 	# Allow physics to settle, then exercise actual movement and jump inputs.
@@ -40,11 +50,18 @@ func _run() -> void:
 		probe.position = game.player.to_global(sample)
 		check(game.player.get_world_2d().direct_space_state.intersect_point(probe).is_empty(), "Hitbox excludes empty space at %s" % sample)
 	var start_x: float = game.player.position.x
-	Input.action_press("ui_left")
+	var left_key := InputEventKey.new()
+	left_key.keycode = KEY_LEFT
+	left_key.pressed = true
+	Input.parse_input_event(left_key)
+	Input.flush_buffered_events()
 	for frame in range(10):
 		await physics_frame
-	Input.action_release("ui_left")
-	check(game.player.position.x < start_x, "Left input moves player")
+	var release_key := InputEventKey.new()
+	release_key.keycode = KEY_LEFT
+	Input.parse_input_event(release_key)
+	Input.flush_buffered_events()
+	check(game.player.position.x < start_x, "Level 1: Left input moves player (start x=%f, after 10 ticks x=%f)" % [start_x, game.player.position.x])
 	await physics_frame
 	check(is_zero_approx(game.player.velocity.x), "Letting go on the ground stops the player without sliding")
 	# Inject an input event between physics ticks, as the window normally does.
@@ -338,7 +355,7 @@ func _run() -> void:
 	DirAccess.remove_absolute(game.progress_path)
 	game.queue_free()
 	await process_frame
-	print("Gameplay smoke tests: ", failures.size(), " failures")
+	print("Gameplay smoke tests: %d assertions, %d failures" % [assertion_count, failures.size()])
 	quit(0 if failures.is_empty() else 1)
 
 

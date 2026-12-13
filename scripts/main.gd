@@ -50,7 +50,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	# Handle pause input
-	if Input.is_action_just_pressed("ui_cancel"):
+	if current_level and Input.is_action_just_pressed("ui_cancel"):
 		if $UI/LevelsPanel.visible:
 			_close_levels()
 		elif not _ui.game_over_panel.visible:
@@ -58,12 +58,17 @@ func _process(_delta: float) -> void:
 
 # Public methods
 func restart_game() -> void:
+	if not load_level(_level_scene):
+		return
 	_ui.hide_game_over()
 	if _game_paused:
 		_toggle_pause()
-	load_level(_level_scene)
 
-func load_level(level_scene: PackedScene) -> void:
+func load_level(level_scene: PackedScene) -> bool:
+	if level_scene == null:
+		push_warning("Main.load_level rejected a missing level scene. Assign Main.initial_level for startup.")
+		return false
+
 	$UI/GameOverPanel/VBoxContainer/LevelsButton.hide()
 	if current_level:
 		_level_container.remove_child(current_level)
@@ -77,6 +82,7 @@ func load_level(level_scene: PackedScene) -> void:
 	_ui.get_node("CoinLabel").visible = current_level.coins_total > 0
 	_ui.update_coins(0, current_level.coins_total)
 	_spawn_player()
+	return true
 
 func _restart_after_spikes(level: Node) -> void:
 	if level == current_level:
@@ -174,7 +180,8 @@ func _close_levels() -> void:
 func _replay_level(index: int) -> void:
 	if not $UI/LevelsPanel.visible or not _has_beaten(index):
 		return
+	if not load_level(REPLAY_LEVELS[index]):
+		return
 	$UI/LevelsPanel.hide()
 	_game_paused = false
 	get_tree().paused = false
-	load_level(REPLAY_LEVELS[index])
