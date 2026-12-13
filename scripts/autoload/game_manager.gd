@@ -85,12 +85,20 @@ func update_setting(key: String, value) -> void:
 	"""
 	Update a game setting
 	"""
-	if settings.has(key) and settings[key] != value:
+	if _valid_setting(key, value) and settings[key] != value:
 		settings[key] = value
 		settings_changed.emit()
 		_apply_settings()
 
 # Private methods
+func _valid_setting(key: String, value: Variant) -> bool:
+	match key:
+		"music_volume", "sfx_volume":
+			return (value is int or value is float) and is_finite(value)
+		"fullscreen", "vsync":
+			return value is bool
+	return false
+
 func _save_settings() -> void:
 	"""
 	Save settings to a file
@@ -121,7 +129,7 @@ func _load_settings() -> void:
 				if typeof(loaded_settings) == TYPE_DICTIONARY:
 					# Update settings with loaded values
 					for key in loaded_settings:
-						if settings.has(key):
+						if _valid_setting(key, loaded_settings[key]):
 							settings[key] = loaded_settings[key]
 					
 					# Apply loaded settings

@@ -1,9 +1,6 @@
 extends SceneTree
 ## Check the configured replay roster and level bindings without entering gameplay.
 
-const LEVEL_BASE := preload("res://scripts/levels/level_base.gd")
-const MAGMA_CLIMB := preload("res://scripts/levels/magma_climb.gd")
-
 var issues := PackedStringArray()
 var pending: Array[PackedScene] = []
 var sources := {}
@@ -73,42 +70,7 @@ func _check_level(level: Node, main_script: Script) -> void:
 		_queue_level(next, "%s next_level" % path)
 	if not level.has_node("PlayerSpawn"):
 		print("Level authoring: %s PlayerSpawn absent; Main uses the default spawn" % path)
-	if level.get_script() == MAGMA_CLIMB:
-		_require_node(level, "StartButton", &"BaseButton")
-		_require_node(level, "Ledges/Ledge01", &"Node")
-		_require_contact(level, "Ledges/Summit", &"PhysicsBody2D")
-		_require_contact(level, "Magma", &"Area2D")
-	elif level.get_script() == LEVEL_BASE:
-		var coins := _require_node(level, "Collectibles", &"Node")
-		if coins:
-			for coin in coins.get_children():
-				if coin is Collectible and not coin.is_in_group("coins"):
-					issues.append("%s %s: collectible is missing the coins group" % [path, level.get_path_to(coin)])
-				if coin.is_in_group("coins") and not coin.has_signal("collected"):
-					issues.append("%s %s: coins group member is missing the collected signal" % [path, level.get_path_to(coin)])
-		_require_contact(level, "Exit", &"Area2D")
-		_require_node(level, "Exit/ColorRect", &"ColorRect")
-	else:
-		print("Level authoring: %s uses a custom level script; checked shared level bindings" % path)
 	if next == null:
 		print("Level authoring: %s -> (terminal)" % path)
 	elif next is PackedScene:
 		print("Level authoring: %s -> %s" % [path, next.resource_path])
-
-func _require_node(level: Node, path: NodePath, kind: StringName) -> Node:
-	var node := level.get_node_or_null(path)
-	if node == null or not node.is_class(kind):
-		issues.append("%s %s: expected %s" % [level.scene_file_path, path, kind])
-		return null
-	return node
-
-func _require_contact(level: Node, path: NodePath, kind: StringName) -> void:
-	var contact := _require_node(level, path, kind)
-	if contact == null:
-		return
-	for child in contact.get_children():
-		if child is CollisionShape2D and child.shape != null:
-			return
-		if child is CollisionPolygon2D and child.polygon.size() >= 3:
-			return
-	issues.append("%s %s: missing collision shape or polygon" % [level.scene_file_path, path])

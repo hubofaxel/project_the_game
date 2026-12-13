@@ -4,6 +4,7 @@ extends Node2D
 
 # Constants
 const PLAYER_SCENE = preload("res://scenes/characters/player.tscn")
+const LEVEL_BASE = preload("res://scripts/levels/level_base.gd")
 
 const REPLAY_LEVELS = [
 	preload("res://scenes/levels/level_1.tscn"),
@@ -72,15 +73,39 @@ func load_level(level_scene: PackedScene) -> bool:
 	return true
 
 static func level_contract_error(level: Node) -> String:
-	for event in [&"coin_count_changed", &"spike_death", &"level_completed"]:
-		if not level.has_signal(event):
-			return "root is missing signal %s" % event
+	var signals := {
+		&"coin_count_changed": [TYPE_INT, TYPE_INT],
+		&"spike_death": [],
+		&"level_completed": [],
+	}
+	for event in signals:
+		var problem := LEVEL_BASE.signal_error(level, event, signals[event])
+		if not problem.is_empty():
+			return "root " + problem
 	for field in [&"coins_total", &"restarting", &"completed", &"next_level"]:
 		if field not in level:
 			return "root is missing property %s" % field
+	if not level.coins_total is int or level.coins_total < 0:
+		return "coins_total must be a nonnegative integer"
+	if not level.completed is bool or not level.restarting is bool:
+		return "completed and restarting must be booleans"
+	if level.next_level != null and not level.next_level is PackedScene:
+		return "next_level must be a PackedScene or null"
+	# A null destination is a valid ending, but its declaration must also allow a scene.
+	for property in level.get_property_list():
+		if property.name != "next_level" or property.class_name == &"":
+			continue
+		if not ClassDB.is_parent_class(&"PackedScene", property.class_name):
+			return "next_level cannot hold a PackedScene"
 	var spawn := level.get_node_or_null("PlayerSpawn")
 	if spawn != null and not spawn is Node2D:
 		return "PlayerSpawn must be a Node2D"
+	if level is LEVEL_BASE:
+		# Use the authored player layers even during the off-tree authoring check.
+		var body := PLAYER_SCENE.instantiate() as PlayerController
+		var problem: String = level.binding_error(body)
+		body.free()
+		return problem
 	return ""
 
 func _prepare_level(level_scene: PackedScene) -> Node:
@@ -96,7 +121,8 @@ func _prepare_level(level_scene: PackedScene) -> Node:
 		return null
 	var problem := level_contract_error(replacement)
 	if not problem.is_empty():
-		push_warning("Main.load_level rejected %s: %s." % [level_scene.resource_path, problem])
+		var path := level_scene.resource_path if not level_scene.resource_path.is_empty() else "<unsaved scene>"
+		push_warning("Main.load_level rejected %s: %s." % [path, problem])
 		replacement.free()
 		return null
 	return replacement
@@ -104,6 +130,9 @@ func _prepare_level(level_scene: PackedScene) -> Node:
 func _activate_level(level_scene: PackedScene, replacement: Node) -> void:
 	$UI/GameOverPanel/VBoxContainer/LevelsButton.hide()
 	if current_level:
+		# Detached nodes can still emit until queue_free runs at frame end.
+		current_level.coin_count_changed.disconnect(_ui.update_coins)
+		player.player_died.disconnect(_on_player_died)
 		_level_container.remove_child(current_level)
 		current_level.queue_free()
 	_level_scene = level_scene
@@ -206,7 +235,8 @@ func _open_levels() -> void:
 	$UI/LevelsPanel/Back.grab_focus()
 
 func _has_beaten(index: int) -> bool:
-	return _progress.get_value("completed", REPLAY_LEVELS[index].resource_path, false) == true
+	var saved: Variant = _progress.get_value("completed", REPLAY_LEVELS[index].resource_path, false)
+	return saved is bool and saved
 
 func _close_levels() -> void:
 	$UI/LevelsPanel.hide()

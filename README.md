@@ -69,10 +69,14 @@ workflow is pushed. Local checks do not replace visual playtesting.
 | --- | --- | --- |
 | Pick up a coin | `Collectible.collect` marks that coin once. `LevelBase` in `scripts/levels/level_base.gd` counts pickups for the active attempt and signals the HUD. | `tests/progression.gd` checks partial collection and the fresh coin set after reset. |
 | Enter a coin-gated exit | The level checks its coin count, the entering player, and its completion/restart flags. The final pickup also schedules a check for a player already inside the exit. | `tests/progression.gd` exercises ordinary entry and a constructed last-coin overlap on seven levels. |
-| Advance or replay | `scripts/main.gd` prepares the destination, records successful completion by source scene path, and swaps the stage. It accepts completion/restart events only from the current instance. | `tests/level_load.gd` checks rejected destinations, saved progress, and a successful retry. `tests/smoke.gd` drives the replay menu. |
+| Advance or replay | `scripts/main.gd` checks the destination’s signals and fields. Each level’s `binding_error()` checks its required children before Main saves completion and swaps the stage. | `tests/level_load.gd` checks rejected destinations, replay flags, a successful retry, and late pickups or deaths from the outgoing level. `tests/smoke.gd` drives the replay menu. |
 | Finish the magma climb | `scripts/levels/magma_climb.gd` detects the summit landing. Main handles its completion signal. | `tests/level_authoring.gd` checks the summit binding. `tests/smoke.gd` exercises the climb. |
 
 Run `check-levels` while editing a level and `check` before handing off a shared gameplay change. Include the scene, expected player action, observed result and test command in the handoff.
+
+For a lifecycle change, collect a coin, reset, then replay a completed level twice. Check the HUD against the live coins, verify one active player, and confirm that a delayed event from the previous attempt cannot trigger Game Over or change the count.
+
+For a special-stage change, start at the authored spawn. On Level 5, try waiting, starting with E, losing to magma, and reaching the summit. On Level 8, check both a hit and a clean jump past the two DuckExit spikes. On Level 9, collect all four coins, finish, open Levels, go Back, then replay. Record the first contact, number of transitions, recovered coins, and visible menu. Use isolated progress for each run.
 
 Keep `.gd.uid` and asset `.import` sidecars in Git; `.godot/` is generated and
 ignored. The development helper requires no extra Python packages. Export templates

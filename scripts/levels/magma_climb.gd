@@ -3,6 +3,16 @@ extends "res://scripts/levels/level_base.gd"
 @export var rise_speed := 52.0
 var rising := false
 
+func binding_error(player: PlayerController) -> String:
+	if not get_node_or_null("StartButton") is BaseButton:
+		return "StartButton: expected BaseButton"
+	if not has_node("Ledges/Ledge01"):
+		return "Ledges/Ledge01: expected a node"
+	var problem := _contact_error("Ledges/Summit", &"PhysicsBody2D", player)
+	if not problem.is_empty():
+		return problem
+	return _contact_error("Magma", &"Area2D", player)
+
 func _ready() -> void:
 	# The first foothold opens with the switch, so every climb starts at the floor.
 	$Ledges/Ledge01.process_mode = Node.PROCESS_MODE_DISABLED

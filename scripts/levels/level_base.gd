@@ -14,6 +14,58 @@ var completed := false
 var restarting := false
 var _time_remaining: float
 
+# An untyped signal argument can carry a compatible value at runtime.
+static func signal_error(source: Node, event: StringName, types: Array = []) -> String:
+	for definition in source.get_signal_list():
+		if definition.name != event:
+			continue
+		var args: Array = definition.args
+		if args.size() != types.size():
+			return "signal %s expects %d arguments, found %d" % [event, types.size(), args.size()]
+		for index in range(types.size()):
+			if args[index].type not in [TYPE_NIL, types[index]]:
+				return "signal %s argument %d must be %s" % [event, index + 1, type_string(types[index])]
+		return ""
+	return "is missing signal %s" % event
+
+# Check required children before Main replaces the playable level.
+func binding_error(player: PlayerController) -> String:
+	var coins := get_node_or_null("Collectibles")
+	if coins == null:
+		return "Collectibles: expected a node"
+	for coin in coins.get_children():
+		if coin is Collectible and not coin.is_in_group("coins"):
+			return "%s: collectible is missing the coins group" % get_path_to(coin)
+		if coin.is_in_group("coins"):
+			var problem := signal_error(coin, &"collected")
+			if not problem.is_empty():
+				return "%s: %s" % [get_path_to(coin), problem]
+		if coin is Collectible and coin.auto_collect:
+			var pickup_error := _contact_error(get_path_to(coin), &"Area2D", player)
+			if not pickup_error.is_empty():
+				return pickup_error
+	var exit_error := _contact_error("Exit", &"Area2D", player)
+	if not exit_error.is_empty():
+		return exit_error
+	if not get_node_or_null("Exit/ColorRect") is ColorRect:
+		return "Exit/ColorRect: expected ColorRect"
+	return ""
+
+func _contact_error(path: NodePath, kind: StringName, player: PlayerController) -> String:
+	var contact := get_node_or_null(path)
+	if contact == null or not contact.is_class(kind):
+		return "%s: expected %s" % [path, kind]
+	if contact is Area2D and (not contact.monitoring or (contact.collision_mask & player.collision_layer) == 0):
+		return "%s: expected an area that can detect the player" % path
+	if contact is PhysicsBody2D and (contact.collision_layer & player.collision_mask) == 0:
+		return "%s: expected a surface the player can land on" % path
+	for child in contact.get_children():
+		if child is CollisionShape2D and not child.disabled and child.shape != null:
+			return ""
+		if child is CollisionPolygon2D and not child.disabled and child.polygon.size() >= 3:
+			return ""
+	return "%s: missing enabled collision shape or polygon" % path
+
 func _ready() -> void:
 	for coin in $Collectibles.get_children():
 		if coin.is_in_group("coins"):

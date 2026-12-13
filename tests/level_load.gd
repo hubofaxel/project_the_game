@@ -5,6 +5,15 @@ const MAIN := preload("res://scenes/main.tscn")
 const LEVEL_ONE := preload("res://scenes/levels/level_1.tscn")
 const LEVEL_TWO := preload("res://scenes/levels/level_2.tscn")
 
+class InvalidLevel extends Node2D:
+	signal coin_count_changed(count: int)
+	signal spike_death
+	signal level_completed
+	var coins_total := 0
+	var restarting := false
+	var completed := false
+	var next_level: PackedScene
+
 var progress_path := OS.get_temp_dir().path_join("level-load-%d-%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()])
 
 func _initialize() -> void:
@@ -32,6 +41,7 @@ func _fail(message: String) -> bool:
 
 func _exercise_loads() -> bool:
 	var progress := ConfigFile.new()
+	progress.set_value("completed", LEVEL_ONE.resource_path, "true")
 	progress.set_value("completed", LEVEL_TWO.resource_path, true)
 	if progress.save(progress_path) != OK:
 		return _fail("could not create isolated replay progress")
@@ -53,6 +63,8 @@ func _exercise_loads() -> bool:
 	var player: PlayerController = game.player
 	if not is_instance_valid(level) or level.scene_file_path != LEVEL_ONE.resource_path or not is_instance_valid(player):
 		return _fail("healthy startup did not produce Level 1 and its player")
+	if game._has_beaten(0) or not game._has_beaten(1):
+		return _fail("only the valid boolean replay entry should unlock a level")
 	var coin: Collectible = level.get_node("Collectibles/Coin1")
 	var hud: Label = game.get_node("UI/CoinLabel")
 	player.global_position = coin.global_position
@@ -69,6 +81,24 @@ func _exercise_loads() -> bool:
 		return _fail("a missing live Level 1 replacement was not explicitly rejected")
 	if game.load_level(PackedScene.new()) != false:
 		return _fail("an empty PackedScene was accepted as a replacement level")
+	var invalid := InvalidLevel.new()
+	var bad_scene := PackedScene.new()
+	var packed := bad_scene.pack(invalid)
+	invalid.free()
+	if packed != OK or game.load_level(bad_scene):
+		return _fail("a level with a one-argument coin signal must be rejected before replacement")
+	var broken_level := LEVEL_TWO.instantiate()
+	broken_level.get_node("Exit").collision_mask = ~player.collision_layer
+	if game.level_contract_error(broken_level).is_empty():
+		broken_level.free()
+		return _fail("an exit that cannot detect the player passed the level check")
+	broken_level.get_node("Exit").collision_mask = player.collision_layer
+	broken_level.get_node("Exit/CollisionShape2D").disabled = true
+	var broken_exit := PackedScene.new()
+	packed = broken_exit.pack(broken_level)
+	broken_level.free()
+	if packed != OK or game.load_level(broken_exit):
+		return _fail("a level with only a disabled exit shape must be rejected before replacement")
 	if level.is_queued_for_deletion() or player.is_queued_for_deletion() or level.get_parent() != container:
 		return _fail("rejection removed or queued the active Level 1 or its player")
 	await process_frame
@@ -119,4 +149,17 @@ func _exercise_loads() -> bool:
 		return _fail("the successful retry did not unlock Level 1 for replay")
 	if container.get_child_count() != 1 or get_nodes_in_group("player") != [game.player] or game.player.get_parent() != game.current_level:
 		return _fail("Level 2 did not take over with exactly one stage and one player")
+
+	# A removed stage can emit until queue_free runs at the end of the frame.
+	var outgoing: Node = game.current_level
+	var outgoing_player: PlayerController = game.player
+	if not game.load_level(LEVEL_ONE):
+		return _fail("could not return to Level 1 for the teardown check")
+	outgoing.get_node("Collectibles/Coin1").collect()
+	outgoing_player.take_damage(999)
+	if hud.text != "Coins: 0/3":
+		return _fail("a late Level 2 coin pickup changed the Level 1 HUD")
+	await create_timer(1.1).timeout
+	if game.get_node("UI/GameOverPanel").visible or game.player.health <= 0:
+		return _fail("the outgoing player's death ended a healthy Level 1 attempt")
 	return true
