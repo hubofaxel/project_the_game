@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/levels/crumble_platform.tscn" id="crumble"]
 [ext_resource type="PackedScene" path="res://scenes/levels/magma_ledge.tscn" id="ledge"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/spikes.tscn" id="spikes"]
+[ext_resource type="PackedScene" path="res://scenes/levels/level_9.tscn" id="next"]
 
 [sub_resource type="RectangleShape2D" id="GroundShape"]
 size = Vector2(1280, 40)
@@ -27,6 +28,7 @@ size = Vector2(12, 1680)
 [node name="Level8" type="Node2D" unique_id=1701737570]
 script = ExtResource("1_base")
 level_name = "Level 8"
+next_level = ExtResource("next")
 
 [node name="FollowCamera" type="Camera2D" parent="." unique_id=795875607]
 position = Vector2(640, 360)

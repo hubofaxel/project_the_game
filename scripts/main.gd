@@ -14,6 +14,7 @@ const REPLAY_LEVELS = [
 	preload("res://scenes/levels/level_6.tscn"),
 	preload("res://scenes/levels/level_7.tscn"),
 	preload("res://scenes/levels/level_8.tscn"),
+	preload("res://scenes/levels/level_9.tscn"),
 ]
 
 # Exported variables

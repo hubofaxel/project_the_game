@@ -1,0 +1,507 @@
+[gd_scene format=3 uid="uid://dgblik06te2we"]
+
+[ext_resource type="Script" uid="uid://cydsdxwi42pv" path="res://scripts/levels/level_base.gd" id="1_base"]
+[ext_resource type="PackedScene" path="res://scenes/collectibles/coin.tscn" id="2_coin"]
+[ext_resource type="PackedScene" path="res://scenes/levels/crumble_platform.tscn" id="crumble"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/spikes.tscn" id="spikes"]
+[ext_resource type="PackedScene" path="res://scenes/levels/side_wall.tscn" id="wall"]
+
+[sub_resource type="RectangleShape2D" id="StartGroundShape"]
+size = Vector2(448, 40)
+
+[sub_resource type="RectangleShape2D" id="RestGroundShape"]
+size = Vector2(256, 40)
+
+[sub_resource type="RectangleShape2D" id="CellarShape"]
+size = Vector2(192, 40)
+
+[sub_resource type="RectangleShape2D" id="HallEndGroundShape"]
+size = Vector2(256, 40)
+
+[sub_resource type="RectangleShape2D" id="SpikeStepGroundShape"]
+size = Vector2(320, 40)
+
+[sub_resource type="RectangleShape2D" id="WellFloorShape"]
+size = Vector2(128, 40)
+
+[sub_resource type="RectangleShape2D" id="LowCeilingShape"]
+size = Vector2(960, 20)
+
+[sub_resource type="RectangleShape2D" id="LeftPillarShape"]
+size = Vector2(96, 160)
+
+[sub_resource type="RectangleShape2D" id="RightPillarShape"]
+size = Vector2(192, 160)
+
+[sub_resource type="RectangleShape2D" id="PortalShape"]
+size = Vector2(64, 40)
+
+[node name="Level9" type="Node2D" unique_id=607944008]
+script = ExtResource("1_base")
+level_name = "Level 9"
+
+[node name="FollowCamera" type="Camera2D" parent="." unique_id=795875607]
+position = Vector2(640, 360)
+limit_left = 0
+limit_top = 0
+limit_right = 4928
+limit_bottom = 720
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0
+drag_horizontal_enabled = true
+drag_left_margin = 0.1
+drag_right_margin = 0.1
+
+[node name="WaveHint" type="Label" parent="." unique_id=632777493]
+offset_left = 96.0
+offset_top = 110.0
+offset_right = 736.0
+offset_bottom = 160.0
+theme_override_font_sizes/font_size = 28
+text = "Tap, hold, tap, hold!"
+horizontal_alignment = 1
+
+[node name="TrapdoorHint" type="Label" parent="." unique_id=1811321760]
+offset_left = 1680.0
+offset_top = 330.0
+offset_right = 2480.0
+offset_bottom = 410.0
+theme_override_font_sizes/font_size = 28
+text = "Psst... a coin is hiding down below.
+Cracked floors make good trapdoors!"
+horizontal_alignment = 1
+
+[node name="PlayerSpawn" type="Marker2D" parent="." unique_id=501825203]
+position = Vector2(64, 640)
+
+[node name="Collectibles" type="Node2D" parent="." unique_id=2140076686]
+
+[node name="WaveCoin" parent="Collectibles" unique_id=543769106 instance=ExtResource("2_coin")]
+position = Vector2(1152, 545)
+
+[node name="CellarCoin" parent="Collectibles" unique_id=2053198176 instance=ExtResource("2_coin")]
+position = Vector2(2080, 650)
+
+[node name="SpikeCoin" parent="Collectibles" unique_id=1050972206 instance=ExtResource("2_coin")]
+position = Vector2(3456, 610)
+
+[node name="StairCoin" parent="Collectibles" unique_id=1371123428 instance=ExtResource("2_coin")]
+position = Vector2(4384, 455)
+
+[node name="Ground" type="Node2D" parent="." unique_id=344351911]
+
+[node name="StartGround" type="StaticBody2D" parent="Ground" unique_id=1775802081]
+position = Vector2(224, 700)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground/StartGround" unique_id=894305938]
+shape = SubResource("StartGroundShape")
+
+[node name="ColorRect" type="ColorRect" parent="Ground/StartGround" unique_id=1803672586]
+offset_left = -224.0
+offset_top = -20.0
+offset_right = 224.0
+offset_bottom = 20.0
+color = Color(0.2, 0.2, 0.2, 1)
+
+[node name="RestGround" type="StaticBody2D" parent="Ground" unique_id=2073124950]
+position = Vector2(1408, 700)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground/RestGround" unique_id=1378384486]
+shape = SubResource("RestGroundShape")
+
+[node name="ColorRect" type="ColorRect" parent="Ground/RestGround" unique_id=1281367332]
+offset_left = -128.0
+offset_top = -20.0
+offset_right = 128.0
+offset_bottom = 20.0
+color = Color(0.2, 0.2, 0.2, 1)
+
+[node name="Cellar" type="StaticBody2D" parent="Ground" unique_id=1629815050]
+position = Vector2(2080, 700)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground/Cellar" unique_id=967874757]
+shape = SubResource("CellarShape")
+
+[node name="ColorRect" type="ColorRect" parent="Ground/Cellar" unique_id=1352740191]
+offset_left = -96.0
+offset_top = -20.0
+offset_right = 96.0
+offset_bottom = 20.0
+color = Color(0.2, 0.2, 0.2, 1)
+
+[node name="HallEndGround" type="StaticBody2D" parent="Ground" unique_id=792597825]
+position = Vector2(2720, 700)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground/HallEndGround" unique_id=1313667836]
+shape = SubResource("HallEndGroundShape")
+
+[node name="ColorRect" type="ColorRect" parent="Ground/HallEndGround" unique_id=1120249496]
+offset_left = -128.0
+offset_top = -20.0
+offset_right = 128.0
+offset_bottom = 20.0
+color = Color(0.2, 0.2, 0.2, 1)
+
+[node name="SpikeStepGround" type="StaticBody2D" parent="Ground" unique_id=1513148808]
+position = Vector2(3456, 700)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground/SpikeStepGround" unique_id=1044211799]
+shape = SubResource("SpikeStepGroundShape")
+
+[node name="ColorRect" type="ColorRect" parent="Ground/SpikeStepGround" unique_id=78192475]
+offset_left = -160.0
+offset_top = -20.0
+offset_right = 160.0
+offset_bottom = 20.0
+color = Color(0.2, 0.2, 0.2, 1)
+
+[node name="WellFloor" type="StaticBody2D" parent="Ground" unique_id=89529289]
+position = Vector2(4672, 700)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground/WellFloor" unique_id=1816710326]
+shape = SubResource("WellFloorShape")
+
+[node name="ColorRect" type="ColorRect" parent="Ground/WellFloor" unique_id=1644023487]
+offset_left = -64.0
+offset_top = -20.0
+offset_right = 64.0
+offset_bottom = 20.0
+color = Color(0.2, 0.2, 0.2, 1)
+
+[node name="Platforms" type="Node2D" parent="." unique_id=1293284773]
+
+[node name="LowCeiling" type="StaticBody2D" parent="Platforms" unique_id=517135334]
+position = Vector2(3360, 480)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/LowCeiling" unique_id=1527806863]
+shape = SubResource("LowCeilingShape")
+
+[node name="ColorRect" type="ColorRect" parent="Platforms/LowCeiling" unique_id=1690482390]
+offset_left = -480.0
+offset_top = -10.0
+offset_right = 480.0
+offset_bottom = 10.0
+color = Color(0.4, 0.2, 0.1, 1)
+
+[node name="LeftPillar" type="StaticBody2D" parent="Platforms" unique_id=1444188046]
+position = Vector2(4560, 640)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/LeftPillar" unique_id=718334745]
+shape = SubResource("LeftPillarShape")
+
+[node name="ColorRect" type="ColorRect" parent="Platforms/LeftPillar" unique_id=1558877202]
+offset_left = -48.0
+offset_top = -80.0
+offset_right = 48.0
+offset_bottom = 80.0
+color = Color(0.4, 0.2, 0.1, 1)
+
+[node name="RightPillar" type="StaticBody2D" parent="Platforms" unique_id=751675219]
+position = Vector2(4832, 640)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/RightPillar" unique_id=1341966233]
+shape = SubResource("RightPillarShape")
+
+[node name="ColorRect" type="ColorRect" parent="Platforms/RightPillar" unique_id=1586261915]
+offset_left = -96.0
+offset_top = -80.0
+offset_right = 96.0
+offset_bottom = 80.0
+color = Color(0.4, 0.2, 0.1, 1)
+
+[node name="Crumbles" type="Node2D" parent="." unique_id=1169883018]
+
+[node name="Wave1" parent="Crumbles" unique_id=880855894 instance=ExtResource("crumble")]
+position = Vector2(576, 680)
+
+[node name="Wave2" parent="Crumbles" unique_id=969839568 instance=ExtResource("crumble")]
+position = Vector2(768, 590)
+
+[node name="Wave3" parent="Crumbles" unique_id=2014611767 instance=ExtResource("crumble")]
+position = Vector2(960, 680)
+
+[node name="Wave4" parent="Crumbles" unique_id=1356077028 instance=ExtResource("crumble")]
+position = Vector2(1152, 590)
+
+[node name="Hall1" parent="Crumbles" unique_id=1989438410 instance=ExtResource("crumble")]
+position = Vector2(1696, 560)
+
+[node name="Hall2" parent="Crumbles" unique_id=339111161 instance=ExtResource("crumble")]
+position = Vector2(1888, 560)
+
+[node name="Hall3" parent="Crumbles" unique_id=179012762 instance=ExtResource("crumble")]
+position = Vector2(2080, 560)
+
+[node name="Hall4" parent="Crumbles" unique_id=1911142720 instance=ExtResource("crumble")]
+position = Vector2(2272, 560)
+
+[node name="Hall5" parent="Crumbles" unique_id=2010113220 instance=ExtResource("crumble")]
+position = Vector2(2464, 560)
+
+[node name="Low1" parent="Crumbles" unique_id=416964811 instance=ExtResource("crumble")]
+position = Vector2(2976, 680)
+
+[node name="Low2" parent="Crumbles" unique_id=1102963911 instance=ExtResource("crumble")]
+position = Vector2(3168, 680)
+
+[node name="Low3" parent="Crumbles" unique_id=1468056610 instance=ExtResource("crumble")]
+position = Vector2(3744, 680)
+
+[node name="Low4" parent="Crumbles" unique_id=1361319892 instance=ExtResource("crumble")]
+position = Vector2(3936, 680)
+
+[node name="Stair1" parent="Crumbles" unique_id=372815699 instance=ExtResource("crumble")]
+position = Vector2(4160, 590)
+
+[node name="Stair2" parent="Crumbles" unique_id=1221151196 instance=ExtResource("crumble")]
+position = Vector2(4384, 500)
+
+[node name="ExitLid" parent="Crumbles" unique_id=900528972 instance=ExtResource("crumble")]
+position = Vector2(4672, 560)
+
+[node name="Exit" type="Area2D" parent="." unique_id=323393992]
+position = Vector2(4672, 680)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exit" unique_id=1409234534]
+position = Vector2(0, -20)
+shape = SubResource("PortalShape")
+
+[node name="ColorRect" type="ColorRect" parent="Exit" unique_id=777795334]
+offset_left = -32.0
+offset_top = -40.0
+offset_right = 32.0
+color = Color(0, 0.8, 0, 1)
+
+[node name="LeftWall" parent="." unique_id=1288259846 instance=ExtResource("wall")]
+position = Vector2(6, 0)
+
+[node name="RightWall" parent="." unique_id=1027815792 instance=ExtResource("wall")]
+position = Vector2(4922, 0)
+
+[node name="Hazards" type="Node2D" parent="." unique_id=159553968]
+
+[node name="WavePitSpikes1" parent="Hazards" unique_id=942942597 instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(448, 720)
+
+[node name="WavePitSpikes2" parent="Hazards" unique_id=712380633 instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(544, 720)
+
+[node name="WavePitSpikes3" parent="Hazards" unique_id=228771109 instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(640, 720)
+
+[node name="WavePitSpikes4" parent="Hazards" unique_id=274017391 instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(736, 720)
+
+[node name="WavePitSpikes5" parent="Hazards" unique_id=1197084067 instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(832, 720)
+
+[node name="WavePitSpikes6" parent="Hazards" unique_id=1499009231 instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(928, 720)
+
+[node name="WavePitSpikes7" parent="Hazards" unique_id=970592057 instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(1024, 720)
+
+[node name="WavePitSpikes8" parent="Hazards" unique_id=813343884 instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(1120, 720)
+
+[node name="WavePitSpikes9" parent="Hazards" unique_id=1354303690 instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(1216, 720)
+
+[node name="HallPitSpikes1" parent="Hazards" unique_id=1527205042 instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(1536, 720)
+
+[node name="HallPitSpikes2" parent="Hazards" unique_id=1960593191 instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(1632, 720)
+
+[node name="HallPitSpikes3" parent="Hazards" unique_id=1039550981 instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(1728, 720)
+
+[node name="HallPitSpikes4" parent="Hazards" unique_id=1443456614 instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(1824, 720)
+
+[node name="HallPitSpikes5" parent="Hazards" unique_id=1022244203 instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(1920, 720)
+
+[node name="CellarPitSpikes1" parent="Hazards" unique_id=900204019 instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(2176, 720)
+
+[node name="CellarPitSpikes2" parent="Hazards" unique_id=1644257019 instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(2272, 720)
+
+[node name="CellarPitSpikes3" parent="Hazards" unique_id=1987994930 instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(2368, 720)
+
+[node name="CellarPitSpikes4" parent="Hazards" unique_id=1980683381 instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(2464, 720)
+
+[node name="CellarPitSpikes5" parent="Hazards" unique_id=1035674451 instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(2560, 720)
+
+[node name="LowPitSpikes1" parent="Hazards" unique_id=350721543 instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(2848, 720)
+
+[node name="LowPitSpikes2" parent="Hazards" unique_id=826242368 instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(2944, 720)
+
+[node name="LowPitSpikes3" parent="Hazards" unique_id=953083371 instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(3040, 720)
+
+[node name="LowPitSpikes4" parent="Hazards" unique_id=914538747 instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(3136, 720)
+
+[node name="LowPitSpikes5" parent="Hazards" unique_id=368400729 instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(3232, 720)
+
+[node name="StairsPitSpikes1" parent="Hazards" unique_id=1207475748 instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(3616, 720)
+
+[node name="StairsPitSpikes2" parent="Hazards" unique_id=488539310 instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(3712, 720)
+
+[node name="StairsPitSpikes3" parent="Hazards" unique_id=1854343771 instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(3808, 720)
+
+[node name="StairsPitSpikes4" parent="Hazards" unique_id=1213155203 instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(3904, 720)
+
+[node name="StairsPitSpikes5" parent="Hazards" unique_id=399162214 instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(4000, 720)
+
+[node name="StairsPitSpikes6" parent="Hazards" unique_id=1303868582 instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(4096, 720)
+
+[node name="StairsPitSpikes7" parent="Hazards" unique_id=449812378 instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(4192, 720)
+
+[node name="StairsPitSpikes8" parent="Hazards" unique_id=1399936743 instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(4288, 720)
+
+[node name="StairsPitSpikes9" parent="Hazards" unique_id=388218404 instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(4384, 720)
+
+[node name="StairsPitSpikes10" parent="Hazards" unique_id=1878724055 instance=ExtResource("spikes")]
+z_index = -1
+position = Vector2(4480, 720)
+
+[node name="CeilingSpikes1" parent="Hazards" unique_id=1653083991 instance=ExtResource("spikes")]
+position = Vector2(2976, 490)
+rotation = 3.1415927
+
+[node name="CeilingSpikes2" parent="Hazards" unique_id=2018140741 instance=ExtResource("spikes")]
+position = Vector2(3072, 490)
+rotation = 3.1415927
+
+[node name="CeilingSpikes3" parent="Hazards" unique_id=1787510717 instance=ExtResource("spikes")]
+position = Vector2(3168, 490)
+rotation = 3.1415927
+
+[node name="CeilingSpikes4" parent="Hazards" unique_id=259447754 instance=ExtResource("spikes")]
+position = Vector2(3264, 490)
+rotation = 3.1415927
+
+[node name="CeilingSpikes5" parent="Hazards" unique_id=264519141 instance=ExtResource("spikes")]
+position = Vector2(3360, 490)
+rotation = 3.1415927
+
+[node name="CeilingSpikes6" parent="Hazards" unique_id=975172623 instance=ExtResource("spikes")]
+position = Vector2(3456, 490)
+rotation = 3.1415927
+
+[node name="CeilingSpikes7" parent="Hazards" unique_id=53863822 instance=ExtResource("spikes")]
+position = Vector2(3552, 490)
+rotation = 3.1415927
+
+[node name="CeilingSpikes8" parent="Hazards" unique_id=112214067 instance=ExtResource("spikes")]
+position = Vector2(3648, 490)
+rotation = 3.1415927
+
+[node name="CeilingSpikes9" parent="Hazards" unique_id=715124920 instance=ExtResource("spikes")]
+position = Vector2(3744, 490)
+rotation = 3.1415927
+
+[node name="CeilingSpikes10" parent="Hazards" unique_id=1513117984 instance=ExtResource("spikes")]
+position = Vector2(3840, 490)
+rotation = 3.1415927
+
+[node name="StepSpikes" parent="Hazards" unique_id=855215709 instance=ExtResource("spikes")]
+position = Vector2(3432, 680)
+scale = Vector2(0.5, 0.5)
+
+[connection signal="body_entered" from="Hazards/WavePitSpikes1" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/WavePitSpikes2" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/WavePitSpikes3" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/WavePitSpikes4" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/WavePitSpikes5" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/WavePitSpikes6" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/WavePitSpikes7" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/WavePitSpikes8" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/WavePitSpikes9" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/HallPitSpikes1" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/HallPitSpikes2" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/HallPitSpikes3" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/HallPitSpikes4" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/HallPitSpikes5" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CellarPitSpikes1" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CellarPitSpikes2" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CellarPitSpikes3" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CellarPitSpikes4" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CellarPitSpikes5" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/LowPitSpikes1" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/LowPitSpikes2" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/LowPitSpikes3" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/LowPitSpikes4" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/LowPitSpikes5" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/StairsPitSpikes1" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/StairsPitSpikes2" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/StairsPitSpikes3" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/StairsPitSpikes4" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/StairsPitSpikes5" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/StairsPitSpikes6" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/StairsPitSpikes7" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/StairsPitSpikes8" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/StairsPitSpikes9" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/StairsPitSpikes10" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CeilingSpikes1" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CeilingSpikes2" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CeilingSpikes3" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CeilingSpikes4" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CeilingSpikes5" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CeilingSpikes6" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CeilingSpikes7" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CeilingSpikes8" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CeilingSpikes9" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/CeilingSpikes10" to="." method="_on_spikes_entered"]
+[connection signal="body_entered" from="Hazards/StepSpikes" to="." method="_on_spikes_entered"]
