@@ -47,7 +47,7 @@ func _coins(level: Node) -> Array[Node]:
 func _closed_at(game: Node, level: Node, expected_count: int) -> bool:
 	return is_instance_valid(level) and game.current_level == level and not level.completed \
 			and level.coins_collected == expected_count and level.get_node("Exit").overlaps_body(game.player) \
-			and level.get_node("Exit/ColorRect").color == Color.DIM_GRAY
+			and level.get_node("Exit/ColorRect").color == Palette.of("exit_locked", level.palette)
 
 func _check_locked_then_reset(game: Node) -> bool:
 	var level: Node = game.current_level
@@ -115,7 +115,7 @@ func _exercise_gate(game: Node, held_overlap: bool) -> bool:
 		last.collect()
 		await _settle_overlaps()
 		if not is_instance_valid(level) or game.current_level != level or level.completed \
-				or level.get_node("Exit/ColorRect").color != Color.LIME_GREEN:
+				or level.get_node("Exit/ColorRect").color != Palette.of("exit_open", level.palette):
 			return _fail("collecting all coins should open the door and wait for entry")
 		_place_at_door(game)
 

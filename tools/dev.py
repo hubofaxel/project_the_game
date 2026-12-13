@@ -64,6 +64,8 @@ def main():
                 completion=r'Gameplay smoke tests: [1-9]\d* assertions, 0 failures')
     checked(binary, ['--script', 'res://tests/level_authoring.gd'],
             completion=r'PASS: configured level authoring')
+    checked(binary, ['--script', 'res://tests/palette.gd'],
+            completion=r'PASS: palette colors in \d+ tagged nodes')
     load_log = checked(binary, ['--script', 'res://tests/level_load.gd'], timeout=30,
                        completion=r'PASS: level load rejection and recovery')
     rejection = 'WARNING: Main.load_level rejected a missing level scene. Assign Main.initial_level for startup.'

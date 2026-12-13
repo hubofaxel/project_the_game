@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/levels/crumble_platform.tscn" id="crumble"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/spikes.tscn" id="spikes"]
 [ext_resource type="PackedScene" path="res://scenes/levels/side_wall.tscn" id="wall"]
+[ext_resource type="Script" path="res://scripts/classes/palette_color.gd" id="palette_color"]
 
 [sub_resource type="RectangleShape2D" id="StartGroundShape"]
 size = Vector2(448, 40)
@@ -40,6 +41,17 @@ size = Vector2(64, 40)
 script = ExtResource("1_base")
 level_name = "Level 9"
 
+[node name="Backdrop" type="ColorRect" parent="."]
+z_index = -10
+offset_left = -64.0
+offset_top = -64.0
+offset_right = 4992.0
+offset_bottom = 784.0
+mouse_filter = 2
+color = Color(0.12156863, 0.078431375, 0.1254902, 1)
+script = ExtResource("palette_color")
+role = "backdrop"
+
 [node name="FollowCamera" type="Camera2D" parent="." unique_id=795875607]
 position = Vector2(640, 360)
 limit_left = 0
@@ -60,6 +72,9 @@ offset_bottom = 160.0
 theme_override_font_sizes/font_size = 28
 text = "Tap, hold, tap, hold!"
 horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.96862745, 0.9019608, 0.8117647, 1)
+script = ExtResource("palette_color")
+role = "text"
 
 [node name="TrapdoorHint" type="Label" parent="." unique_id=1811321760]
 offset_left = 1680.0
@@ -70,6 +85,9 @@ theme_override_font_sizes/font_size = 28
 text = "Psst... a coin is hiding down below.
 Cracked floors make good trapdoors!"
 horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.96862745, 0.9019608, 0.8117647, 1)
+script = ExtResource("palette_color")
+role = "text"
 
 [node name="PlayerSpawn" type="Marker2D" parent="." unique_id=501825203]
 position = Vector2(64, 640)
@@ -101,7 +119,9 @@ offset_left = -224.0
 offset_top = -20.0
 offset_right = 224.0
 offset_bottom = 20.0
-color = Color(0.2, 0.2, 0.2, 1)
+color = Color(0.3529412, 0.27450982, 0.3137255, 1)
+script = ExtResource("palette_color")
+role = "solid"
 
 [node name="RestGround" type="StaticBody2D" parent="Ground" unique_id=2073124950]
 position = Vector2(1408, 700)
@@ -114,7 +134,9 @@ offset_left = -128.0
 offset_top = -20.0
 offset_right = 128.0
 offset_bottom = 20.0
-color = Color(0.2, 0.2, 0.2, 1)
+color = Color(0.3529412, 0.27450982, 0.3137255, 1)
+script = ExtResource("palette_color")
+role = "solid"
 
 [node name="Cellar" type="StaticBody2D" parent="Ground" unique_id=1629815050]
 position = Vector2(2080, 700)
@@ -127,7 +149,9 @@ offset_left = -96.0
 offset_top = -20.0
 offset_right = 96.0
 offset_bottom = 20.0
-color = Color(0.2, 0.2, 0.2, 1)
+color = Color(0.3529412, 0.27450982, 0.3137255, 1)
+script = ExtResource("palette_color")
+role = "solid"
 
 [node name="HallEndGround" type="StaticBody2D" parent="Ground" unique_id=792597825]
 position = Vector2(2720, 700)
@@ -140,7 +164,9 @@ offset_left = -128.0
 offset_top = -20.0
 offset_right = 128.0
 offset_bottom = 20.0
-color = Color(0.2, 0.2, 0.2, 1)
+color = Color(0.3529412, 0.27450982, 0.3137255, 1)
+script = ExtResource("palette_color")
+role = "solid"
 
 [node name="SpikeStepGround" type="StaticBody2D" parent="Ground" unique_id=1513148808]
 position = Vector2(3456, 700)
@@ -153,7 +179,9 @@ offset_left = -160.0
 offset_top = -20.0
 offset_right = 160.0
 offset_bottom = 20.0
-color = Color(0.2, 0.2, 0.2, 1)
+color = Color(0.3529412, 0.27450982, 0.3137255, 1)
+script = ExtResource("palette_color")
+role = "solid"
 
 [node name="WellFloor" type="StaticBody2D" parent="Ground" unique_id=89529289]
 position = Vector2(4672, 700)
@@ -166,7 +194,9 @@ offset_left = -64.0
 offset_top = -20.0
 offset_right = 64.0
 offset_bottom = 20.0
-color = Color(0.2, 0.2, 0.2, 1)
+color = Color(0.3529412, 0.27450982, 0.3137255, 1)
+script = ExtResource("palette_color")
+role = "solid"
 
 [node name="Platforms" type="Node2D" parent="." unique_id=1293284773]
 
@@ -181,7 +211,9 @@ offset_left = -480.0
 offset_top = -10.0
 offset_right = 480.0
 offset_bottom = 10.0
-color = Color(0.4, 0.2, 0.1, 1)
+color = Color(0.3529412, 0.27450982, 0.3137255, 1)
+script = ExtResource("palette_color")
+role = "solid"
 
 [node name="LeftPillar" type="StaticBody2D" parent="Platforms" unique_id=1444188046]
 position = Vector2(4560, 640)
@@ -194,7 +226,9 @@ offset_left = -48.0
 offset_top = -80.0
 offset_right = 48.0
 offset_bottom = 80.0
-color = Color(0.4, 0.2, 0.1, 1)
+color = Color(0.3529412, 0.27450982, 0.3137255, 1)
+script = ExtResource("palette_color")
+role = "solid"
 
 [node name="RightPillar" type="StaticBody2D" parent="Platforms" unique_id=751675219]
 position = Vector2(4832, 640)
@@ -207,7 +241,9 @@ offset_left = -96.0
 offset_top = -80.0
 offset_right = 96.0
 offset_bottom = 80.0
-color = Color(0.4, 0.2, 0.1, 1)
+color = Color(0.3529412, 0.27450982, 0.3137255, 1)
+script = ExtResource("palette_color")
+role = "solid"
 
 [node name="Crumbles" type="Node2D" parent="." unique_id=1169883018]
 
@@ -270,7 +306,9 @@ shape = SubResource("PortalShape")
 offset_left = -32.0
 offset_top = -40.0
 offset_right = 32.0
-color = Color(0, 0.8, 0, 1)
+color = Color(0.16470589, 0.11764706, 0.15294118, 1)
+script = ExtResource("palette_color")
+role = "exit_locked"
 
 [node name="LeftWall" parent="." unique_id=1288259846 instance=ExtResource("wall")]
 position = Vector2(6, 0)

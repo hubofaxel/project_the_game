@@ -7,6 +7,8 @@ signal level_completed
 @export var level_name: String = "Level"
 @export var next_level: PackedScene
 @export var time_limit: float = 0.0
+## Which named color set this level uses. The palettes live in scripts/classes/palette.gd.
+@export_enum("ember", "classic") var palette: String = "ember"
 
 var coins_collected := 0
 var coins_total := 0
@@ -66,6 +68,10 @@ func _contact_error(path: NodePath, kind: StringName, player: PlayerController) 
 			return ""
 	return "%s: missing enabled collision shape or polygon" % path
 
+func _enter_tree() -> void:
+	# Shared pieces such as spikes, walls and the player take this level's colors.
+	Palette.use(palette, get_tree())
+
 func _ready() -> void:
 	for coin in $Collectibles.get_children():
 		if coin.is_in_group("coins"):
@@ -99,7 +105,7 @@ func _check_open_exit() -> void:
 			_on_exit_entered(body)
 
 func _update_exit() -> void:
-	$Exit/ColorRect.color = Color.LIME_GREEN if _has_all_coins() else Color.DIM_GRAY
+	$Exit/ColorRect.color = Palette.of("exit_open" if _has_all_coins() else "exit_locked", palette)
 
 func _on_exit_entered(body: Node2D) -> void:
 	if restarting or completed or not _has_all_coins():

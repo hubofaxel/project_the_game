@@ -1,6 +1,7 @@
-[gd_scene load_steps=6 format=3 uid="uid://bqo8j5vxbh5yw"]
+[gd_scene load_steps=7 format=3 uid="uid://bqo8j5vxbh5yw"]
 
 [ext_resource type="Script" uid="uid://b5x1wwpgsh0t" path="res://scripts/classes/player_controller.gd" id="1_8p4vj"]
+[ext_resource type="Script" path="res://scripts/classes/palette_color.gd" id="palette_color"]
 
 [sub_resource type="Animation" id="Animation_idle"]
 resource_name = "idle"
@@ -189,62 +190,80 @@ offset_left = -16.0
 offset_top = -40.0
 offset_right = 16.0
 offset_bottom = 8.0
-color = Color(0.2, 0.6, 1, 1)
+color = Color(0.27058825, 0.72156864, 1, 1)
+script = ExtResource("palette_color")
+role = "player"
 
 [node name="Head" type="ColorRect" parent="PlayerVisual"]
 offset_left = -12.0
 offset_top = -56.0
 offset_right = 12.0
 offset_bottom = -40.0
-color = Color(0.2, 0.6, 1, 1)
+color = Color(0.27058825, 0.72156864, 1, 1)
+script = ExtResource("palette_color")
+role = "player"
 
 [node name="Eyes" type="ColorRect" parent="PlayerVisual"]
 offset_left = -8.0
 offset_top = -52.0
 offset_right = 8.0
 offset_bottom = -44.0
+script = ExtResource("palette_color")
+role = "eyes"
 
 [node name="LeftPupil" type="ColorRect" parent="PlayerVisual"]
 offset_left = -6.0
 offset_top = -50.0
 offset_right = -2.0
 offset_bottom = -46.0
-color = Color(0, 0, 0, 1)
+color = Color(0.12156863, 0.078431375, 0.1254902, 1)
+script = ExtResource("palette_color")
+role = "pupils"
 
 [node name="RightPupil" type="ColorRect" parent="PlayerVisual"]
 offset_left = 2.0
 offset_top = -50.0
 offset_right = 6.0
 offset_bottom = -46.0
-color = Color(0, 0, 0, 1)
+color = Color(0.12156863, 0.078431375, 0.1254902, 1)
+script = ExtResource("palette_color")
+role = "pupils"
 
 [node name="LeftArm" type="ColorRect" parent="PlayerVisual"]
 offset_left = -24.0
 offset_top = -36.0
 offset_right = -16.0
 offset_bottom = -12.0
-color = Color(0.2, 0.6, 1, 1)
+color = Color(0.27058825, 0.72156864, 1, 1)
+script = ExtResource("palette_color")
+role = "player"
 
 [node name="RightArm" type="ColorRect" parent="PlayerVisual"]
 offset_left = 16.0
 offset_top = -36.0
 offset_right = 24.0
 offset_bottom = -12.0
-color = Color(0.2, 0.6, 1, 1)
+color = Color(0.27058825, 0.72156864, 1, 1)
+script = ExtResource("palette_color")
+role = "player"
 
 [node name="LeftLeg" type="ColorRect" parent="PlayerVisual"]
 offset_left = -12.0
 offset_top = 8.0
 offset_right = -4.0
 offset_bottom = 32.0
-color = Color(0.2, 0.6, 1, 1)
+color = Color(0.27058825, 0.72156864, 1, 1)
+script = ExtResource("palette_color")
+role = "player"
 
 [node name="RightLeg" type="ColorRect" parent="PlayerVisual"]
 offset_left = 4.0
 offset_top = 8.0
 offset_right = 12.0
 offset_bottom = 32.0
-color = Color(0.2, 0.6, 1, 1)
+color = Color(0.27058825, 0.72156864, 1, 1)
+script = ExtResource("palette_color")
+role = "player"
 
 [node name="BodyOutline" type="CollisionPolygon2D" parent="."]
 polygon = PackedVector2Array(-12,-56,12,-56,12,-40,16,-40,16,-36,24,-36,24,-12,16,-12,16,8,12,8,12,32,4,32,4,8,-4,8,-4,32,-12,32,-12,8,-16,8,-16,-12,-24,-12,-24,-36,-16,-36,-16,-40,-12,-40)

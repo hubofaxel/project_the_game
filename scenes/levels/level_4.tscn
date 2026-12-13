@@ -20,6 +20,7 @@ size = Vector2(64, 40)
 script = ExtResource("1_rjnmv")
 level_name = "Level 4"
 next_level = ExtResource("next")
+palette = "classic"
 
 [node name="FollowCamera" type="Camera2D" parent="." unique_id=1926918676]
 position = Vector2(640, 360)

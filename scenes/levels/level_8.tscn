@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/levels/magma_ledge.tscn" id="ledge"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/spikes.tscn" id="spikes"]
 [ext_resource type="PackedScene" path="res://scenes/levels/level_9.tscn" id="next"]
+[ext_resource type="Script" path="res://scripts/classes/palette_color.gd" id="palette_color"]
 
 [sub_resource type="RectangleShape2D" id="GroundShape"]
 size = Vector2(1280, 40)
@@ -29,6 +30,17 @@ size = Vector2(12, 1680)
 script = ExtResource("1_base")
 level_name = "Level 8"
 next_level = ExtResource("next")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+z_index = -10
+offset_left = -64.0
+offset_top = -1024.0
+offset_right = 1344.0
+offset_bottom = 784.0
+mouse_filter = 2
+color = Color(0.12156863, 0.078431375, 0.1254902, 1)
+script = ExtResource("palette_color")
+role = "backdrop"
 
 [node name="FollowCamera" type="Camera2D" parent="." unique_id=795875607]
 position = Vector2(640, 360)
@@ -67,7 +79,9 @@ offset_left = -640.0
 offset_top = -20.0
 offset_right = 640.0
 offset_bottom = 20.0
-color = Color(0.2, 0.2, 0.2, 1)
+color = Color(0.3529412, 0.27450982, 0.3137255, 1)
+script = ExtResource("palette_color")
+role = "solid"
 
 [node name="Platforms" type="Node2D" parent="." unique_id=34932331]
 
@@ -82,7 +96,9 @@ offset_left = -384.0
 offset_top = -10.0
 offset_right = 384.0
 offset_bottom = 10.0
-color = Color(0.4, 0.2, 0.1, 1)
+color = Color(0.3529412, 0.27450982, 0.3137255, 1)
+script = ExtResource("palette_color")
+role = "solid"
 
 [node name="LeapArrival" type="StaticBody2D" parent="Platforms" unique_id=1263834611]
 position = Vector2(1008, -400)
@@ -95,7 +111,9 @@ offset_left = -60.0
 offset_top = -40.0
 offset_right = 60.0
 offset_bottom = 40.0
-color = Color(0.4, 0.2, 0.1, 1)
+color = Color(0.3529412, 0.27450982, 0.3137255, 1)
+script = ExtResource("palette_color")
+role = "solid"
 
 [node name="Summit" type="StaticBody2D" parent="Platforms" unique_id=1510237784]
 position = Vector2(171, -620)
@@ -108,7 +126,9 @@ offset_left = -159.0
 offset_top = -10.0
 offset_right = 159.0
 offset_bottom = 10.0
-color = Color(0.4, 0.2, 0.1, 1)
+color = Color(0.3529412, 0.27450982, 0.3137255, 1)
+script = ExtResource("palette_color")
+role = "solid"
 
 [node name="Ledges" type="Node2D" parent="." unique_id=1618802245]
 
@@ -176,7 +196,9 @@ shape = SubResource("PortalShape")
 offset_left = -32.0
 offset_top = -40.0
 offset_right = 32.0
-color = Color(0, 0.8, 0, 1)
+color = Color(0.16470589, 0.11764706, 0.15294118, 1)
+script = ExtResource("palette_color")
+role = "exit_locked"
 
 [node name="LeftWall" type="StaticBody2D" parent="." unique_id=199159424]
 position = Vector2(6, -120)
@@ -185,8 +207,10 @@ position = Vector2(6, -120)
 shape = SubResource("WallShape")
 
 [node name="Edge" type="Polygon2D" parent="LeftWall" unique_id=1318671634]
-color = Color(0.36, 0.34, 0.32, 1)
+color = Color(0.23137255, 0.17254902, 0.20784314, 1)
 polygon = PackedVector2Array(-6, -840, 6, -840, 6, 840, -6, 840)
+script = ExtResource("palette_color")
+role = "side_wall"
 
 [node name="RightWall" type="StaticBody2D" parent="." unique_id=619532782]
 position = Vector2(1274, -120)
@@ -195,8 +219,10 @@ position = Vector2(1274, -120)
 shape = SubResource("WallShape")
 
 [node name="Edge" type="Polygon2D" parent="RightWall" unique_id=488900151]
-color = Color(0.36, 0.34, 0.32, 1)
+color = Color(0.23137255, 0.17254902, 0.20784314, 1)
 polygon = PackedVector2Array(-6, -840, 6, -840, 6, 840, -6, 840)
+script = ExtResource("palette_color")
+role = "side_wall"
 
 [node name="Hazards" type="Node2D" parent="." unique_id=295888446]
 

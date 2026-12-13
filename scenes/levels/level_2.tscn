@@ -18,6 +18,7 @@ size = Vector2(200, 20)
 script = ExtResource("1_rjnmv")
 level_name = "Level 2"
 next_level = ExtResource("next")
+palette = "classic"
 
 [node name="TutorialHint" type="Label" parent="."]
 offset_left = 240.0

@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/magma_ledge.gd" id="1_ledge"]
+[ext_resource type="Script" path="res://scripts/classes/palette_color.gd" id="palette_color"]
 
 [sub_resource type="RectangleShape2D" id="Shape"]
 size = Vector2(184, 16)
@@ -14,5 +15,7 @@ shape = SubResource("Shape")
 one_way_collision = true
 
 [node name="Surface" type="Polygon2D" parent="."]
-color = Color(0.47, 0.29, 0.19, 1)
+color = Color(0.3529412, 0.27450982, 0.3137255, 1)
 polygon = PackedVector2Array(-92,0,92,0,92,16,-92,16)
+script = ExtResource("palette_color")
+role = "ledge"

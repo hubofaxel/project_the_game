@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3 uid="uid://c8j5uqfmj7ot1"]
+[gd_scene load_steps=5 format=3 uid="uid://c8j5uqfmj7ot1"]
 
 [ext_resource type="Script" uid="uid://c0ywl4phxpdna" path="res://scripts/main.gd" id="1_y4r3m"]
 [ext_resource type="PackedScene" uid="uid://c6j8vx2x7y0qk" path="res://scenes/levels/level_1.tscn" id="2_n8r7d"]
 [ext_resource type="Script" uid="uid://djbqoidc3mmh4" path="res://scripts/ui/main_ui.gd" id="3_lfxvr"]
+[ext_resource type="Script" path="res://scripts/classes/palette_color.gd" id="palette_color"]
 
 [node name="Main" type="Node2D"]
 process_mode = 3
@@ -23,6 +24,9 @@ offset_right = -20.0
 offset_top = 20.0
 horizontal_alignment = 2
 text = "Coins: 0"
+theme_override_colors/font_color = Color(0.96862745, 0.9019608, 0.8117647, 1)
+script = ExtResource("palette_color")
+role = "text"
 
 [node name="PauseMenu" type="Panel" parent="UI"]
 visible = false

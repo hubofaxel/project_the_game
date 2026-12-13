@@ -1,4 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/classes/palette_color.gd" id="palette_color"]
 
 [sub_resource type="RectangleShape2D" id="WallShape"]
 size = Vector2(12, 720)
@@ -11,4 +13,6 @@ shape = SubResource("WallShape")
 
 [node name="Edge" type="Polygon2D" parent="."]
 polygon = PackedVector2Array(-6, 0, 6, 0, 6, 720, -6, 720)
-color = Color(0.36, 0.34, 0.32, 1)
+color = Color(0.23137255, 0.17254902, 0.20784314, 1)
+script = ExtResource("palette_color")
+role = "side_wall"

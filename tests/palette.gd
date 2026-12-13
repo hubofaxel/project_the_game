@@ -1,0 +1,127 @@
+extends SceneTree
+## Check the palettes, the colors scenes store for the editor, and the switch between
+## palettes when the game moves between a classic level and an ember level.
+
+const PALETTE_COLOR := preload("res://scripts/classes/palette_color.gd")
+const COIN_SCENE := "res://scenes/collectibles/coin.tscn"
+const MAIN := preload("res://scenes/main.tscn")
+
+var issues := PackedStringArray()
+var tagged := 0
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	_check_palettes()
+	for path in _scene_paths("res://scenes"):
+		_check_scene(path)
+	_check_coin()
+	await _check_switching()
+	for issue in issues:
+		push_error("Palette: " + issue)
+	if issues.is_empty():
+		print("PASS: palette colors in %d tagged nodes" % tagged)
+	quit(0 if issues.is_empty() else 1)
+
+func _check_palettes() -> void:
+	var roles: Array = Palette.THEMES[Palette.DEFAULT].keys()
+	for palette in Palette.THEMES:
+		var keys: Array = Palette.THEMES[palette].keys()
+		if keys.size() != roles.size() or keys.any(func(role): return role not in roles):
+			issues.append("palette \"%s\" should have the same roles as \"%s\"" % [palette, Palette.DEFAULT])
+
+func _scene_paths(folder: String) -> PackedStringArray:
+	var found := PackedStringArray()
+	for file in DirAccess.get_files_at(folder):
+		if file.ends_with(".tscn"):
+			found.append(folder.path_join(file))
+	for sub in DirAccess.get_directories_at(folder):
+		found.append_array(_scene_paths(folder.path_join(sub)))
+	return found
+
+func _saved(state: SceneState, node: int) -> Dictionary:
+	var saved := {}
+	for index in range(state.get_node_property_count(node)):
+		saved[state.get_node_property_name(node, index)] = state.get_node_property_value(node, index)
+	return saved
+
+# A level's own tagged nodes store its palette; shared pieces store the default.
+func _check_scene(path: String) -> void:
+	var state := (load(path) as PackedScene).get_state()
+	var palette: String = _saved(state, 0).get("palette", Palette.DEFAULT)
+	if not Palette.has_palette(palette):
+		issues.append("%s: unknown palette \"%s\"" % [path, palette])
+		return
+	for node in range(state.get_node_count()):
+		var saved := _saved(state, node)
+		if saved.get("script") != PALETTE_COLOR:
+			continue
+		tagged += 1
+		var where := "%s %s" % [path, state.get_node_path(node)]
+		var role: String = saved.get("role", "")
+		if not Palette.has_role(role):
+			issues.append("%s: unknown role \"%s\"" % [where, role])
+			continue
+		var type := state.get_node_type(node)
+		var key := _color_property(type)
+		var stored: Variant = saved.get(key, ClassDB.class_get_property_default_value(type, key))
+		var expected := Palette.of(role, palette)
+		if stored != expected:
+			issues.append("%s: saved %s %s, but role \"%s\" in %s is %s" % [where, key, stored, role, palette, expected])
+
+func _color_property(type: StringName) -> String:
+	if ClassDB.is_parent_class(type, &"Line2D"):
+		return "default_color"
+	if ClassDB.is_parent_class(type, &"Label"):
+		return "theme_override_colors/font_color"
+	return "color"
+
+func _check_coin() -> void:
+	var coin := (load(COIN_SCENE) as PackedScene).instantiate()
+	var texture := (coin.get_node("Sprite2D") as Sprite2D).texture as GradientTexture2D
+	var colors := texture.gradient.colors if texture and texture.gradient else PackedColorArray()
+	var rim_fade := Palette.of("coin_rim", Palette.DEFAULT)
+	rim_fade.a = 0.0
+	var expected := PackedColorArray([Palette.of("coin", Palette.DEFAULT), Palette.of("coin", Palette.DEFAULT),
+			Palette.of("coin_rim", Palette.DEFAULT), Palette.of("coin_rim", Palette.DEFAULT), rim_fade])
+	if colors != expected:
+		issues.append("%s Sprite2D: gradient should be coin, coin, coin_rim, coin_rim, faded coin_rim" % COIN_SCENE)
+	coin.free()
+
+# Play a classic level, then an ember one, then the classic one again in the same game.
+func _check_switching() -> void:
+	var game = MAIN.instantiate()
+	game.progress_path = OS.get_temp_dir().path_join("palette-%d.cfg" % OS.get_process_id())
+	game.initial_level = game.REPLAY_LEVELS[2]
+	root.add_child(game)
+	await process_frame
+	for number: int in [3, 7, 3]:
+		if game.current_level.scene_file_path != game.REPLAY_LEVELS[number - 1].resource_path:
+			game.load_level(game.REPLAY_LEVELS[number - 1])
+		await process_frame
+		var palette: String = game.current_level.palette
+		var checks := {
+			"spikes": [_first_with_role(game.current_level, "hazard"), "hazard"],
+			"player": [game.player.get_node("PlayerVisual/Body"), "player"],
+			"coin counter": [game.get_node("UI/CoinLabel"), "text"],
+		}
+		for what in checks:
+			var node: CanvasItem = checks[what][0]
+			var expected := Palette.of(checks[what][1], palette)
+			var shown: Variant = null
+			if node is Label:
+				shown = node.get_theme_color("font_color")
+			elif node != null:
+				shown = node.get("color")
+			if shown != expected:
+				issues.append("Level %d (%s): %s shows %s, expected %s" % [number, palette, what, shown, expected])
+	if FileAccess.file_exists(game.progress_path):
+		DirAccess.remove_absolute(game.progress_path)
+	game.free()
+
+func _first_with_role(from: Node, role: String) -> CanvasItem:
+	for node in from.find_children("*", "CanvasItem", true, false):
+		if node.get_script() == PALETTE_COLOR and node.role == role:
+			return node
+	return null

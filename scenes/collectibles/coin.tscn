@@ -3,8 +3,8 @@
 [ext_resource type="Script" path="res://scripts/classes/collectible.gd" id="1"]
 
 [sub_resource type="Gradient" id="YellowCircle"]
-offsets = PackedFloat32Array(0, 0.92, 1)
-colors = PackedColorArray(1, 0.86, 0, 1, 1, 0.86, 0, 1, 1, 0.86, 0, 0)
+offsets = PackedFloat32Array(0, 0.72, 0.78, 0.92, 1)
+colors = PackedColorArray(1, 0.8862745, 0.47843137, 1, 1, 0.8862745, 0.47843137, 1, 0.72156864, 0.45490196, 0.101960786, 1, 0.72156864, 0.45490196, 0.101960786, 1, 0.72156864, 0.45490196, 0.101960786, 0)
 
 [sub_resource type="GradientTexture2D" id="CoinTexture"]
 gradient = SubResource("YellowCircle")

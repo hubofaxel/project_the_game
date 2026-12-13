@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/crumble_platform.gd" id="1_crumble"]
+[ext_resource type="Script" path="res://scripts/classes/palette_color.gd" id="palette_color"]
 
 [sub_resource type="RectangleShape2D" id="Shape"]
 size = Vector2(128, 16)
@@ -16,15 +17,21 @@ one_way_collision = true
 [node name="Visual" type="Node2D" parent="."]
 
 [node name="Surface" type="Polygon2D" parent="Visual"]
-color = Color(0.78, 0.62, 0.42, 1)
+color = Color(0.8509804, 0.6431373, 0.42352942, 1)
 polygon = PackedVector2Array(-64, 0, 64, 0, 64, 16, -64, 16)
+script = ExtResource("palette_color")
+role = "crumbly"
 
 [node name="Crack1" type="Line2D" parent="Visual"]
 points = PackedVector2Array(-38, 0, -30, 6, -40, 11, -34, 16)
 width = 2.0
-default_color = Color(0.36, 0.24, 0.14, 1)
+default_color = Color(0.43137255, 0.23921569, 0.14901961, 1)
+script = ExtResource("palette_color")
+role = "crack"
 
 [node name="Crack2" type="Line2D" parent="Visual"]
 points = PackedVector2Array(22, 0, 16, 5, 28, 9, 24, 16)
 width = 2.0
-default_color = Color(0.36, 0.24, 0.14, 1)
+default_color = Color(0.43137255, 0.23921569, 0.14901961, 1)
+script = ExtResource("palette_color")
+role = "crack"
