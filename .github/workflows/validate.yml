@@ -1,10 +1,24 @@
 name: Validate Godot project
-on: [push, pull_request, workflow_dispatch]
+
+on:
+  # Feature branches run through their PR so a push doesn't test twice.
+  push:
+    branches: [main]
+    tags: ['**']
+  pull_request:
+  workflow_dispatch:
+
+# Replace superseded automatic checks. Manual runs are independent.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
+
 jobs:
   validate:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7.0.1
@@ -13,10 +27,11 @@ jobs:
         run: |
           set -euo pipefail
           version="$(cat .godot-version)"
+          binary="Godot_v${version}-stable_linux.x86_64"
           archive="$RUNNER_TEMP/godot.zip"
-          curl --fail --location --retry 3 "https://github.com/godotengine/godot/releases/download/${version}-stable/Godot_v${version}-stable_macos.universal.zip" --output "$archive"
-          echo "c58a24e31d720be9d62f60cb5627c4e695fb72f21b0cfe1bc9ccaa9a3b3ba63e  $archive" | shasum -a 256 --check
-          ditto -xk "$archive" "$RUNNER_TEMP/godot"
-          echo "GODOT=$RUNNER_TEMP/godot/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+          curl --fail --location --retry 3 "https://github.com/godotengine/godot/releases/download/${version}-stable/$binary.zip" --output "$archive"
+          echo "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  $archive" | sha256sum --check
+          unzip -q "$archive" "$binary" -d "$RUNNER_TEMP"
+          echo "GODOT=$RUNNER_TEMP/$binary" >> "$GITHUB_ENV"
       - name: Import, parse, and test
         run: python3 tools/dev.py check
