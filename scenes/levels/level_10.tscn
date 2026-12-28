@@ -109,7 +109,7 @@ offset_left = -288.0
 offset_top = -20.0
 offset_right = 288.0
 offset_bottom = 20.0
-color = Color(0.3529412, 0.27450982, 0.3137255, 1)
+color = Color(0.2784314, 0.2, 0.24705882, 1)
 script = ExtResource("palette_color")
 role = "solid"
 
@@ -124,7 +124,7 @@ offset_left = -160.0
 offset_top = -20.0
 offset_right = 160.0
 offset_bottom = 20.0
-color = Color(0.3529412, 0.27450982, 0.3137255, 1)
+color = Color(0.2784314, 0.2, 0.24705882, 1)
 script = ExtResource("palette_color")
 role = "solid"
 
@@ -139,7 +139,7 @@ offset_left = -352.0
 offset_top = -20.0
 offset_right = 352.0
 offset_bottom = 20.0
-color = Color(0.3529412, 0.27450982, 0.3137255, 1)
+color = Color(0.2784314, 0.2, 0.24705882, 1)
 script = ExtResource("palette_color")
 role = "solid"
 
@@ -154,7 +154,7 @@ offset_left = -256.0
 offset_top = -20.0
 offset_right = 256.0
 offset_bottom = 20.0
-color = Color(0.3529412, 0.27450982, 0.3137255, 1)
+color = Color(0.2784314, 0.2, 0.24705882, 1)
 script = ExtResource("palette_color")
 role = "solid"
 
@@ -171,7 +171,7 @@ offset_left = -576.0
 offset_top = -10.0
 offset_right = 576.0
 offset_bottom = 10.0
-color = Color(0.3529412, 0.27450982, 0.3137255, 1)
+color = Color(0.2784314, 0.2, 0.24705882, 1)
 script = ExtResource("palette_color")
 role = "solid"
 
@@ -186,7 +186,7 @@ offset_left = -96.0
 offset_top = -85.0
 offset_right = 96.0
 offset_bottom = 85.0
-color = Color(0.3529412, 0.27450982, 0.3137255, 1)
+color = Color(0.2784314, 0.2, 0.24705882, 1)
 script = ExtResource("palette_color")
 role = "solid"
 
@@ -201,7 +201,7 @@ offset_left = -64.0
 offset_top = -85.0
 offset_right = 64.0
 offset_bottom = 85.0
-color = Color(0.3529412, 0.27450982, 0.3137255, 1)
+color = Color(0.2784314, 0.2, 0.24705882, 1)
 script = ExtResource("palette_color")
 role = "solid"
 
@@ -216,7 +216,7 @@ offset_left = -160.0
 offset_top = -85.0
 offset_right = 160.0
 offset_bottom = 85.0
-color = Color(0.3529412, 0.27450982, 0.3137255, 1)
+color = Color(0.2784314, 0.2, 0.24705882, 1)
 script = ExtResource("palette_color")
 role = "solid"
 
@@ -231,7 +231,7 @@ offset_left = -176.0
 offset_top = -325.0
 offset_right = 176.0
 offset_bottom = 325.0
-color = Color(0.3529412, 0.27450982, 0.3137255, 1)
+color = Color(0.2784314, 0.2, 0.24705882, 1)
 script = ExtResource("palette_color")
 role = "solid"
 
@@ -246,7 +246,7 @@ offset_left = -80.0
 offset_top = -325.0
 offset_right = 80.0
 offset_bottom = 325.0
-color = Color(0.3529412, 0.27450982, 0.3137255, 1)
+color = Color(0.2784314, 0.2, 0.24705882, 1)
 script = ExtResource("palette_color")
 role = "solid"
 
@@ -261,7 +261,7 @@ offset_left = -144.0
 offset_top = -325.0
 offset_right = 144.0
 offset_bottom = 325.0
-color = Color(0.3529412, 0.27450982, 0.3137255, 1)
+color = Color(0.2784314, 0.2, 0.24705882, 1)
 script = ExtResource("palette_color")
 role = "solid"
 
@@ -310,7 +310,7 @@ shape = SubResource("Rect64x40")
 offset_left = -32.0
 offset_top = -40.0
 offset_right = 32.0
-color = Color(0.16470589, 0.11764706, 0.15294118, 1)
+color = Color(0.35686275, 0.2901961, 0.34117648, 1)
 script = ExtResource("palette_color")
 role = "exit_locked"
 
@@ -321,7 +321,7 @@ position = Vector2(6, 160)
 shape = SubResource("Rect12x1120")
 
 [node name="Edge" type="Polygon2D" parent="LeftWall"]
-color = Color(0.23137255, 0.17254902, 0.20784314, 1)
+color = Color(0.2, 0.14117648, 0.1764706, 1)
 polygon = PackedVector2Array(-6, -560, 6, -560, 6, 560, -6, 560)
 script = ExtResource("palette_color")
 role = "side_wall"
@@ -333,7 +333,7 @@ position = Vector2(6266, 160)
 shape = SubResource("Rect12x1120")
 
 [node name="Edge" type="Polygon2D" parent="RightWall"]
-color = Color(0.23137255, 0.17254902, 0.20784314, 1)
+color = Color(0.2, 0.14117648, 0.1764706, 1)
 polygon = PackedVector2Array(-6, -560, 6, -560, 6, 560, -6, 560)
 script = ExtResource("palette_color")
 role = "side_wall"
@@ -526,7 +526,7 @@ position = Vector2(-2000, 150)
 shape = SubResource("Rect4000x1500")
 
 [node name="Mass" type="Polygon2D" parent="Magma"]
-color = Color(1, 0.2901961, 0.10980392, 1)
+color = Color(1, 0.23137255, 0.18431373, 1)
 polygon = PackedVector2Array(-4000, -600, 0, -600, 0, 900, -4000, 900)
 script = ExtResource("palette_color")
 role = "hazard"

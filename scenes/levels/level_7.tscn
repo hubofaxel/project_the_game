@@ -63,7 +63,7 @@ theme_override_font_sizes/font_size = 28
 text = "Cracked platforms fall...
 and come back in 3 seconds"
 horizontal_alignment = 1
-theme_override_colors/font_color = Color(0.96862745, 0.9019608, 0.8117647, 1)
+theme_override_colors/font_color = Color(1, 0.95686275, 0.8784314, 1)
 script = ExtResource("palette_color")
 role = "text"
 
@@ -97,7 +97,7 @@ offset_left = -320.0
 offset_top = -20.0
 offset_right = 320.0
 offset_bottom = 20.0
-color = Color(0.3529412, 0.27450982, 0.3137255, 1)
+color = Color(0.2784314, 0.2, 0.24705882, 1)
 script = ExtResource("palette_color")
 role = "solid"
 
@@ -112,7 +112,7 @@ offset_left = -128.0
 offset_top = -20.0
 offset_right = 128.0
 offset_bottom = 20.0
-color = Color(0.3529412, 0.27450982, 0.3137255, 1)
+color = Color(0.2784314, 0.2, 0.24705882, 1)
 script = ExtResource("palette_color")
 role = "solid"
 
@@ -127,7 +127,7 @@ offset_left = -96.0
 offset_top = -20.0
 offset_right = 96.0
 offset_bottom = 20.0
-color = Color(0.3529412, 0.27450982, 0.3137255, 1)
+color = Color(0.2784314, 0.2, 0.24705882, 1)
 script = ExtResource("palette_color")
 role = "solid"
 
@@ -144,7 +144,7 @@ offset_left = -528.0
 offset_top = -10.0
 offset_right = 528.0
 offset_bottom = 10.0
-color = Color(0.3529412, 0.27450982, 0.3137255, 1)
+color = Color(0.2784314, 0.2, 0.24705882, 1)
 script = ExtResource("palette_color")
 role = "solid"
 
@@ -159,7 +159,7 @@ offset_left = -96.0
 offset_top = -200.0
 offset_right = 96.0
 offset_bottom = 200.0
-color = Color(0.3529412, 0.27450982, 0.3137255, 1)
+color = Color(0.2784314, 0.2, 0.24705882, 1)
 script = ExtResource("palette_color")
 role = "solid"
 
@@ -218,7 +218,7 @@ shape = SubResource("PortalShape")
 offset_left = -32.0
 offset_top = -40.0
 offset_right = 32.0
-color = Color(0.16470589, 0.11764706, 0.15294118, 1)
+color = Color(0.35686275, 0.2901961, 0.34117648, 1)
 script = ExtResource("palette_color")
 role = "exit_locked"
 

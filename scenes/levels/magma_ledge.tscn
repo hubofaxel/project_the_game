@@ -15,7 +15,7 @@ shape = SubResource("Shape")
 one_way_collision = true
 
 [node name="Surface" type="Polygon2D" parent="."]
-color = Color(0.3529412, 0.27450982, 0.3137255, 1)
+color = Color(0.43137255, 0.32156864, 0.36078432, 1)
 polygon = PackedVector2Array(-92,0,92,0,92,16,-92,16)
 script = ExtResource("palette_color")
 role = "ledge"

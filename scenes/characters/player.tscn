@@ -44,6 +44,30 @@ tracks/2/keys = {
 "values": [0.0, 5.0, 0.0]
 }
 
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("PlayerVisual/Outline/LeftArm:rotation_degrees")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.4, 0.8),
+"transitions": PackedFloat32Array(0.5, 0.5, 1),
+"update": 0,
+"values": [0.0, -5.0, 0.0]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("PlayerVisual/Outline/RightArm:rotation_degrees")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.4, 0.8),
+"transitions": PackedFloat32Array(0.5, 0.5, 1),
+"update": 0,
+"values": [0.0, 5.0, 0.0]
+}
 [sub_resource type="Animation" id="Animation_jump"]
 resource_name = "jump"
 length = 0.3
@@ -108,6 +132,54 @@ tracks/4/keys = {
 "values": [0.0, -20.0, 0.0]
 }
 
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("PlayerVisual/Outline/LeftArm:rotation_degrees")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.3),
+"transitions": PackedFloat32Array(0.5, 0.5, 1),
+"update": 0,
+"values": [0.0, -30.0, 0.0]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("PlayerVisual/Outline/RightArm:rotation_degrees")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.3),
+"transitions": PackedFloat32Array(0.5, 0.5, 1),
+"update": 0,
+"values": [0.0, 30.0, 0.0]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("PlayerVisual/Outline/LeftLeg:rotation_degrees")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.3),
+"transitions": PackedFloat32Array(0.5, 0.5, 1),
+"update": 0,
+"values": [0.0, 20.0, 0.0]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("PlayerVisual/Outline/RightLeg:rotation_degrees")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.3),
+"transitions": PackedFloat32Array(0.5, 0.5, 1),
+"update": 0,
+"values": [0.0, -20.0, 0.0]
+}
 [sub_resource type="Animation" id="Animation_run"]
 resource_name = "run"
 length = 0.6
@@ -173,6 +245,54 @@ tracks/4/keys = {
 "values": [0.0, 20.0, 0.0, -20.0, 0.0]
 }
 
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("PlayerVisual/Outline/LeftLeg:rotation_degrees")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.3, 0.45, 0.6),
+"transitions": PackedFloat32Array(0.5, 0.5, 0.5, 0.5, 1),
+"update": 0,
+"values": [0.0, 15.0, 0.0, -15.0, 0.0]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("PlayerVisual/Outline/RightLeg:rotation_degrees")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.3, 0.45, 0.6),
+"transitions": PackedFloat32Array(0.5, 0.5, 0.5, 0.5, 1),
+"update": 0,
+"values": [0.0, -15.0, 0.0, 15.0, 0.0]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("PlayerVisual/Outline/LeftArm:rotation_degrees")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.3, 0.45, 0.6),
+"transitions": PackedFloat32Array(0.5, 0.5, 0.5, 0.5, 1),
+"update": 0,
+"values": [0.0, -20.0, 0.0, 20.0, 0.0]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("PlayerVisual/Outline/RightArm:rotation_degrees")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.3, 0.45, 0.6),
+"transitions": PackedFloat32Array(0.5, 0.5, 0.5, 0.5, 1),
+"update": 0,
+"values": [0.0, 20.0, 0.0, -20.0, 0.0]
+}
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_player"]
 _data = {
 &"idle": SubResource("Animation_idle"),
@@ -184,6 +304,66 @@ _data = {
 script = ExtResource("1_8p4vj")
 
 [node name="PlayerVisual" type="Node2D" parent="."]
+
+[node name="Outline" type="Node2D" parent="PlayerVisual"]
+
+[node name="Body" type="ColorRect" parent="PlayerVisual/Outline"]
+offset_left = -20.0
+offset_top = -44.0
+offset_right = 20.0
+offset_bottom = 12.0
+color = Color(0.078431375, 0.047058824, 0.078431375, 1)
+script = ExtResource("palette_color")
+role = "outline"
+
+[node name="Head" type="ColorRect" parent="PlayerVisual/Outline"]
+offset_left = -16.0
+offset_top = -60.0
+offset_right = 16.0
+offset_bottom = -36.0
+color = Color(0.078431375, 0.047058824, 0.078431375, 1)
+script = ExtResource("palette_color")
+role = "outline"
+
+[node name="LeftArm" type="ColorRect" parent="PlayerVisual/Outline"]
+offset_left = -28.0
+offset_top = -40.0
+offset_right = -12.0
+offset_bottom = -8.0
+pivot_offset = Vector2(4, 4)
+color = Color(0.078431375, 0.047058824, 0.078431375, 1)
+script = ExtResource("palette_color")
+role = "outline"
+
+[node name="RightArm" type="ColorRect" parent="PlayerVisual/Outline"]
+offset_left = 12.0
+offset_top = -40.0
+offset_right = 28.0
+offset_bottom = -8.0
+pivot_offset = Vector2(4, 4)
+color = Color(0.078431375, 0.047058824, 0.078431375, 1)
+script = ExtResource("palette_color")
+role = "outline"
+
+[node name="LeftLeg" type="ColorRect" parent="PlayerVisual/Outline"]
+offset_left = -16.0
+offset_top = 4.0
+offset_right = 0.0
+offset_bottom = 36.0
+pivot_offset = Vector2(4, 4)
+color = Color(0.078431375, 0.047058824, 0.078431375, 1)
+script = ExtResource("palette_color")
+role = "outline"
+
+[node name="RightLeg" type="ColorRect" parent="PlayerVisual/Outline"]
+offset_left = 0.0
+offset_top = 4.0
+offset_right = 16.0
+offset_bottom = 36.0
+pivot_offset = Vector2(4, 4)
+color = Color(0.078431375, 0.047058824, 0.078431375, 1)
+script = ExtResource("palette_color")
+role = "outline"
 
 [node name="Body" type="ColorRect" parent="PlayerVisual"]
 offset_left = -16.0

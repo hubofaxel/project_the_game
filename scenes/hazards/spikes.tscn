@@ -7,10 +7,17 @@ collision_layer = 0
 collision_mask = 1
 
 [node name="Triangles" type="Polygon2D" parent="."]
-color = Color(1, 0.2901961, 0.10980392, 1)
+color = Color(0.050980393, 0.02745098, 0.043137256, 1)
 polygon = PackedVector2Array(0,0,12,-32,24,0,36,-32,48,0,60,-32,72,0,84,-32,96,0,96,2,0,2)
 script = ExtResource("palette_color")
-role = "hazard"
+role = "spike"
+
+[node name="Tips" type="Polygon2D" parent="."]
+color = Color(1, 0.41568628, 0.23921569, 1)
+polygon = PackedVector2Array(9,-24,12,-32,15,-24,33,-24,36,-32,39,-24,57,-24,60,-32,63,-24,81,-24,84,-32,87,-24)
+polygons = [PackedInt32Array(0, 1, 2), PackedInt32Array(3, 4, 5), PackedInt32Array(6, 7, 8), PackedInt32Array(9, 10, 11)]
+script = ExtResource("palette_color")
+role = "spike_tip"
 
 [node name="Hitbox" type="CollisionPolygon2D" parent="."]
 polygon = PackedVector2Array(0,0,12,-32,24,0,36,-32,48,0,60,-32,72,0,84,-32,96,0,96,2,0,2)

@@ -1,10 +1,12 @@
 extends SceneTree
 ## Check the palettes, the colors scenes store for the editor, and the switch between
-## palettes when the game moves between a classic level and an ember level.
+## palettes when the game moves between a daybreak level and an ember level.
 
 const PALETTE_COLOR := preload("res://scripts/classes/palette_color.gd")
 const COIN_SCENE := "res://scenes/collectibles/coin.tscn"
 const MAIN := preload("res://scenes/main.tscn")
+## Heroic Pixel: only the hero wears an outline.
+const OUTLINED_SCENE := "res://scenes/characters/player.tscn"
 
 var issues := PackedStringArray()
 var tagged := 0
@@ -69,6 +71,18 @@ func _check_scene(path: String) -> void:
 		var expected := Palette.of(role, palette)
 		if stored != expected:
 			issues.append("%s: saved %s %s, but role \"%s\" in %s is %s" % [where, key, stored, role, palette, expected])
+		if role == "outline" and path != OUTLINED_SCENE:
+			issues.append("%s: only the hero has an outline" % where)
+		if "Magma" in str(state.get_node_path(node)) and role != "hazard":
+			issues.append("%s: magma should use role \"hazard\", not \"%s\"" % [where, role])
+		var outline_role: String = saved.get("outline_role", "")
+		if not outline_role.is_empty():
+			if not Palette.has_role(outline_role) or not ClassDB.is_parent_class(type, &"Label"):
+				issues.append("%s: outline_role \"%s\" needs a known role on a Label" % [where, outline_role])
+				continue
+			var outline: Variant = saved.get("theme_override_colors/font_outline_color")
+			if outline != Palette.of(outline_role, palette):
+				issues.append("%s: saved font_outline_color %s, but role \"%s\" in %s is %s" % [where, outline, outline_role, palette, Palette.of(outline_role, palette)])
 
 func _color_property(type: StringName) -> String:
 	if ClassDB.is_parent_class(type, &"Line2D"):
@@ -89,7 +103,7 @@ func _check_coin() -> void:
 		issues.append("%s Sprite2D: gradient should be coin, coin, coin_rim, coin_rim, faded coin_rim" % COIN_SCENE)
 	coin.free()
 
-# Play a classic level, then an ember one, then the classic one again in the same game.
+# Play a daybreak level, then an ember one, then the daybreak one again in the same game.
 func _check_switching() -> void:
 	var game = MAIN.instantiate()
 	game.progress_path = OS.get_temp_dir().path_join("palette-%d.cfg" % OS.get_process_id())
@@ -102,8 +116,10 @@ func _check_switching() -> void:
 		await process_frame
 		var palette: String = game.current_level.palette
 		var checks := {
-			"spikes": [_first_with_role(game.current_level, "hazard"), "hazard"],
+			"spikes": [_first_with_role(game.current_level, "spike"), "spike"],
+			"spike tips": [_first_with_role(game.current_level, "spike_tip"), "spike_tip"],
 			"player": [game.player.get_node("PlayerVisual/Body"), "player"],
+			"player outline": [game.player.get_node("PlayerVisual/Outline/Body"), "outline"],
 			"coin counter": [game.get_node("UI/CoinLabel"), "text"],
 		}
 		for what in checks:

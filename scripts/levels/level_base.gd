@@ -8,7 +8,7 @@ signal level_completed
 @export var next_level: PackedScene
 @export var time_limit: float = 0.0
 ## Which named color set this level uses. The palettes live in scripts/classes/palette.gd.
-@export_enum("ember", "classic") var palette: String = "ember"
+@export_enum("ember", "daybreak", "classic") var palette: String = "ember"
 
 var coins_collected := 0
 var coins_total := 0

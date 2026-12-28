@@ -13,6 +13,6 @@ shape = SubResource("WallShape")
 
 [node name="Edge" type="Polygon2D" parent="."]
 polygon = PackedVector2Array(-6, 0, 6, 0, 6, 720, -6, 720)
-color = Color(0.23137255, 0.17254902, 0.20784314, 1)
+color = Color(0.2, 0.14117648, 0.1764706, 1)
 script = ExtResource("palette_color")
 role = "side_wall"

@@ -79,7 +79,7 @@ offset_left = -640.0
 offset_top = -20.0
 offset_right = 640.0
 offset_bottom = 20.0
-color = Color(0.3529412, 0.27450982, 0.3137255, 1)
+color = Color(0.2784314, 0.2, 0.24705882, 1)
 script = ExtResource("palette_color")
 role = "solid"
 
@@ -96,7 +96,7 @@ offset_left = -384.0
 offset_top = -10.0
 offset_right = 384.0
 offset_bottom = 10.0
-color = Color(0.3529412, 0.27450982, 0.3137255, 1)
+color = Color(0.2784314, 0.2, 0.24705882, 1)
 script = ExtResource("palette_color")
 role = "solid"
 
@@ -111,7 +111,7 @@ offset_left = -60.0
 offset_top = -40.0
 offset_right = 60.0
 offset_bottom = 40.0
-color = Color(0.3529412, 0.27450982, 0.3137255, 1)
+color = Color(0.2784314, 0.2, 0.24705882, 1)
 script = ExtResource("palette_color")
 role = "solid"
 
@@ -126,7 +126,7 @@ offset_left = -159.0
 offset_top = -10.0
 offset_right = 159.0
 offset_bottom = 10.0
-color = Color(0.3529412, 0.27450982, 0.3137255, 1)
+color = Color(0.2784314, 0.2, 0.24705882, 1)
 script = ExtResource("palette_color")
 role = "solid"
 
@@ -196,7 +196,7 @@ shape = SubResource("PortalShape")
 offset_left = -32.0
 offset_top = -40.0
 offset_right = 32.0
-color = Color(0.16470589, 0.11764706, 0.15294118, 1)
+color = Color(0.35686275, 0.2901961, 0.34117648, 1)
 script = ExtResource("palette_color")
 role = "exit_locked"
 
@@ -207,7 +207,7 @@ position = Vector2(6, -120)
 shape = SubResource("WallShape")
 
 [node name="Edge" type="Polygon2D" parent="LeftWall" unique_id=1318671634]
-color = Color(0.23137255, 0.17254902, 0.20784314, 1)
+color = Color(0.2, 0.14117648, 0.1764706, 1)
 polygon = PackedVector2Array(-6, -840, 6, -840, 6, 840, -6, 840)
 script = ExtResource("palette_color")
 role = "side_wall"
@@ -219,7 +219,7 @@ position = Vector2(1274, -120)
 shape = SubResource("WallShape")
 
 [node name="Edge" type="Polygon2D" parent="RightWall" unique_id=488900151]
-color = Color(0.23137255, 0.17254902, 0.20784314, 1)
+color = Color(0.2, 0.14117648, 0.1764706, 1)
 polygon = PackedVector2Array(-6, -840, 6, -840, 6, 840, -6, 840)
 script = ExtResource("palette_color")
 role = "side_wall"

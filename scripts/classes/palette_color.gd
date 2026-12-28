@@ -12,6 +12,15 @@ extends CanvasItem
 		if not Engine.is_editor_hint() or is_inside_tree():
 			paint()
 
+## Labels only: a role for the text's outline, so light text stays readable on a bright
+## sky. Leave it empty for no outline color; the outline's thickness is the Label's own
+## outline_size setting.
+@export var outline_role: String = "":
+	set(value):
+		outline_role = value
+		if not Engine.is_editor_hint() or is_inside_tree():
+			paint()
+
 func _enter_tree() -> void:
 	if not Engine.is_editor_hint():
 		add_to_group(Palette.GROUP)
@@ -21,7 +30,7 @@ func _ready() -> void:
 		paint()
 
 func _validate_property(property: Dictionary) -> void:
-	if property.name == "role":
+	if property.name == "role" or property.name == "outline_role":
 		property.hint = PROPERTY_HINT_ENUM
 		property.hint_string = ",".join(PackedStringArray(Palette.THEMES[Palette.DEFAULT].keys()))
 
@@ -34,6 +43,9 @@ func paint() -> void:
 		set(&"default_color", color)
 	elif is_class("Label"):
 		call(&"add_theme_color_override", &"font_color", color)
+		if Palette.has_role(outline_role):
+			var outline := Palette.of(outline_role, _editor_palette() if Engine.is_editor_hint() else "")
+			call(&"add_theme_color_override", &"font_outline_color", outline)
 	else:
 		set(&"color", color)
 

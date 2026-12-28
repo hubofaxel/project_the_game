@@ -4,7 +4,7 @@
 
 [sub_resource type="Gradient" id="YellowCircle"]
 offsets = PackedFloat32Array(0, 0.72, 0.78, 0.92, 1)
-colors = PackedColorArray(1, 0.8862745, 0.47843137, 1, 1, 0.8862745, 0.47843137, 1, 0.72156864, 0.45490196, 0.101960786, 1, 0.72156864, 0.45490196, 0.101960786, 1, 0.72156864, 0.45490196, 0.101960786, 0)
+colors = PackedColorArray(1, 0.8235294, 0.24705882, 1, 1, 0.8235294, 0.24705882, 1, 0.76862746, 0.47843137, 0.07058824, 1, 0.76862746, 0.47843137, 0.07058824, 1, 0.76862746, 0.47843137, 0.07058824, 0)
 
 [sub_resource type="GradientTexture2D" id="CoinTexture"]
 gradient = SubResource("YellowCircle")
