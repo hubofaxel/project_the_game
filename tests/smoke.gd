@@ -316,14 +316,28 @@ func _run() -> void:
 	game._close_levels()
 	game._toggle_pause()
 	await check_level_nine(game)
+	var ten: Button = levels.get_node("LevelRow/Ten")
+	game._toggle_pause()
+	open_levels.pressed.emit()
+	check(not nine.disabled and ten.disabled, "Level ten replay stays locked until completion")
+	ten.pressed.emit()
+	check(paused and levels.visible, "Locked level ten cannot be selected")
+	game._close_levels()
+	game._toggle_pause()
+	await check_level_ten(game)
 	game.get_node("UI/GameOverPanel/VBoxContainer/LevelsButton").pressed.emit()
 	check(not five.disabled and five.get_node("Crown").visible and not five.get_node("Skull").visible, "Winning awards bronze crown")
 	check(not levels.get_node("LevelRow/Six").disabled, "Completed level six unlocks")
 	check(not levels.get_node("LevelRow/Seven").disabled, "Completed level seven unlocks")
 	check(not levels.get_node("LevelRow/Eight").disabled, "Completed level eight unlocks")
 	check(not nine.disabled, "Completed level nine unlocks")
+	check(not ten.disabled, "Completed level ten unlocks")
 	nine.pressed.emit()
 	check(not paused and game.current_level.level_name == "Level 9", "Replays level nine")
+	game._toggle_pause()
+	open_levels.pressed.emit()
+	ten.pressed.emit()
+	check(not paused and game.current_level.level_name == "Level 10" and not game.current_level.running, "Level ten replay starts with the magma waiting")
 	game._toggle_pause()
 	open_levels.pressed.emit()
 	five.pressed.emit()
@@ -350,7 +364,7 @@ func _run() -> void:
 	var reopened = scene.instantiate()
 	reopened.progress_path = game.progress_path
 	root.add_child(reopened)
-	check(reopened._has_beaten(0) and reopened._has_beaten(1) and reopened._has_beaten(2) and reopened._has_beaten(3) and reopened._has_beaten(4) and reopened._has_beaten(5) and reopened._has_beaten(6) and reopened._has_beaten(7), "Replay unlocks survive relaunch")
+	check(reopened._has_beaten(0) and reopened._has_beaten(1) and reopened._has_beaten(2) and reopened._has_beaten(3) and reopened._has_beaten(4) and reopened._has_beaten(5) and reopened._has_beaten(6) and reopened._has_beaten(7) and reopened._has_beaten(8) and reopened._has_beaten(9), "Replay unlocks survive relaunch")
 	reopened.queue_free()
 	DirAccess.remove_absolute(game.progress_path)
 	game.queue_free()
@@ -743,32 +757,28 @@ func top_of(body: Node2D) -> Vector2:
 	var shape: RectangleShape2D = body.get_node("CollisionShape2D").shape
 	return body.global_position - Vector2(0, shape.size.y / 2.0)
 
-## Level nine, "Trapdoor Run": a wave of high and low cracked blocks, a hall
-## whose middle block is a trapdoor down to a hidden coin, a hop-only bridge
-## with a coin over small spikes, and stairs up to an exit under a cracked lid.
-## Positions are read from the scene so the course can be reshaped.
-func check_level_nine(game: Node) -> void:
+## Left and right edges of a solid block, read from its collision shape.
+func left_of(body: Node2D) -> float:
+	return body.global_position.x - (body.get_node("CollisionShape2D").shape as RectangleShape2D).size.x / 2.0
+
+func right_of(body: Node2D) -> float:
+	return body.global_position.x + (body.get_node("CollisionShape2D").shape as RectangleShape2D).size.x / 2.0
+
+## Right edge of a set of spikes, whatever its scale.
+func spikes_end(spikes: Node2D) -> float:
+	return spikes.global_position.x + 96.0 * spikes.scale.x
+
+## Every spike in the level restarts it. Ceiling spikes are touched head first
+## from below, clear of the ceiling block.
+func check_every_spike(game: Node, label: String) -> void:
 	var level = game.current_level
-	var coin_label = game.get_node("UI/CoinLabel")
-	var panel = game.get_node("UI/GameOverPanel")
-	check(coin_label.visible and coin_label.text == "Coins: 0/4", "Level nine starts with four coins")
-	await touch_exit(game)
-	check(not paused and game.current_level == level, "Level nine exit stays locked before collecting its coins")
-
-	# Dropping into the exit well too early is not a trap: a held jump gets back out.
-	game.player.global_position = top_of(level.get_node("Ground/WellFloor")) + Vector2(0, -34)
-	game.player.velocity = Vector2.ZERO
-	await settle(game.player)
-	check(await climb_steps(game, [top_of(level.get_node("Platforms/RightPillar"))], INF, INF) == 1, "A held jump climbs out of the exit well")
-
-	# Every spike restarts the level.
 	var hazard_names: Array[StringName] = []
 	for hazard in level.get_node("Hazards").get_children():
 		hazard_names.append(hazard.name)
+	var missed := PackedStringArray()
 	for hazard_name in hazard_names:
 		var hazard: Node2D = level.get_node("Hazards").get_node(NodePath(hazard_name))
 		var spike_point: Vector2 = hazard.to_global(Vector2(12, -12))
-		# Ceiling spikes are touched head first from below, clear of the ceiling block.
 		if absf(hazard.global_rotation) > 1.0:
 			spike_point.y += 56
 		game.player.global_position = spike_point
@@ -777,11 +787,16 @@ func check_level_nine(game: Node) -> void:
 			await physics_frame
 			if game.current_level != level:
 				break
-		check(game.current_level != level, "Level nine %s restarts the level" % hazard_name)
+		if game.current_level == level:
+			missed.append(hazard_name)
 		level = game.current_level
+	check(missed.is_empty(), "%s: every spike restarts the level (missed %s)" % [label, ", ".join(missed)])
 
-	# Under the low ceiling only hops are safe.
-	game.player.global_position = level.get_node("Crumbles/Low1").global_position + Vector2(0, -34)
+## Holding jump on a spot under spiked ceiling hits the spikes.
+func check_full_jump_hits_ceiling(game: Node, spot: Vector2, description: String) -> void:
+	var level = game.current_level
+	var level_name: String = level.level_name
+	game.player.global_position = spot + Vector2(0, -34)
 	game.player.velocity = Vector2.ZERO
 	await settle(game.player)
 	press_jump()
@@ -790,65 +805,235 @@ func check_level_nine(game: Node) -> void:
 		if game.current_level != level:
 			break
 	Input.action_release("ui_up")
-	check(game.current_level != level and game.current_level.level_name == "Level 9", "Full jump under the low ceiling hits the spikes")
+	check(game.current_level != level and game.current_level.level_name == level_name, description)
+
+func check_coins(game: Node, count: int, total: int, description: String) -> void:
+	var text: String = game.get_node("UI/CoinLabel").text
+	check(text == "Coins: %d/%d" % [count, total], "%s (%s)" % [description, text])
+
+## Level nine, "Over and Under": hop out under the spiked roof, climb at the
+## far end, then run back over the roof to the exit above the start. There is
+## no text: the coins and the open sky show the way. Positions are read from
+## the scene so the course can be reshaped.
+func check_level_nine(game: Node) -> void:
+	var level = game.current_level
+	check_coins(game, 0, 5, "Level nine starts with five coins")
+	check(level.find_children("*", "Label", true, false).is_empty(), "Level nine has no text")
+	var spawn: Vector2 = level.get_node("PlayerSpawn").global_position
+	var exit: Node2D = level.get_node("Exit")
+	check(absf(exit.global_position.x - spawn.x) < 400 and exit.global_position.y < spawn.y - 120, "Level nine's exit sits on the roof right above the start")
+	await touch_exit(game)
+	check(not paused and game.current_level == level, "Level nine exit stays locked before collecting its coins")
+	await check_every_spike(game, "Level nine")
+
+	level = game.current_level
+	var shake_ticks := roundi(level.get_node("Crumbles/Bridge2").shake_time * Engine.physics_ticks_per_second)
+	await check_full_jump_hits_ceiling(game, level.get_node("Crumbles/Bridge2").global_position, "Full jump on the bridge hits the spiked roof")
+
+	# There is no safe floor under the bridge.
+	level = game.current_level
+	game.player.global_position = level.get_node("Crumbles/Bridge2").global_position + Vector2(0, -34)
+	game.player.velocity = Vector2.ZERO
+	for frame in range(shake_ticks + 90):
+		await physics_frame
+		if game.current_level != level:
+			break
+	check(game.current_level != level and game.current_level.level_name == "Level 9", "Standing still on the bridge drops the player into the spikes")
+
+	# Falling through the skylight from the roof costs the loop, not a life.
+	level = game.current_level
+	var rest_top := top_of(level.get_node("Ground/RestGround"))
+	game.player.global_position = level.get_node("Crumbles/SkylightStep").global_position + Vector2(0, -34)
+	game.player.velocity = Vector2.ZERO
+	for frame in range(shake_ticks + 120):
+		await physics_frame
+		if game.current_level != level or game.player.is_on_floor() and absf(game.player.get_feet_y() - rest_top.y) < 3:
+			break
+	check(game.current_level == level and game.player.is_on_floor() and absf(game.player.get_feet_y() - rest_top.y) < 3, "Dropping through the skylight lands on the rest stop, alive")
+
+	# The whole loop with normal controls.
+	game.restart_game()
 	level = game.current_level
 	await settle(game.player)
 	var crumbles: Node2D = level.get_node("Crumbles")
 	var ground: Node2D = level.get_node("Ground")
+	var bridge := [[right_of(ground.get_node("StartGround")) - 40, 1]]
+	for block in ["Bridge1", "Bridge2", "Bridge3"]:
+		bridge.append([crumbles.get_node(block).global_position.x, 1])
+	check(await run_jumps(game, bridge, left_of(ground.get_node("RestGround")) + 60), "Tapped hops cross the bridge under the spiked roof")
+	check_coins(game, 1, 5, "Hopping the bridge picks up its coin")
 
-	# The Wave: tap, hold, tap, hold, then drop to the rest stop.
-	var targets := []
-	for block in ["Wave1", "Wave2", "Wave3", "Wave4"]:
-		targets.append(crumbles.get_node(block).global_position)
-	check(await climb_steps(game, targets, 195.0, 18.0) == targets.size(), "Cross the wave of high and low blocks")
-	check(coin_label.text == "Coins: 1/4", "Wave coin collected")
-	check(await climb_steps(game, [top_of(ground.get_node("RestGround"))], 0.0, INF) == 1, "Drop from the wave to the rest stop")
+	var skylight_coin: Node2D = level.get_node("Collectibles/SkylightCoin")
+	await walk_to(game, skylight_coin.global_position.x)
+	await jump_apex(game.player, 60)
+	check_coins(game, 2, 5, "A held jump under the skylight grabs its coin")
 
-	# The Hall: stand on the middle block and let it drop you onto the hidden coin.
-	targets = []
-	for block in ["Hall1", "Hall2", "Hall3"]:
-		targets.append(crumbles.get_node(block).global_position)
-	check(await climb_steps(game, targets, 200.0, 18.0) == targets.size(), "Jump up into the trapdoor hall")
-	var cellar_top := top_of(ground.get_node("Cellar"))
-	for tick in range(120):
-		await physics_frame
-		if game.player.is_on_floor() and absf(game.player.get_feet_y() - cellar_top.y) < 3:
-			break
-	check(game.current_level == level and absf(game.player.get_feet_y() - cellar_top.y) < 3, "The trapdoor drops the player safely into the cellar")
-	check(coin_label.text == "Coins: 2/4", "Cellar coin collected")
-	check(await climb_steps(game, [crumbles.get_node("Hall4").global_position, crumbles.get_node("Hall5").global_position], 200.0, 18.0) == 2, "Jump from the cellar back up to the hall")
-	var hall_end: Node2D = ground.get_node("HallEndGround")
-	check(await climb_steps(game, [top_of(hall_end)], 0.0, INF) == 1, "Drop off the hall to the low bridge")
-
-	# The Low Bridge: tapped hops under the spikes, over the small spikes and their coin.
-	var step: Node2D = ground.get_node("SpikeStepGround")
-	var step_right: float = step.global_position.x + step.get_node("CollisionShape2D").shape.size.x / 2.0
-	var hall_end_right: float = hall_end.global_position.x + hall_end.get_node("CollisionShape2D").shape.size.x / 2.0
-	var takeoffs := [
-		hall_end_right - 70,
-		crumbles.get_node("Low1").global_position.x,
-		crumbles.get_node("Low2").global_position.x,
-		level.get_node("Hazards/StepSpikes").global_position.x - 30,
-		step_right - 30,
-		crumbles.get_node("Low3").global_position.x,
+	var squeeze := [
+		[right_of(ground.get_node("RestGround")) - 40, 1],
+		[crumbles.get_node("Squeeze1").global_position.x, 1],
+		[crumbles.get_node("Squeeze2").global_position.x, 1],
+		[level.get_node("Hazards/StepSpikes").global_position.x - 40, 1],
+		[right_of(ground.get_node("SqueezeStep")) - 40, 1],
+		[crumbles.get_node("Squeeze3").global_position.x, 1],
 	]
-	check(await hop_across(game, takeoffs, crumbles.get_node("Low4").global_position.x - 40), "Tapped hops cross the low bridge and the spike step")
-	check(coin_label.text == "Coins: 3/4", "Hopping the small spikes picks up their coin")
+	check(await run_jumps(game, squeeze, left_of(ground.get_node("ClimbGround")) + 40), "Tapped hops cross the squeeze and its small spikes")
+	check_coins(game, 3, 5, "Hopping the small spikes picks up their coin")
 
-	# The Stairs: held jumps up, then stand on the cracked lid to drop into the exit.
-	targets = [crumbles.get_node("Stair1").global_position, crumbles.get_node("Stair2").global_position]
-	check(await climb_steps(game, targets, 240.0, 18.0) == targets.size(), "Held jumps climb the stairs")
-	check(coin_label.text == "Coins: 4/4", "Stair coin collected")
-	var lid: Node2D = crumbles.get_node("ExitLid")
-	Input.action_press("ui_right")
-	for tick in range(300):
-		if paused or game.current_level != level:
+	var roof_edge: Node2D = level.get_node("Ledges/RoofEdge")
+	check(await climb_steps(game, [crumbles.get_node("ClimbStep").global_position, roof_edge.global_position], 150.0) == 2, "Held jumps climb the cracked step onto the roof")
+	check_coins(game, 4, 5, "The climb onto the roof grabs its coin")
+
+	# Back along the roof, right to left: held jumps over spikes and the chimney,
+	# a hop onto the cracked block in the skylight, and a held jump off it.
+	var hazards: Node2D = level.get_node("Hazards")
+	var platforms: Node2D = level.get_node("Platforms")
+	var roof := [
+		[spikes_end(hazards.get_node("RoofSpikes1")) + 70, 60],
+		[spikes_end(hazards.get_node("RoofSpikes3")) + 70, 60],
+		[right_of(platforms.get_node("RoofChimney")) + 86, 60],
+		[left_of(platforms.get_node("Rooftop")) + 32, 1],
+		[crumbles.get_node("SkylightStep").global_position.x, 60],
+		[spikes_end(hazards.get_node("RoofSpikes4")) + 70, 60],
+	]
+	check(await run_jumps(game, roof, level.get_node("Exit").global_position.x + 120, -1), "Held jumps cross the roof back to the exit")
+	check_coins(game, 5, 5, "Jumping the double spikes on the roof grabs the last coin")
+	Input.action_press("ui_left")
+	for frame in range(60):
+		await physics_frame
+		if game.current_level != level:
 			break
-		if game.player.global_position.x >= lid.global_position.x:
-			Input.action_release("ui_right")
+	Input.action_release("ui_left")
+	check(not paused and game.current_level.level_name == "Level 10", "Level nine's rooftop exit leads to level ten")
+
+## Level ten, "Magma Run": the magma waits until the player sets off, then
+## slides right and never stops. Touching it restarts the level. The course
+## remixes earlier levels: a warm-up, a spiked squeeze, a big step, a pit row,
+## a chimney and the clifftops. Positions are read from the scene.
+func check_level_ten(game: Node) -> void:
+	var level = game.current_level
+	var panel: Control = game.get_node("UI/GameOverPanel")
+	check_coins(game, 0, 5, "Level ten starts with five coins")
+	check(level.find_children("*", "Label", true, false).is_empty(), "Level ten has no text")
+	var magma: Node2D = level.get_node("Magma")
+	var start_x: float = magma.position.x
+	for frame in range(90):
+		await physics_frame
+	check(not level.running and magma.position.x == start_x, "The magma waits while the player stands at the start")
+	var spawn: Vector2 = level.get_node("PlayerSpawn").global_position
+	game.player.global_position = Vector2(start_x - 40, spawn.y)
+	for frame in range(5):
+		await physics_frame
+	check(game.current_level == level, "The magma is harmless before it sets off")
+	game.player.global_position = spawn
+	await settle(game.player)
+	Input.action_press("ui_right")
+	for frame in range(20):
 		await physics_frame
 	Input.action_release("ui_right")
-	check(paused and panel.visible, "Standing on the cracked lid drops the player into the exit")
+	for frame in range(10):
+		await physics_frame
+	check(level.running and magma.position.x > start_x, "Walking away from the start sets the magma off")
+	game._toggle_pause()
+	var paused_x: float = magma.position.x
+	for frame in range(15):
+		await physics_frame
+	check(magma.position.x == paused_x, "Pause freezes the magma")
+	game._toggle_pause()
+	for frame in range(600):
+		await physics_frame
+		if game.current_level != level:
+			break
+	check(game.current_level != level and game.current_level.level_name == "Level 10", "Standing still lets the magma catch the player and restart the level")
+	level = game.current_level
+	check(not level.running and level.get_node("Magma").position.x == start_x, "A restart puts the magma back at the start, waiting")
+
+	await check_every_spike(game, "Level ten")
+	level = game.current_level
+	await check_full_jump_hits_ceiling(game, Vector2(level.get_node("Hazards/SmallSpikes1").global_position.x - 80, top_of(level.get_node("Ground/SqueezeGround1")).y), "Full jump in the squeeze hits the spiked ceiling")
+
+	# The whole run with normal controls, ahead of the magma.
+	game.restart_game()
+	level = game.current_level
+	await settle(game.player)
+	var ground: Node2D = level.get_node("Ground")
+	var platforms: Node2D = level.get_node("Platforms")
+	var crumbles: Node2D = level.get_node("Crumbles")
+	var hazards: Node2D = level.get_node("Hazards")
+	var course := [
+		[right_of(ground.get_node("StartGround")) - 36, 1],
+		[right_of(ground.get_node("WarmGround")) - 34, 60],
+		[hazards.get_node("SmallSpikes1").global_position.x - 40, 1],
+		[right_of(ground.get_node("SqueezeGround1")) - 40, 1],
+		[crumbles.get_node("Squeeze1").global_position.x, 1],
+		[crumbles.get_node("Squeeze2").global_position.x, 1],
+		[hazards.get_node("SmallSpikes2").global_position.x - 40, 1],
+		[left_of(platforms.get_node("BigStep")) - 164, 60],
+		[right_of(platforms.get_node("BigStep")) - 36, 1],
+		[crumbles.get_node("Row1").global_position.x + 24, 60],
+		[right_of(platforms.get_node("RowPillar")) - 22, 1],
+		[crumbles.get_node("Row3").global_position.x + 28, 60],
+		[crumbles.get_node("Row4").global_position.x + 36, 1],
+	]
+	var chimney: Node2D = platforms.get_node("ChimneyFloor")
+	check(await run_jumps(game, course, chimney.global_position.x), "Hops and held jumps cross the course to the chimney")
+	check_coins(game, 3, 5, "The course's three coins sit on the path")
+	var steps := []
+	for ledge in ["Chimney1", "Chimney2", "Chimney3"]:
+		steps.append(level.get_node("Ledges/" + ledge).global_position)
+	var cliff: Node2D = platforms.get_node("Cliff1")
+	steps.append(Vector2(left_of(cliff) + 96, top_of(cliff).y))
+	check(await climb_steps(game, steps) == steps.size(), "Held jumps climb the chimney ahead of the magma")
+	check_coins(game, 4, 5, "The chimney coin sits on the climb")
+	var home := [
+		[right_of(cliff) - 56, 60],
+		[right_of(platforms.get_node("Cliff2")) - 20, 1],
+		[crumbles.get_node("Cliff3").global_position.x, 1],
+		[crumbles.get_node("Cliff4").global_position.x, 1],
+	]
+	await run_jumps(game, home, level.get_node("Exit").global_position.x)
+	for frame in range(5):
+		await process_frame
+	check(paused and panel.visible and game.get_node("UI/GameOverPanel/VBoxContainer/GameOverLabel").text == "All levels complete!", "Crossing the clifftops with every coin finishes the game")
+
+## Runs right (direction 1) or left (-1) and jumps at each takeoff mark in
+## plan, given as [x, hold ticks]: 1 is a tapped hop, 60 a full held jump.
+## True once standing past goal_x without the level restarting.
+func run_jumps(game: Node, plan: Array, goal_x: float, direction: int = 1) -> bool:
+	var level = game.current_level
+	var action := "ui_right" if direction > 0 else "ui_left"
+	var next := 0
+	var held := 0
+	Input.action_press(action)
+	for tick in range(1800):
+		if held > 0:
+			held -= 1
+			if held == 0:
+				Input.action_release("ui_up")
+		if next < plan.size() and held == 0 and game.player.is_on_floor() and (game.player.global_position.x - plan[next][0]) * direction >= 0:
+			press_jump()
+			held = plan[next][1]
+			next += 1
+		await physics_frame
+		if game.current_level != level or paused:
+			break
+		if next >= plan.size() and game.player.is_on_floor() and (game.player.global_position.x - goal_x) * direction >= 0:
+			break
+	Input.action_release(action)
+	Input.action_release("ui_up")
+	return game.current_level == level and (game.player.global_position.x - goal_x) * direction >= 0
+
+func walk_to(game: Node, x: float) -> void:
+	for tick in range(600):
+		var dx: float = x - game.player.global_position.x
+		Input.action_release("ui_right")
+		Input.action_release("ui_left")
+		if absf(dx) < 4 and game.player.is_on_floor():
+			break
+		if absf(dx) >= 4:
+			Input.action_press("ui_right" if dx > 0 else "ui_left")
+		await physics_frame
+	Input.action_release("ui_right")
+	Input.action_release("ui_left")
 
 ## Runs (right for direction 1, left for -1) and taps a hop at each takeoff
 ## mark, like a player in a hurry. True once standing past goal_x without the

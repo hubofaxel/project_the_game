@@ -2,7 +2,7 @@ extends SceneTree
 ## Exercises ordinary doors on the real levels. Movement through the level is covered by smoke.gd.
 
 const MAIN := preload("res://scenes/main.tscn")
-const ORDINARY_LEVELS := [1, 2, 3, 4, 6, 7, 8]
+const ORDINARY_LEVELS := [1, 2, 3, 4, 6, 7, 8, 9]
 
 var scenario: String
 var completions: int
