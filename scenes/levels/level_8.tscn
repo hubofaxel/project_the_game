@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/hazards/spikes.tscn" id="spikes"]
 [ext_resource type="PackedScene" path="res://scenes/levels/level_9.tscn" id="next"]
 [ext_resource type="Script" path="res://scripts/classes/palette_color.gd" id="palette_color"]
+[ext_resource type="PackedScene" path="res://scenes/backgrounds/ember_cave.tscn" id="background"]
 
 [sub_resource type="RectangleShape2D" id="GroundShape"]
 size = Vector2(1280, 40)
@@ -31,16 +32,7 @@ script = ExtResource("1_base")
 level_name = "Level 8"
 next_level = ExtResource("next")
 
-[node name="Backdrop" type="ColorRect" parent="."]
-z_index = -10
-offset_left = -64.0
-offset_top = -1024.0
-offset_right = 1344.0
-offset_bottom = 784.0
-mouse_filter = 2
-color = Color(0.12156863, 0.078431375, 0.1254902, 1)
-script = ExtResource("palette_color")
-role = "backdrop"
+[node name="Background" parent="." instance=ExtResource("background")]
 
 [node name="FollowCamera" type="Camera2D" parent="." unique_id=795875607]
 position = Vector2(640, 360)

@@ -1,0 +1,221 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/backgrounds/daybreak_sky.gd" id="sky_script"]
+[ext_resource type="Script" path="res://scripts/backgrounds/stepped_sky.gd" id="bands"]
+[ext_resource type="Script" path="res://scripts/classes/palette_color.gd" id="palette_color"]
+
+[node name="DaybreakSky" type="CanvasLayer"]
+layer = -10
+script = ExtResource("sky_script")
+
+[node name="Sky" type="Node2D" parent="."]
+script = ExtResource("bands")
+
+[node name="Sun" type="Node2D" parent="."]
+position = Vector2(1040, 136)
+
+[node name="Halo" type="Polygon2D" parent="Sun"]
+polygon = PackedVector2Array(12, -64, 12, -60, 24, -60, 24, -56, 32, -56, 32, -52, 36, -52, 36, -48, 44, -48, 44, -44, 48, -44, 48, -40, 48, -40, 48, -36, 52, -36, 52, -32, 56, -32, 56, -28, 56, -28, 56, -24, 60, -24, 60, -20, 60, -20, 60, -16, 60, -16, 60, -12, 60, -12, 60, -8, 60, -8, 60, -4, 60, -4, 60, 0, 60, 0, 60, 4, 60, 4, 60, 8, 60, 8, 60, 12, 60, 12, 60, 16, 60, 16, 60, 20, 60, 20, 60, 24, 56, 24, 56, 28, 56, 28, 56, 32, 52, 32, 52, 36, 48, 36, 48, 40, 48, 40, 48, 44, 44, 44, 44, 48, 36, 48, 36, 52, 32, 52, 32, 56, 24, 56, 24, 60, 12, 60, 12, 64, -12, 64, -12, 60, -24, 60, -24, 56, -32, 56, -32, 52, -36, 52, -36, 48, -44, 48, -44, 44, -48, 44, -48, 40, -48, 40, -48, 36, -52, 36, -52, 32, -56, 32, -56, 28, -56, 28, -56, 24, -60, 24, -60, 20, -60, 20, -60, 16, -60, 16, -60, 12, -60, 12, -60, 8, -60, 8, -60, 4, -60, 4, -60, 0, -60, 0, -60, -4, -60, -4, -60, -8, -60, -8, -60, -12, -60, -12, -60, -16, -60, -16, -60, -20, -60, -20, -60, -24, -56, -24, -56, -28, -56, -28, -56, -32, -52, -32, -52, -36, -48, -36, -48, -40, -48, -40, -48, -44, -44, -44, -44, -48, -36, -48, -36, -52, -32, -52, -32, -56, -24, -56, -24, -60, -12, -60, -12, -64)
+color = Color(1, 0.8784314, 0.627451, 1)
+script = ExtResource("palette_color")
+role = "sun_halo"
+
+[node name="Disc" type="Polygon2D" parent="Sun"]
+polygon = PackedVector2Array(12, -48, 12, -44, 20, -44, 20, -40, 28, -40, 28, -36, 32, -36, 32, -32, 36, -32, 36, -28, 40, -28, 40, -24, 40, -24, 40, -20, 44, -20, 44, -16, 44, -16, 44, -12, 44, -12, 44, -8, 44, -8, 44, -4, 44, -4, 44, 0, 44, 0, 44, 4, 44, 4, 44, 8, 44, 8, 44, 12, 44, 12, 44, 16, 44, 16, 44, 20, 40, 20, 40, 24, 40, 24, 40, 28, 36, 28, 36, 32, 32, 32, 32, 36, 28, 36, 28, 40, 20, 40, 20, 44, 12, 44, 12, 48, -12, 48, -12, 44, -20, 44, -20, 40, -28, 40, -28, 36, -32, 36, -32, 32, -36, 32, -36, 28, -40, 28, -40, 24, -40, 24, -40, 20, -44, 20, -44, 16, -44, 16, -44, 12, -44, 12, -44, 8, -44, 8, -44, 4, -44, 4, -44, 0, -44, 0, -44, -4, -44, -4, -44, -8, -44, -8, -44, -12, -44, -12, -44, -16, -44, -16, -44, -20, -40, -20, -40, -24, -40, -24, -40, -28, -36, -28, -36, -32, -32, -32, -32, -36, -28, -36, -28, -40, -20, -40, -20, -44, -12, -44, -12, -48)
+color = Color(1, 0.7019608, 0.36078432, 1)
+script = ExtResource("palette_color")
+role = "sun"
+
+[node name="Clouds" type="Node2D" parent="."]
+
+[node name="Cloud1" type="Node2D" parent="Clouds"]
+position = Vector2(96, 64)
+
+[node name="Puff1" type="ColorRect" parent="Clouds/Cloud1"]
+offset_left = 24.0
+offset_top = 8.0
+offset_right = 64.0
+offset_bottom = 24.0
+mouse_filter = 2
+color = Color(0.23137255, 0.14117648, 0.2, 1)
+script = ExtResource("palette_color")
+role = "cloud"
+
+[node name="Puff2" type="ColorRect" parent="Clouds/Cloud1"]
+offset_left = 56.0
+offset_top = 0.0
+offset_right = 104.0
+offset_bottom = 24.0
+mouse_filter = 2
+color = Color(0.23137255, 0.14117648, 0.2, 1)
+script = ExtResource("palette_color")
+role = "cloud"
+
+[node name="Puff3" type="ColorRect" parent="Clouds/Cloud1"]
+offset_left = 100.0
+offset_top = 12.0
+offset_right = 136.0
+offset_bottom = 24.0
+mouse_filter = 2
+color = Color(0.23137255, 0.14117648, 0.2, 1)
+script = ExtResource("palette_color")
+role = "cloud"
+
+[node name="Body" type="ColorRect" parent="Clouds/Cloud1"]
+offset_left = 0.0
+offset_top = 20.0
+offset_right = 160.0
+offset_bottom = 40.0
+mouse_filter = 2
+color = Color(0.23137255, 0.14117648, 0.2, 1)
+script = ExtResource("palette_color")
+role = "cloud"
+
+[node name="Shade" type="ColorRect" parent="Clouds/Cloud1"]
+offset_left = 8.0
+offset_top = 40.0
+offset_right = 152.0
+offset_bottom = 48.0
+mouse_filter = 2
+color = Color(0.17254902, 0.101960786, 0.16470589, 1)
+script = ExtResource("palette_color")
+role = "cloud_shade"
+
+[node name="Cloud2" type="Node2D" parent="Clouds"]
+position = Vector2(440, 156)
+
+[node name="Puff1" type="ColorRect" parent="Clouds/Cloud2"]
+offset_left = 16.0
+offset_top = 4.0
+offset_right = 48.0
+offset_bottom = 20.0
+mouse_filter = 2
+color = Color(0.23137255, 0.14117648, 0.2, 1)
+script = ExtResource("palette_color")
+role = "cloud"
+
+[node name="Puff2" type="ColorRect" parent="Clouds/Cloud2"]
+offset_left = 44.0
+offset_top = 0.0
+offset_right = 72.0
+offset_bottom = 20.0
+mouse_filter = 2
+color = Color(0.23137255, 0.14117648, 0.2, 1)
+script = ExtResource("palette_color")
+role = "cloud"
+
+[node name="Body" type="ColorRect" parent="Clouds/Cloud2"]
+offset_left = 0.0
+offset_top = 16.0
+offset_right = 104.0
+offset_bottom = 32.0
+mouse_filter = 2
+color = Color(0.23137255, 0.14117648, 0.2, 1)
+script = ExtResource("palette_color")
+role = "cloud"
+
+[node name="Shade" type="ColorRect" parent="Clouds/Cloud2"]
+offset_left = 4.0
+offset_top = 32.0
+offset_right = 100.0
+offset_bottom = 40.0
+mouse_filter = 2
+color = Color(0.17254902, 0.101960786, 0.16470589, 1)
+script = ExtResource("palette_color")
+role = "cloud_shade"
+
+[node name="Cloud3" type="Node2D" parent="Clouds"]
+position = Vector2(760, 40)
+
+[node name="Puff1" type="ColorRect" parent="Clouds/Cloud3"]
+offset_left = 24.0
+offset_top = 8.0
+offset_right = 64.0
+offset_bottom = 24.0
+mouse_filter = 2
+color = Color(0.23137255, 0.14117648, 0.2, 1)
+script = ExtResource("palette_color")
+role = "cloud"
+
+[node name="Puff2" type="ColorRect" parent="Clouds/Cloud3"]
+offset_left = 56.0
+offset_top = 0.0
+offset_right = 104.0
+offset_bottom = 24.0
+mouse_filter = 2
+color = Color(0.23137255, 0.14117648, 0.2, 1)
+script = ExtResource("palette_color")
+role = "cloud"
+
+[node name="Puff3" type="ColorRect" parent="Clouds/Cloud3"]
+offset_left = 100.0
+offset_top = 12.0
+offset_right = 136.0
+offset_bottom = 24.0
+mouse_filter = 2
+color = Color(0.23137255, 0.14117648, 0.2, 1)
+script = ExtResource("palette_color")
+role = "cloud"
+
+[node name="Body" type="ColorRect" parent="Clouds/Cloud3"]
+offset_left = 0.0
+offset_top = 20.0
+offset_right = 160.0
+offset_bottom = 40.0
+mouse_filter = 2
+color = Color(0.23137255, 0.14117648, 0.2, 1)
+script = ExtResource("palette_color")
+role = "cloud"
+
+[node name="Shade" type="ColorRect" parent="Clouds/Cloud3"]
+offset_left = 8.0
+offset_top = 40.0
+offset_right = 152.0
+offset_bottom = 48.0
+mouse_filter = 2
+color = Color(0.17254902, 0.101960786, 0.16470589, 1)
+script = ExtResource("palette_color")
+role = "cloud_shade"
+
+[node name="Cloud4" type="Node2D" parent="Clouds"]
+position = Vector2(1100, 212)
+
+[node name="Puff1" type="ColorRect" parent="Clouds/Cloud4"]
+offset_left = 16.0
+offset_top = 4.0
+offset_right = 48.0
+offset_bottom = 20.0
+mouse_filter = 2
+color = Color(0.23137255, 0.14117648, 0.2, 1)
+script = ExtResource("palette_color")
+role = "cloud"
+
+[node name="Puff2" type="ColorRect" parent="Clouds/Cloud4"]
+offset_left = 44.0
+offset_top = 0.0
+offset_right = 72.0
+offset_bottom = 20.0
+mouse_filter = 2
+color = Color(0.23137255, 0.14117648, 0.2, 1)
+script = ExtResource("palette_color")
+role = "cloud"
+
+[node name="Body" type="ColorRect" parent="Clouds/Cloud4"]
+offset_left = 0.0
+offset_top = 16.0
+offset_right = 104.0
+offset_bottom = 32.0
+mouse_filter = 2
+color = Color(0.23137255, 0.14117648, 0.2, 1)
+script = ExtResource("palette_color")
+role = "cloud"
+
+[node name="Shade" type="ColorRect" parent="Clouds/Cloud4"]
+offset_left = 4.0
+offset_top = 32.0
+offset_right = 100.0
+offset_bottom = 40.0
+mouse_filter = 2
+color = Color(0.17254902, 0.101960786, 0.16470589, 1)
+script = ExtResource("palette_color")
+role = "cloud_shade"

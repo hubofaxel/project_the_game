@@ -7,6 +7,7 @@
 
 [ext_resource type="PackedScene" path="res://scenes/levels/level_5.tscn" id="next"]
 [ext_resource type="Script" path="res://scripts/classes/palette_color.gd" id="palette_color"]
+[ext_resource type="PackedScene" path="res://scenes/backgrounds/daybreak_sky.tscn" id="background"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_e8g7t"]
 size = Vector2(2240, 40)
@@ -23,16 +24,7 @@ level_name = "Level 4"
 next_level = ExtResource("next")
 palette = "daybreak"
 
-[node name="Backdrop" type="ColorRect" parent="."]
-z_index = -10
-offset_left = -64.0
-offset_top = -64.0
-offset_right = 1344.0
-offset_bottom = 784.0
-mouse_filter = 2
-color = Color(1, 0.7019608, 0.5411765, 1)
-script = ExtResource("palette_color")
-role = "backdrop"
+[node name="Background" parent="." instance=ExtResource("background")]
 
 [node name="FollowCamera" type="Camera2D" parent="." unique_id=1926918676]
 position = Vector2(640, 360)

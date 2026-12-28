@@ -1,0 +1,131 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/backgrounds/ember_cave.gd" id="cave_script"]
+[ext_resource type="Script" path="res://scripts/classes/palette_color.gd" id="palette_color"]
+
+[node name="EmberCave" type="CanvasLayer"]
+layer = -10
+script = ExtResource("cave_script")
+
+[node name="Wall" type="ColorRect" parent="."]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+color = Color(0.12156863, 0.078431375, 0.1254902, 1)
+script = ExtResource("palette_color")
+role = "backdrop"
+
+[node name="FarCeiling" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(0, 0, 1280, 0, 1280, 48, 1216, 52, 1152, 40, 1088, 40, 1064, 44, 1056, 112, 1048, 44, 1024, 44, 1000, 48, 992, 124, 984, 48, 960, 52, 936, 56, 928, 124, 920, 56, 896, 52, 872, 56, 864, 140, 856, 56, 832, 40, 768, 40, 744, 44, 736, 120, 728, 44, 704, 40, 640, 40, 616, 44, 608, 112, 600, 44, 576, 48, 552, 52, 544, 136, 536, 52, 512, 40, 488, 44, 480, 128, 472, 44, 448, 44, 424, 48, 416, 132, 408, 48, 384, 44, 360, 48, 352, 132, 344, 48, 320, 40, 296, 44, 288, 128, 280, 44, 256, 44, 232, 48, 224, 132, 216, 48, 192, 52, 128, 52, 104, 56, 96, 132, 88, 56, 64, 48, 0, 40)
+color = Color(0.17254902, 0.101960786, 0.16470589, 1)
+script = ExtResource("palette_color")
+role = "cave_rock"
+
+[node name="FarFloor" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(1280, 720, 0, 720, 0, 604, 80, 604, 112, 600, 120, 548, 128, 600, 160, 612, 240, 612, 272, 608, 280, 564, 288, 608, 320, 600, 400, 604, 480, 604, 560, 612, 592, 608, 600, 564, 608, 608, 640, 608, 672, 604, 680, 552, 688, 604, 720, 612, 800, 612, 832, 608, 840, 564, 848, 608, 880, 608, 960, 600, 992, 596, 1000, 544, 1008, 596, 1040, 612, 1072, 608, 1080, 556, 1088, 608, 1120, 608, 1152, 604, 1160, 552, 1168, 604, 1200, 608, 1280, 600)
+color = Color(0.17254902, 0.101960786, 0.16470589, 1)
+script = ExtResource("palette_color")
+role = "cave_rock"
+
+[node name="Cracks" type="Node2D" parent="."]
+
+[node name="Crack1" type="Node2D" parent="Cracks"]
+position = Vector2(180, 140)
+
+[node name="Glow" type="Line2D" parent="Cracks/Crack1"]
+points = PackedVector2Array(0, 0, 4, 16, -4, 36, -12, 60, -20, 80)
+width = 8.0
+default_color = Color(1, 0.7019608, 0.36078432, 1)
+script = ExtResource("palette_color")
+role = "magma_glow"
+
+[node name="Core" type="Line2D" parent="Cracks/Crack1"]
+points = PackedVector2Array(0, 0, 4, 16, -4, 36, -12, 60, -20, 80)
+width = 4.0
+default_color = Color(1, 0.8784314, 0.627451, 1)
+script = ExtResource("palette_color")
+role = "magma_glow_core"
+
+[node name="Crack2" type="Node2D" parent="Cracks"]
+position = Vector2(420, 260)
+
+[node name="Glow" type="Line2D" parent="Cracks/Crack2"]
+points = PackedVector2Array(0, 0, 4, 16, -4, 36, 0, 60, -4, 76, 0, 100)
+width = 8.0
+default_color = Color(1, 0.7019608, 0.36078432, 1)
+script = ExtResource("palette_color")
+role = "magma_glow"
+
+[node name="Core" type="Line2D" parent="Cracks/Crack2"]
+points = PackedVector2Array(0, 0, 4, 16, -4, 36, 0, 60, -4, 76, 0, 100)
+width = 4.0
+default_color = Color(1, 0.8784314, 0.627451, 1)
+script = ExtResource("palette_color")
+role = "magma_glow_core"
+
+[node name="Crack3" type="Node2D" parent="Cracks"]
+position = Vector2(660, 120)
+
+[node name="Glow" type="Line2D" parent="Cracks/Crack3"]
+points = PackedVector2Array(0, 0, 12, 20, 8, 44, 12, 60, 4, 76, -4, 92)
+width = 8.0
+default_color = Color(1, 0.7019608, 0.36078432, 1)
+script = ExtResource("palette_color")
+role = "magma_glow"
+
+[node name="Core" type="Line2D" parent="Cracks/Crack3"]
+points = PackedVector2Array(0, 0, 12, 20, 8, 44, 12, 60, 4, 76, -4, 92)
+width = 4.0
+default_color = Color(1, 0.8784314, 0.627451, 1)
+script = ExtResource("palette_color")
+role = "magma_glow_core"
+
+[node name="Crack4" type="Node2D" parent="Cracks"]
+position = Vector2(900, 300)
+
+[node name="Glow" type="Line2D" parent="Cracks/Crack4"]
+points = PackedVector2Array(0, 0, 12, 16, 0, 36, 8, 52, 4, 72)
+width = 8.0
+default_color = Color(1, 0.7019608, 0.36078432, 1)
+script = ExtResource("palette_color")
+role = "magma_glow"
+
+[node name="Core" type="Line2D" parent="Cracks/Crack4"]
+points = PackedVector2Array(0, 0, 12, 16, 0, 36, 8, 52, 4, 72)
+width = 4.0
+default_color = Color(1, 0.8784314, 0.627451, 1)
+script = ExtResource("palette_color")
+role = "magma_glow_core"
+
+[node name="Crack5" type="Node2D" parent="Cracks"]
+position = Vector2(1120, 180)
+
+[node name="Glow" type="Line2D" parent="Cracks/Crack5"]
+points = PackedVector2Array(0, 0, -8, 20, 0, 40, 8, 64, 4, 80)
+width = 8.0
+default_color = Color(1, 0.7019608, 0.36078432, 1)
+script = ExtResource("palette_color")
+role = "magma_glow"
+
+[node name="Core" type="Line2D" parent="Cracks/Crack5"]
+points = PackedVector2Array(0, 0, -8, 20, 0, 40, 8, 64, 4, 80)
+width = 4.0
+default_color = Color(1, 0.8784314, 0.627451, 1)
+script = ExtResource("palette_color")
+role = "magma_glow_core"
+
+[node name="Globs" type="Node2D" parent="."]
+
+[node name="NearCeiling" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(0, 0, 1280, 0, 1280, 12, 1208, 16, 1200, 124, 1192, 16, 1120, 24, 1048, 28, 1040, 128, 1032, 28, 960, 12, 888, 16, 880, 116, 872, 16, 800, 12, 728, 16, 720, 108, 712, 16, 640, 24, 568, 28, 560, 128, 552, 28, 480, 12, 408, 16, 400, 124, 392, 16, 320, 16, 160, 20, 0, 12)
+color = Color(0.23137255, 0.14117648, 0.2, 1)
+script = ExtResource("palette_color")
+role = "cave_rock_near"
+
+[node name="NearFloor" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(1280, 720, 0, 720, 0, 664, 128, 676, 184, 672, 192, 628, 200, 672, 256, 672, 384, 676, 440, 672, 448, 628, 456, 672, 512, 676, 568, 672, 576, 628, 584, 672, 640, 664, 696, 660, 704, 616, 712, 660, 768, 672, 824, 668, 832, 632, 840, 668, 896, 664, 952, 660, 960, 616, 968, 660, 1024, 668, 1152, 664, 1280, 664)
+color = Color(0.23137255, 0.14117648, 0.2, 1)
+script = ExtResource("palette_color")
+role = "cave_rock_near"

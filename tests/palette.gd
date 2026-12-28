@@ -7,6 +7,16 @@ const COIN_SCENE := "res://scenes/collectibles/coin.tscn"
 const MAIN := preload("res://scenes/main.tscn")
 ## Heroic Pixel: only the hero wears an outline.
 const OUTLINED_SCENE := "res://scenes/characters/player.tscn"
+## Each palette's scenery background, and the scripts that draw with roles in code.
+const BACKGROUNDS := {
+	"daybreak": "res://scenes/backgrounds/daybreak_sky.tscn",
+	"ember": "res://scenes/backgrounds/ember_cave.tscn",
+}
+const ROLE_SCRIPTS := [
+	preload("res://scripts/backgrounds/stepped_sky.gd"),
+	preload("res://scripts/backgrounds/daybreak_sky.gd"),
+	preload("res://scripts/backgrounds/ember_cave.gd"),
+]
 
 var issues := PackedStringArray()
 var tagged := 0
@@ -19,6 +29,7 @@ func _run() -> void:
 	for path in _scene_paths("res://scenes"):
 		_check_scene(path)
 	_check_coin()
+	_check_backgrounds()
 	await _check_switching()
 	for issue in issues:
 		push_error("Palette: " + issue)
@@ -102,6 +113,25 @@ func _check_coin() -> void:
 	if colors != expected:
 		issues.append("%s Sprite2D: gradient should be coin, coin, coin_rim, coin_rim, faded coin_rim" % COIN_SCENE)
 	coin.free()
+
+# Every level shows its palette's background, behind the level and unable to touch anything.
+func _check_backgrounds() -> void:
+	for script: GDScript in ROLE_SCRIPTS:
+		for role in script.get_script_constant_map().get("ROLES", []):
+			if not Palette.has_role(role):
+				issues.append("%s draws with unknown role \"%s\"" % [script.resource_path, role])
+	for number in range(1, 11):
+		var path := "res://scenes/levels/level_%d.tscn" % number
+		var level: Node = (load(path) as PackedScene).instantiate()
+		var background := level.get_node_or_null("Background")
+		var wanted: String = BACKGROUNDS.get(level.palette, "")
+		if background == null or background.scene_file_path != wanted:
+			issues.append("%s: needs the %s background %s" % [path, level.palette, wanted])
+		elif not background is CanvasLayer or background.layer >= 0:
+			issues.append("%s: background should be a CanvasLayer behind the level" % path)
+		elif not background.find_children("*", "CollisionObject2D", true, false).is_empty():
+			issues.append("%s: background scenery must not collide or hurt" % path)
+		level.free()
 
 # Play a daybreak level, then an ember one, then the daybreak one again in the same game.
 func _check_switching() -> void:

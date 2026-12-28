@@ -2,9 +2,13 @@
 class_name Palette
 extends RefCounted
 ## The game's named colors, grouped into palettes: the "Heroic Pixel" design system.
-## Each level picks one with its Palette setting: Levels 1–5 use "daybreak", a warm
-## sunrise, and later levels use "ember", a volcanic night. "classic" keeps the original
+## Each level picks one with its Palette setting: Levels 1–5 use "daybreak", a blue
+## morning sky, and later levels use "ember", a magma cave. "classic" keeps the original
 ## colors for anything that still asks for it.
+##
+## Each level also shows a scenery background from scenes/backgrounds: the sky
+## ("backdrop" at the top fading to "sky_low", with "sun" and "cloud") or the cave
+## ("backdrop" wall, "cave_rock", glowing "magma_glow" cracks). Scenery never hurts.
 ##
 ## Spikes are always dark triangles (role "spike") with a hot tip ("spike_tip"); magma
 ## and other dangers that are not spikes use "hazard". Only the hero has an "outline".
@@ -38,10 +42,19 @@ const THEMES := {
 		"eyes": Color("#ffffff"),
 		"pupils": Color("#1f1420"),
 		"outline": Color("#140c14"),
+		"sky_low": Color("#2c1a2a"),
+		"sun": Color("#ffb35c"),
+		"sun_halo": Color("#ffe0a0"),
+		"cloud": Color("#3b2433"),
+		"cloud_shade": Color("#2c1a2a"),
+		"cave_rock": Color("#2c1a2a"),
+		"cave_rock_near": Color("#3b2433"),
+		"magma_glow": Color("#ffb35c"),
+		"magma_glow_core": Color("#ffe0a0"),
 		"text": Color("#fff4e0"),
 	},
 	"daybreak": {
-		"backdrop": Color("#ffb38a"),
+		"backdrop": Color("#4a90e2"),
 		"solid": Color("#22463f"),
 		"ledge": Color("#6fbf4e"),
 		"side_wall": Color("#173029"),
@@ -58,6 +71,15 @@ const THEMES := {
 		"eyes": Color("#ffffff"),
 		"pupils": Color("#1f1420"),
 		"outline": Color("#140c14"),
+		"sky_low": Color("#bfe6ff"),
+		"sun": Color("#fff1a8"),
+		"sun_halo": Color("#fff8d6"),
+		"cloud": Color("#ffffff"),
+		"cloud_shade": Color("#d6ecff"),
+		"cave_rock": Color("#2c1a2a"),
+		"cave_rock_near": Color("#3b2433"),
+		"magma_glow": Color("#ffb35c"),
+		"magma_glow_core": Color("#ffe0a0"),
 		"text": Color("#fff4e0"),
 	},
 	"classic": {
@@ -78,6 +100,15 @@ const THEMES := {
 		"eyes": Color.WHITE,
 		"pupils": Color.BLACK,
 		"outline": Color.BLACK,
+		"sky_low": Color(0.4, 0.4, 0.4),
+		"sun": Color(0.9, 0.9, 0.7),
+		"sun_halo": Color(0.95, 0.95, 0.85),
+		"cloud": Color(0.8, 0.8, 0.8),
+		"cloud_shade": Color(0.65, 0.65, 0.65),
+		"cave_rock": Color(0.22, 0.22, 0.22),
+		"cave_rock_near": Color(0.27, 0.27, 0.27),
+		"magma_glow": Color(1, 0.7, 0.36),
+		"magma_glow_core": Color(1, 0.88, 0.63),
 		"text": Color.WHITE,
 	},
 }
