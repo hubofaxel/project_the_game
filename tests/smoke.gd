@@ -28,6 +28,16 @@ func tap_key(code: Key) -> void:
 		await process_frame
 		await process_frame
 
+# Controller buttons go through the project's bindings, just like a real pad's.
+func pad_button(button: JoyButton, down: bool) -> void:
+	Input.parse_input_event(_pad_event(button, down))
+
+func _pad_event(button: JoyButton, down: bool = true) -> InputEventJoypadButton:
+	var event := InputEventJoypadButton.new()
+	event.button_index = button
+	event.pressed = down
+	return event
+
 func open_levels_with_keyboard() -> void:
 	await tap_key(KEY_ESCAPE)
 	await tap_key(KEY_DOWN)
@@ -306,21 +316,30 @@ func _run() -> void:
 	for frame in range(200):
 		await physics_frame
 	check(not game.current_level.rising and game.current_level.get_node("Magma").position.y == start_height, "Magma death restores idle climb")
-	var start_event := InputEventAction.new()
-	start_event.action = "start_climb"
-	start_event.pressed = true
-	Input.parse_input_event(start_event)
-	for frame in range(3):
-		await physics_frame
-	Input.action_release("start_climb")
-	check(game.current_level.rising, "Start action activates magma")
+	await tap_key(KEY_E)
+	await physics_frame
+	check(game.current_level.rising, "E starts the climb")
 	var tower = game.current_level
 	var first_spikes = tower.get_node("Ledges/Ledge04/Spikes")
 	game.player.position = first_spikes.global_position + Vector2(12, -16)
 	for frame in range(6):
 		await physics_frame
 	check(game.current_level != tower and not game.current_level.rising, "Ledge spikes reset the climb and switch")
-	game.current_level.get_node("StartButton").pressed.emit()
+	# From here to the summit, only controller buttons drive the game.
+	check(not InputMap.event_is_action(_pad_event(JOY_BUTTON_X), "ui_up") and not InputMap.event_is_action(_pad_event(JOY_BUTTON_X), "ui_cancel")
+			and not InputMap.event_is_action(_pad_event(JOY_BUTTON_X), "ui_accept"), "Pad X is not also jump, pause or menu select")
+	for button: JoyButton in [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_UP]:
+		pad_button(button, true)
+		await physics_frame
+		await physics_frame
+		pad_button(button, false)
+	await settle(game.player)
+	check(not game.current_level.rising, "Moving and jumping on a pad does not start the climb")
+	pad_button(JOY_BUTTON_X, true)
+	for frame in range(3):
+		await physics_frame
+	pad_button(JOY_BUTTON_X, false)
+	check(game.current_level.rising and not game.current_level.get_node("StartButton").visible, "Pad X starts the climb and hides the button")
 	check(game.current_level.get_node("Floor/Surface").polygon[0].y - game.current_level.get_node("Ledges/Summit").position.y == 2880, "Summit is four screens above floor")
 	var steps = game.current_level.get_node("Ledges").get_children()
 	var landed := 0
@@ -331,25 +350,25 @@ func _run() -> void:
 			break
 		var target = steps[mini(landed, steps.size() - 1)]
 		var dx: float = target.position.x - game.player.position.x
-		Input.action_release("ui_right")
-		Input.action_release("ui_left")
+		pad_button(JOY_BUTTON_DPAD_RIGHT, false)
+		pad_button(JOY_BUTTON_DPAD_LEFT, false)
 		if absf(dx) > 8:
-			Input.action_press("ui_right" if dx > 0 else "ui_left")
+			pad_button(JOY_BUTTON_DPAD_RIGHT if dx > 0 else JOY_BUTTON_DPAD_LEFT, true)
 		# Hold jump until falling so each jump reaches full height. A press
 		# lands on the next tick, so never release while still on the floor.
 		if game.player.velocity.y >= 0.0 and not game.player.is_on_floor():
-			Input.action_release("ui_up")
+			pad_button(JOY_BUTTON_DPAD_UP, false)
 		if game.player.is_on_floor():
 			if absf(game.player.position.y + 32 - target.position.y) < 3:
 				landed += 1
 			elif absf(dx) < 300:
-				Input.parse_input_event(spike_jump.duplicate())
+				pad_button(JOY_BUTTON_DPAD_UP, true)
 		await physics_frame
-	Input.action_release("ui_right")
-	Input.action_release("ui_left")
-	Input.action_release("ui_up")
+	pad_button(JOY_BUTTON_DPAD_RIGHT, false)
+	pad_button(JOY_BUTTON_DPAD_LEFT, false)
+	pad_button(JOY_BUTTON_DPAD_UP, false)
 	await process_frame
-	check(landed >= steps.size() - 1 and game.current_level.level_name == "Level 6", "Full climb reaches summit and opens level six")
+	check(landed >= steps.size() - 1 and game.current_level.level_name == "Level 6", "Full climb on a pad reaches summit and opens level six")
 	await check_level_six(game)
 	if game.current_level.level_name != "Level 7":
 		await _finish(game)

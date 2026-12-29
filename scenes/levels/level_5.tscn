@@ -50,12 +50,12 @@ position = Vector2(1288, -2450)
 shape = SubResource("WallShape")
 
 [node name="StartButton" type="Button" parent="." unique_id=1653561485]
-offset_left = 95.0
+offset_left = 56.0
 offset_top = 460.0
-offset_right = 360.0
+offset_right = 376.0
 offset_bottom = 515.0
 theme_override_font_sizes/font_size = 21
-text = "Start magma climb  [E]"
+text = "Start magma climb  [E / Pad X]"
 
 [node name="Ledges" type="Node2D" parent="." unique_id=372870601]
 

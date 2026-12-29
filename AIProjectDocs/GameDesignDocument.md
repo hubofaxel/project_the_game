@@ -12,7 +12,7 @@ Move and vary jump height with the [current controls](../README.md#play). A pick
 | 2 | 4 | Jump to reach the pickups. |
 | 3 | 4 | Clear the spikes. A hit returns every coin to its starting position. |
 | 4 | 6 | Traverse a scrolling course while the counter stays put. |
-| 5 · Magma Climb | — | Start the rise with E or the button, then land on the summit. The counter hides. The replay skull becomes a crown. |
+| 5 · Magma Climb | — | Start the rise with E, controller X or the button, then land on the summit. The counter hides. The replay skull becomes a crown. |
 | 6 · Hop and Hold | 4 | Both jump hints stay in view for the two corridors. Tap under the low ceilings, hold to clear the tall step and pit. |
 | 7 · Crumble Bridge | 4 | Move before cracked platforms shake loose. Wait for them to return. |
 | 8 · The Crumbling Tower | 4 | Climb past ledge spikes and crumbling footholds without a magma chase. |

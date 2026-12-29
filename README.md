@@ -10,13 +10,13 @@ A ten-level 2D platformer. Collect every coin to open the exit, dodge spikes and
 | --- | --- |
 | Move | A / D or Left / Right |
 | Jump | W or Up. Tap to hop, hold to jump high. |
-| Start the Level 5 climb | E or click **Start magma climb** |
+| Start the Level 5 climb | E, controller X (the left face button) or click **Start magma climb** |
 | Pause or resume | Escape. Pause starts on **Resume**, so Enter also returns to play. |
 | Reset the current attempt | Escape → Down → Enter. Spikes and active magma also restart the attempt and restore its coins. |
 | Choose a replay | Escape → Down twice → Enter opens **Levels** on **Back**. Press Up to reach the first completed level, Left or Right to choose, then Enter to play. Locked levels are skipped. |
 | Leave Levels | Press Escape to return to the previous menu. You can also press Down from a level and Enter on **Back**. |
 
-Use the arrows to move the highlight and Enter to select. The completion screen starts on **Levels** and Game Over starts on **Restart**. Mouse controls still work. D-pad and left stick bindings exist for movement and jump. The climb action only binds E. Controller-only play still needs hardware testing.
+Use the arrows to move the highlight and Enter to select. The completion screen starts on **Levels** and Game Over starts on **Restart**. Mouse controls still work. On a controller, the D-pad or left stick moves and jumps, and X starts the Level 5 climb. Pause and the menus still need a keyboard or mouse. Play on a physical controller is untested.
 
 ## Development environment
 
@@ -50,14 +50,14 @@ Use **playtest** to try a stage directly. It goes through Main, preserves the au
 | [Progression](tests/progression.gd) | All nine coin gates, partial pickup and reset, entry after opening, final pickup inside the door, one completion and the correct saved unlock |
 | [Smoke](tests/smoke.gd) | Movement, jump timing, hazards, routes, Level 6 hint visibility, saved unlocks and keyboard navigation through pause, reset, Game Over, completion and replay |
 
-The keyboard regressions send key presses and releases through Godot and check focus and gameplay outcomes. Other checks also use direct pickups, repositioning and button signals. Use a windowed playtest to judge visibility.
+The keyboard regressions send key presses and releases through Godot and check focus and gameplay outcomes. The full Level 5 climb sends only controller button events. Other checks also use direct pickups, repositioning and button signals. Use a windowed playtest to judge visibility.
 
 ### Following a level change
 
 Read the [level checklist](AIProjectDocs/GodotProjectStructure.md) for files to update and the [runtime map](AIProjectDocs/ProjectStructureExplanation.md) for ownership. Start at the authored spawn with `playtest`. Check the changed action and the nearest failure case.
 
 - **Reset and replay** — Pick up a coin, reset, finish and replay twice. Look for one active player, a fresh coin set, a matching HUD and no delayed Game Over.
-- **Level 5** — Wait, start with E, lose to magma, then try the button and land on the summit. Look for the crown after the win.
+- **Level 5** — Wait, start with E, lose to magma, then try the button or controller X and land on the summit. Look for the crown after the win.
 - **Level 6** — Read both hints at spawn. Tap over the small spikes, hold to climb the step and repeat through the second corridor and pit. Both lines should stay clear of the cracks as the camera moves.
 - **Level 8** — Hit the DuckExit spikes, then clear them cleanly.
 - **Level 9** — Drop through the skylight onto safe ground. Collect all five coins and return along the roof.

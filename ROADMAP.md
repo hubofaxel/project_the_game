@@ -17,7 +17,7 @@ Last reviewed 2026-12-29 against the ten-level build. This is the single list of
 
 | Priority | Work still open | Evidence that closes it |
 | --- | --- | --- |
-| 1 | **Controller coverage.** Movement and jump have pad bindings. Level 5's start action binds only E. | With a physical pad, run `python3 tools/dev.py playtest 5`. Record the device and first blocked action through movement, jumping, the climb switch and menus. The director decides whether to support a controller-only route and which button should start the climb. |
+| 1 | **Controller coverage.** Movement, jump and the Level 5 climb (X) have pad bindings, and [smoke tests](tests/smoke.gd) finish the climb with simulated pad buttons. Pause and menu selection have no pad button. No physical pad has been tried. | With a physical pad, run `python3 tools/dev.py playtest 5`. Record the device and first blocked action through movement, jumping, the climb switch and menus. Check that **Pad X** makes sense on a pad that isn't an Xbox one. The director decides whether pause and menus should work from a pad too. |
 
 ## Questions for the director
 
