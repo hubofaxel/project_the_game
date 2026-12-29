@@ -1,98 +1,69 @@
 # Project_the_Game
 
-A hobby 2D platformer with a retro aesthetic and plans for some 3D elements.
-Three tutorial levels teach movement, jumping, and avoiding spikes. Collect every
-coin to open the exit. Spike deaths and resets return you to the current level’s
-spawn and restore its coins. Replay completed levels from the pause menu.
+A ten-level 2D platformer. Collect every coin to open the exit, dodge spikes and outrun magma. Level 5 swaps coins for a race to the summit. Finish Level 10 to see **All levels complete!** Beat a level to unlock it in **Levels**. A new launch starts at Level 1 with those replay choices saved.
+
+[Roadmap](ROADMAP.md) · [Game design and decisions](AIProjectDocs/GameDesignDocument.md) · [Runtime map](AIProjectDocs/ProjectStructureExplanation.md) · [Agent guide](AGENTS.md)
+
+## Play
+
+| Action | Control |
+| --- | --- |
+| Move | A / D or Left / Right |
+| Jump | W or Up. Tap to hop, hold to jump high. |
+| Start the Level 5 climb | E or click **Start magma climb** |
+| Pause, resume or back out of Levels | Escape |
+| Retry or replay | Pause → Reset or Levels. Spikes and active magma automatically restart the attempt and restore its coins. |
+
+Use the pointer for menu buttons. The [first pause can lack keyboard focus](ROADMAP.md#next-checks). D-pad and left stick bindings exist for movement and jump. The climb action only binds E. Controller-only play still needs hardware testing.
 
 ## Development environment
 
-Tested with **Godot 4.7.2 standard (GDScript)**, **VS Code 1.149.0**, and
-**Godot Tools 2.7.1** on Apple Silicon macOS. The required engine version is
-recorded in `.godot-version` and checked by the development commands.
-Python 3.9+ runs the validation helper; there are no pip, npm, .NET, or third-party
-Godot dependencies to install. VS Code is optional; Godot includes a script editor.
+Use **Godot 4.7.2 stable, standard edition** and **Python 3.9+**. The helper checks [the engine pin](.godot-version). No pip packages, .NET or Godot add-ons are required.
 
-### macOS setup
-
-```sh
-brew bundle --file=Brewfile
-code --install-extension geequlim.godot-tools
-python3 tools/dev.py check
-code project_the_game.code-workspace
-python3 tools/dev.py editor
-```
-
-Homebrew installs its current stable version. If that is newer than the tested
-version, install 4.7.2 from the [official archive](https://godotengine.org/download/archive/4.7.2-stable/)
-and set `GODOT` to that executable, or validate an intentional engine upgrade and
-update `.godot-version`, the project feature version, and CI together.
-Do not bypass macOS security prompts; use the signed official build.
-
-On Windows/Linux, install the same standard engine build and Python 3.9+.
-Put Godot on PATH as `godot`, or set `GODOT` to its executable for the helper.
-Set `godotTools.editorPath.godot4` in your VS Code **user settings** if needed;
-do not commit your machine's path to this repository. Windows may use `py -3`
-in place of `python3`.
+1. Install the matching executable from the [official archive](https://godotengine.org/download/archive/4.7.2-stable/). On macOS the [Homebrew Godot cask](https://formulae.brew.sh/cask/godot) follows newer releases. The [Brewfile](Brewfile) installs only optional VS Code.
+2. Put `godot` or `godot4` on PATH, or set `GODOT` to the absolute executable path. On macOS the helper also checks `/Applications/Godot.app/Contents/MacOS/Godot` if neither command exists. Windows can use `py -3` for `python3`.
+3. From the repo root, run `python3 tools/dev.py check` to import and validate before opening the project. Use Godot's editor or the [optional VS Code setup](AIProjectDocs/VSCodeGodotSetup.md).
 
 ## Daily commands
 
-Run these from the repository root:
-
-| Command | Purpose |
+| Run from the repo root | Purpose |
 | --- | --- |
-| `python3 tools/dev.py editor` | Open the Godot editor |
-| `python3 tools/dev.py run` | Play the game |
-| `python3 tools/dev.py check-levels` | Import assets, inspect configured levels, and test loads and coin gates |
-| `python3 tools/dev.py check` | Import assets, parse every script, run gameplay tests |
-| `code project_the_game.code-workspace` | Open the VS Code workspace |
+| `python3 tools/dev.py editor` | Open the pinned editor |
+| `python3 tools/dev.py run` | Play normally with the player's saves |
+| `python3 tools/dev.py playtest 9` | Import and start at replay slot 9 with fresh temporary progress and default settings. Omit the number for Level 1. |
+| `python3 tools/dev.py check-levels` | Import, check the campaign and run all five test scripts with a fixed 60 fps simulation |
+| `python3 tools/dev.py check` | Import, parse every GDScript, check playtest startup and run the same suites in real time |
 
-In VS Code, F5 runs the main scene with debugging. **Terminal → Run Task** offers
-Godot check/editor/run tasks. Keep the project open in Godot for language-server
-completion and diagnostics. Godot Tools supplies formatting; GDScript uses tabs.
-
-Controls: A/D or Left/Right to move, W or Up to jump (tap for a hop, hold for full
-height), E to start the magma climb, Escape to pause/resume.
-The existing controller bindings use the D-pad/left stick. Controller behavior
-still needs a manual hardware check.
+Use **playtest** to try a stage directly. It goes through Main, preserves the authored spawn and follows normal progression. Unlocks last for that run. The helper passes `--no-settings` to playtests and test scripts so they never load or save personal settings. Normal Run and VS Code F5 use real progress and settings.
 
 ## Validation and version control
 
-`tools/dev.py check` fails on engine errors even if Godot exits with status zero.
-Its smoke tests cover spawning, landing, movement, jumping, pause/resume, coin
-pickups, spike deaths, level transitions, resets, and saved replay unlocks. GitHub Actions runs the same checks when the
-workflow is pushed. Local checks do not replace visual playtesting.
+[GitHub Actions](.github/workflows/validate.yml) runs `check` on Linux for pull requests, pushes to main, tags and manual dispatch. A feature branch push alone does not trigger it. The helper rejects invalid asset import metadata, engine errors even on exit code zero, timeouts and missing test completion messages. The warnings about rejected scenes in `level_load.gd` are deliberate.
+
+| Suite | What it verifies |
+| --- | --- |
+| [Authoring](tests/level_authoring.gd) | Initial scene, replay order and badges, successor chain, terminal stage, spike connections and required bindings |
+| [Palette](tests/palette.gd) | Stored colors, roles, coin gradient, scenery for each replay level and live Daybreak → Ember → Daybreak switches |
+| [Loading](tests/level_load.gd) | Rejected replacements preserve the active attempt, retry works and old signals cannot affect the new stage |
+| [Progression](tests/progression.gd) | All nine coin gates, partial pickup and reset, entry after opening, final pickup inside the door, one completion and the correct saved unlock |
+| [Smoke](tests/smoke.gd) | Movement, jump timing, collisions, hazards, routes, pause, completion, replay and saved unlocks after reloading Main |
+
+Headless checks combine inputs, direct pickups, repositioning and button signals. They cannot judge visual clarity or prove every route and menu works with physical controls.
 
 ### Following a level change
 
-| Player action | Where the decision lives | How to verify it |
-| --- | --- | --- |
-| Pick up a coin | `Collectible.collect` marks that coin once. `LevelBase` in `scripts/levels/level_base.gd` counts pickups for the active attempt and signals the HUD. | `tests/progression.gd` checks partial collection and the fresh coin set after reset. |
-| Enter a coin-gated exit | The level checks its coin count, the entering player, and its completion/restart flags. The final pickup also schedules a check for a player already inside the exit. | `tests/progression.gd` exercises ordinary entry and a constructed last-coin overlap on eight levels. |
-| Advance or replay | `scripts/main.gd` checks the destination’s signals and fields. Each level’s `binding_error()` checks its required children before Main saves completion and swaps the stage. | `tests/level_load.gd` checks rejected destinations, replay flags, a successful retry, and late pickups or deaths from the outgoing level. `tests/smoke.gd` drives the replay menu. |
-| Finish the magma climb | `scripts/levels/magma_climb.gd` detects the summit landing. Main handles its completion signal. | `tests/level_authoring.gd` checks the summit binding. `tests/smoke.gd` exercises the climb. |
-| Outrun the magma wall | `scripts/levels/magma_run.gd` sets Level 10's magma off when the player leaves the start, moves it right each physics tick, and restarts the level on contact. Its Magma Speed and Lead Limit settings tune the chase. | `tests/level_authoring.gd` checks the magma binding. `tests/smoke.gd` checks the waiting magma, pause, a catch, and a full run. |
+Read the [level checklist](AIProjectDocs/GodotProjectStructure.md) for files to update and the [runtime map](AIProjectDocs/ProjectStructureExplanation.md) for ownership. Start at the authored spawn with `playtest`. Check the changed action and the nearest failure case.
 
-Run `check-levels` while editing a level and `check` before handing off a shared gameplay change. Include the scene, expected player action, observed result and test command in the handoff.
+- **Reset and replay** — Pick up a coin, reset, finish and replay twice. Look for one active player, a fresh coin set, a matching HUD and no delayed Game Over.
+- **Level 5** — Wait, start with E, lose to magma, then try the button and land on the summit. Look for the crown after the win.
+- **Level 8** — Hit the DuckExit spikes, then clear them cleanly.
+- **Level 9** — Drop through the skylight onto safe ground. Collect all five coins and return along the roof.
+- **Level 10** — Wait, leave the start, let the wall catch you, then finish. Open Levels → Back → Levels and replay. The wall should wait again.
 
-For a lifecycle change, collect a coin, reset, then replay a completed level twice. Check the HUD against the live coins, verify one active player, and confirm that a delayed event from the previous attempt cannot trigger Game Over or change the count.
+Record the scene, player action, expected and observed first contact, transition count, restored coins or visible menu as relevant. Include commands run and gaps.
 
-For a special-stage change, start at the authored spawn. On Level 5, try waiting, starting with E, losing to magma, and reaching the summit. On Level 8, check both a hit and a clean jump past the two DuckExit spikes. On Level 9, collect all five coins, and drop through the skylight once to confirm the fall is safe. On Level 10, wait at the start to confirm the magma waits, let it catch you once, then finish, open Levels, go Back, and replay. Record the first contact, number of transitions, recovered coins, and visible menu. Use isolated progress for each run.
+### Files and upgrades
 
-Keep `.gd.uid` and asset `.import` sidecars in Git; `.godot/` is generated and
-ignored. The development helper requires no extra Python packages. Export templates
-are not needed to edit or play; install matching 4.7.2 templates in Godot's template
-manager when preparing downloadable builds. Export presets are not configured yet.
+Track `.gd.uid` and source asset `.import` sidecars. Follow [Godot's version control guidance](https://docs.godotengine.org/en/4.7/tutorials/best_practices/version_control_systems.html) and keep generated imports, caches and export credentials in ignored `.godot/`. Keep local builds under `build/`. There is no export preset yet. See [release work](ROADMAP.md#release-work).
 
-## Project layout
-
-- `scenes/`: main scene, player, coins, spikes, and tutorial levels.
-- `scripts/`: gameplay, UI, and audio/game-manager autoloads.
-- `assets/`: images and their import settings.
-- `tests/`: headless gameplay regression checks.
-- `tools/`: portable development commands.
-- `AIProjectDocs/`: design and development notes.
-
-See [the design document](AIProjectDocs/GameDesignDocument.md) for the broader
-vision and [editor setup](AIProjectDocs/VSCodeGodotSetup.md) for editor integration.
-Older design documents describe planned systems as well as the current prototype.
+For an intentional engine change, update `.godot-version`, the feature series in [project.godot](project.godot) if needed, the Linux archive checksum in CI and the setup links together. Validate from a fresh checkout and playtest before adopting it.

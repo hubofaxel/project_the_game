@@ -1,8 +1,8 @@
 extends SceneTree
-## Exercises ordinary doors on the real levels. Movement through the level is covered by smoke.gd.
+## Exercises coin gates on the replay roster. Movement through the level is covered by smoke.gd.
 
 const MAIN := preload("res://scenes/main.tscn")
-const ORDINARY_LEVELS := [1, 2, 3, 4, 6, 7, 8, 9]
+const MAGMA_CLIMB := preload("res://scenes/levels/level_5.tscn")
 
 var scenario: String
 var completions: int
@@ -12,17 +12,25 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
-	for number: int in ORDINARY_LEVELS:
+	var main = MAIN.instantiate()
+	var roster: Array = main.REPLAY_LEVELS
+	main.free()
+	for index in range(roster.size()):
+		# Only Level 5 finishes by landing on a summit. A missing door elsewhere is a failure.
+		if roster[index] == MAGMA_CLIMB:
+			continue
+		var successor: PackedScene = roster[index + 1] if index + 1 < roster.size() else null
 		for held_overlap: bool in [false, true]:
-			scenario = "Level %d / %s" % [number, "held overlap" if held_overlap else "ordinary entry"]
+			scenario = "Level %d / %s" % [index + 1, "held overlap" if held_overlap else "ordinary entry"]
 			var game = MAIN.instantiate()
-			game.initial_level = game.REPLAY_LEVELS[number - 1]
+			game.initial_level = roster[index]
 			game.progress_path = OS.get_temp_dir().path_join("gate-%d-%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()])
 			root.add_child(game)
-			var passed := await _exercise_gate(game, held_overlap)
+			var passed := await _exercise_gate(game, held_overlap, successor)
 			if FileAccess.file_exists(game.progress_path):
 				DirAccess.remove_absolute(game.progress_path)
 			game.free()
+			paused = false  # Completing the final level pauses the whole tree.
 			if not passed:
 				quit(1)
 				return
@@ -41,6 +49,11 @@ func _settle_overlaps() -> void:
 func _place_at_door(game: Node) -> void:
 	game.player.global_position = game.current_level.get_node("Exit/CollisionShape2D").global_position
 
+func _freeze_movement(game: Node) -> void:
+	# Keep real area contacts, but don't start the magma chase by teleporting to the exit.
+	game.player.set_physics_process(false)
+	game.current_level.set_physics_process(false)
+
 func _coins(level: Node) -> Array[Node]:
 	return level.get_node("Collectibles").get_children().filter(func(node): return node.is_in_group("coins"))
 
@@ -51,7 +64,7 @@ func _closed_at(game: Node, level: Node, expected_count: int) -> bool:
 
 func _check_locked_then_reset(game: Node) -> bool:
 	var level: Node = game.current_level
-	game.player.set_physics_process(false)
+	_freeze_movement(game)
 	_place_at_door(game)
 	await _settle_overlaps()
 	if not _closed_at(game, level, 0):
@@ -75,17 +88,15 @@ func _check_locked_then_reset(game: Node) -> bool:
 			return _fail("reset left %s collected" % coin.name)
 	return true
 
-func _exercise_gate(game: Node, held_overlap: bool) -> bool:
+func _exercise_gate(game: Node, held_overlap: bool, successor: PackedScene) -> bool:
 	var level: Node = game.current_level
 	if not is_instance_valid(level) or not level.has_node("Collectibles") or not level.has_node("Exit/CollisionShape2D"):
-		return _fail("ordinary gate fixture requires a playable level with collectibles and an exit")
+		return _fail("coin gate fixture requires a playable level with collectibles and an exit")
 	var total := _coins(level).size()
 	if total < 2 or level.coins_total != total:
 		return _fail("fixture requires at least two authored coins and a matching runtime total")
-	var next_scene: PackedScene = level.next_level
-	if not is_instance_valid(next_scene) or next_scene.resource_path.is_empty():
-		return _fail("ordinary gate fixture requires a configured successor")
-	var destination := next_scene.resource_path
+	if level.next_level != successor:
+		return _fail("the exit destination does not match the replay roster")
 	if not held_overlap and not await _check_locked_then_reset(game):
 		return false
 	level = game.current_level
@@ -99,7 +110,7 @@ func _exercise_gate(game: Node, held_overlap: bool) -> bool:
 	replacements = 0
 	level.level_completed.connect(func(): completions += 1)
 	container.child_entered_tree.connect(func(_child): replacements += 1)
-	game.player.set_physics_process(false)
+	_freeze_movement(game)
 	for i in range(total - 1):
 		coins[i].collect()
 
@@ -121,13 +132,20 @@ func _exercise_gate(game: Node, held_overlap: bool) -> bool:
 
 	await _settle_overlaps()
 	var saved := ConfigFile.new()
-	if completions != 1 or replacements != 1 or old.get_ref() != null:
-		return _fail("expected one completion and replacement; observed %d and %d" % [completions, replacements])
-	if game.current_level.scene_file_path != destination or container.get_child_count() != 1 \
-			or get_nodes_in_group("player") != [game.player]:
-		return _fail("expected one active level and player at %s" % destination)
+	if completions != 1 or container.get_child_count() != 1 or get_nodes_in_group("player") != [game.player]:
+		return _fail("expected one completion, one active level and one player")
+	if successor == null:
+		if replacements != 0 or old.get_ref() == null or game.current_level != level or not level.completed:
+			return _fail("the completed final level should stay in place with no replacement")
+		var panel: Control = game.get_node("UI/GameOverPanel")
+		if not paused or not panel.is_visible_in_tree() or panel.get_node("VBoxContainer/GameOverLabel").text != "All levels complete!" \
+				or not panel.get_node("VBoxContainer/LevelsButton").is_visible_in_tree():
+			return _fail("expected the paused completion panel with replay available")
+	elif replacements != 1 or old.get_ref() != null or paused or game.current_level.scene_file_path != successor.resource_path:
+		return _fail("expected one replacement and active play at %s" % successor.resource_path)
 	if saved.load(game.progress_path) != OK or saved.get_section_keys("completed") != PackedStringArray([source]) \
 			or saved.get_value("completed", source, false) != true:
 		return _fail("expected only the completed source level to be unlocked")
-	print("%s: %d coins, one completion, one replacement -> %s" % [scenario, total, destination])
+	var destination := successor.resource_path if successor != null else "completion panel"
+	print("%s: %d coins, one completion, replacements=%d -> %s" % [scenario, total, replacements, destination])
 	return true

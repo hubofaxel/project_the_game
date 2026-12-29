@@ -33,6 +33,9 @@ func binding_error(player: PlayerController) -> String:
 	var problem := super.binding_error(player)
 	if not problem.is_empty():
 		return problem
+	# The chase measures its start distance from the authored spawn.
+	if not get_node_or_null("PlayerSpawn") is Node2D:
+		return "PlayerSpawn: expected Node2D for the magma start distance"
 	if not get_node_or_null("Magma/Mass") is Polygon2D:
 		return "Magma/Mass: expected Polygon2D"
 	return _contact_error("Magma", &"Area2D", player)

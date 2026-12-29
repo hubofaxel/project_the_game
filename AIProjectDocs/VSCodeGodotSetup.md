@@ -1,45 +1,22 @@
-# VS Code and Godot setup
+# VS Code and Godot
 
-Use Godot **4.7.2 standard**, VS Code, and **geequlim.godot-tools** (verified with
-2.7.1). See the root README for installation and validation commands.
+VS Code is optional. Start with the [pinned engine and Python setup](../README.md#development-environment). Godot includes a script editor.
 
-Open `project_the_game.code-workspace`. The project settings now use the supported
-`godotTools.editorPath.godot4` key and resolve `godot` from PATH. The old Windows
-paths and deprecated `godot_tools.*` settings have been removed.
+## Open the project
 
-If your installation is elsewhere, override the executable path in VS Code user
-settings. The Python helper separately accepts a `GODOT` environment variable.
-On this Mac, Homebrew provides `/opt/homebrew/bin/godot` and `/opt/homebrew/bin/code`.
+On macOS, `brew bundle --file=Brewfile` installs VS Code. If the `code` launcher is available, run these from the repo root.
 
-## Editing and debugging
+```sh
+code --install-extension geequlim.godot-tools
+code project_the_game.code-workspace
+python3 tools/dev.py editor
+```
 
-1. Run `python3 tools/dev.py check` once to import assets and verify the checkout.
-2. Open Godot with `python3 tools/dev.py editor` and keep this project open for LSP.
-3. Edit scenes in Godot and scripts in either editor.
-4. Use VS Code F5 for the **Run game** debug profile (main scene, port 6007).
-5. Run **Godot: check** from Terminal → Run Task before sharing changes.
+Alternatively, open the [workspace](../project_the_game.code-workspace) and install the recommended [Godot Tools extension](https://github.com/godotengine/godot-vscode-plugin). Keep this project open in Godot for language-server completion and diagnostics.
 
-The language server uses Godot's default local port 6008. Debugging uses 6007;
-these serve different purposes. Godot Tools provides formatting, so a separate
-GDScript formatter extension is unnecessary. GDScript indentation is tabs with
-width four, matching the existing source and `.editorconfig`.
+- **Engine path** — Godot Tools defaults to `godot`. If the editor cannot find the pinned build, set `godotTools.editorPath.godot4` in your VS Code user settings to the local executable. The Python helper uses `GODOT` independently. Keep machine-specific paths out of the shared workspace.
+- **Run** — F5 starts the [main scene debug profile](../.vscode/launch.json) with real progress. For temporary progress use **Terminal → Run Task → Godot: playtest** and enter the level number.
+- **Check** — Run **Godot: check-levels** while editing and **Godot: check** for the full suite. The [tasks](../.vscode/tasks.json) require `python3` on PATH. On Windows with only the Python launcher use `py -3 tools/dev.py check` in the terminal.
+- **Format** — The [workspace settings](../.vscode/settings.json) use Godot Tools for GDScript formatting on save and tabs of width four.
 
-For Godot → VS Code navigation, set Editor Settings → Text Editor → External:
-
-- Use External Editor: on
-- Exec Path: `/opt/homebrew/bin/code` on this Mac (your local path elsewhere)
-- Exec Flags: `{project} --goto {file}:{line}:{col}`
-
-This is an optional personal editor preference, not a shared project setting.
-
-## Troubleshooting
-
-- **Wrong engine version:** check `godot --version` against `.godot-version`.
-- **Missing completion:** open this project in Godot; ensure another Godot project
-  is not occupying port 6008, then reconnect the language server in VS Code.
-- **Debugger fails:** check the executable path and ensure port 6007 is available.
-- **Import or script errors:** run `python3 tools/dev.py check` and fix the first error.
-- **macOS app prompt:** approve the official signed app through normal macOS UI.
-
-References: [Godot Tools](https://github.com/godotengine/godot-vscode-plugin),
-[Godot command line](https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html).
+If diagnostics are missing, check that the intended Godot editor owns local LSP port 6008. Debugging uses port 6007. For optional Godot → VS Code navigation, enable the external text editor in Godot's Editor Settings, choose your local `code` executable and set its flags to `{project} --goto {file}:{line}:{col}`.

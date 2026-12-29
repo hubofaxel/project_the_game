@@ -29,8 +29,10 @@ func _run() -> void:
 	for path in _scene_paths("res://scenes"):
 		_check_scene(path)
 	_check_coin()
-	_check_backgrounds()
-	await _check_switching()
+	var game = MAIN.instantiate()
+	_check_backgrounds(game.REPLAY_LEVELS)
+	await _check_switching(game)
+	game.free()
 	for issue in issues:
 		push_error("Palette: " + issue)
 	if issues.is_empty():
@@ -68,15 +70,18 @@ func _check_scene(path: String) -> void:
 		return
 	for node in range(state.get_node_count()):
 		var saved := _saved(state, node)
+		var where := "%s %s" % [path, state.get_node_path(node)]
+		var type := state.get_node_type(node)
 		if saved.get("script") != PALETTE_COLOR:
+			if type in [&"ColorRect", &"Polygon2D", &"Line2D"] or (type == &"Label" and (
+					saved.has("theme_override_colors/font_color") or saved.has("theme_override_colors/font_outline_color"))):
+				issues.append("%s: assign PaletteColor and a role" % where)
 			continue
 		tagged += 1
-		var where := "%s %s" % [path, state.get_node_path(node)]
 		var role: String = saved.get("role", "")
 		if not Palette.has_role(role):
 			issues.append("%s: unknown role \"%s\"" % [where, role])
 			continue
-		var type := state.get_node_type(node)
 		var key := _color_property(type)
 		var stored: Variant = saved.get(key, ClassDB.class_get_property_default_value(type, key))
 		var expected := Palette.of(role, palette)
@@ -87,6 +92,8 @@ func _check_scene(path: String) -> void:
 		if "Magma" in str(state.get_node_path(node)) and role != "hazard":
 			issues.append("%s: magma should use role \"hazard\", not \"%s\"" % [where, role])
 		var outline_role: String = saved.get("outline_role", "")
+		if saved.has("theme_override_colors/font_outline_color") and outline_role.is_empty():
+			issues.append("%s: choose an outline_role for the text outline" % where)
 		if not outline_role.is_empty():
 			if not Palette.has_role(outline_role) or not ClassDB.is_parent_class(type, &"Label"):
 				issues.append("%s: outline_role \"%s\" needs a known role on a Label" % [where, outline_role])
@@ -115,17 +122,21 @@ func _check_coin() -> void:
 	coin.free()
 
 # Every level shows its palette's background, behind the level and unable to touch anything.
-func _check_backgrounds() -> void:
+func _check_backgrounds(roster: Array) -> void:
 	for script: GDScript in ROLE_SCRIPTS:
 		for role in script.get_script_constant_map().get("ROLES", []):
 			if not Palette.has_role(role):
 				issues.append("%s draws with unknown role \"%s\"" % [script.resource_path, role])
-	for number in range(1, 11):
-		var path := "res://scenes/levels/level_%d.tscn" % number
-		var level: Node = (load(path) as PackedScene).instantiate()
+	for index in range(roster.size()):
+		var scene: PackedScene = roster[index]
+		var path := scene.resource_path
+		var level := scene.instantiate()
+		var expected_palette := "daybreak" if index < 5 else "ember"
+		if level.palette != expected_palette:
+			issues.append("%s: expected %s in slot %d, found %s" % [path, expected_palette, index + 1, level.palette])
 		var background := level.get_node_or_null("Background")
 		var wanted: String = BACKGROUNDS.get(level.palette, "")
-		if background == null or background.scene_file_path != wanted:
+		if wanted.is_empty() or background == null or background.scene_file_path != wanted:
 			issues.append("%s: needs the %s background %s" % [path, level.palette, wanted])
 		elif not background is CanvasLayer or background.layer >= 0:
 			issues.append("%s: background should be a CanvasLayer behind the level" % path)
@@ -134,15 +145,16 @@ func _check_backgrounds() -> void:
 		level.free()
 
 # Play a daybreak level, then an ember one, then the daybreak one again in the same game.
-func _check_switching() -> void:
-	var game = MAIN.instantiate()
-	game.progress_path = OS.get_temp_dir().path_join("palette-%d.cfg" % OS.get_process_id())
+func _check_switching(game: Node) -> void:
+	game.progress_path = OS.get_temp_dir().path_join("palette-%d-%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()])
 	game.initial_level = game.REPLAY_LEVELS[2]
 	root.add_child(game)
 	await process_frame
 	for number: int in [3, 7, 3]:
 		if game.current_level.scene_file_path != game.REPLAY_LEVELS[number - 1].resource_path:
-			game.load_level(game.REPLAY_LEVELS[number - 1])
+			if not game.load_level(game.REPLAY_LEVELS[number - 1]):
+				issues.append("Could not switch to level %d" % number)
+				break
 		await process_frame
 		var palette: String = game.current_level.palette
 		var checks := {
@@ -164,7 +176,6 @@ func _check_switching() -> void:
 				issues.append("Level %d (%s): %s shows %s, expected %s" % [number, palette, what, shown, expected])
 	if FileAccess.file_exists(game.progress_path):
 		DirAccess.remove_absolute(game.progress_path)
-	game.free()
 
 func _first_with_role(from: Node, role: String) -> CanvasItem:
 	for node in from.find_children("*", "CanvasItem", true, false):

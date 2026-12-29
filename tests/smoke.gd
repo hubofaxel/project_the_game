@@ -22,7 +22,7 @@ func _run() -> void:
 		quit(1)
 		return
 	var game = scene.instantiate()
-	game.progress_path = OS.get_temp_dir().path_join("game-progress-%d.cfg" % Time.get_ticks_usec())
+	game.progress_path = OS.get_temp_dir().path_join("game-progress-%d-%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()])
 	root.add_child(game)
 	current_scene = game
 	await process_frame
@@ -325,7 +325,16 @@ func _run() -> void:
 	game._close_levels()
 	game._toggle_pause()
 	await check_level_ten(game)
-	game.get_node("UI/GameOverPanel/VBoxContainer/LevelsButton").pressed.emit()
+	var completion: Control = game.get_node("UI/GameOverPanel")
+	var replay_button: Button = completion.get_node("VBoxContainer/LevelsButton")
+	check(replay_button.is_visible_in_tree(), "Completion offers level replay")
+	replay_button.pressed.emit()
+	check(paused and levels.visible and not completion.visible, "Levels opens over the paused final level")
+	levels.get_node("Back").pressed.emit()
+	check(paused and replay_button.is_visible_in_tree() and not levels.visible and not game.get_node("UI/PauseMenu").visible,
+			"Back returns to the completion panel and keeps the game paused")
+	replay_button.pressed.emit()
+	check(levels.visible and not completion.visible, "Levels reopens after Back")
 	check(not five.disabled and five.get_node("Crown").visible and not five.get_node("Skull").visible, "Winning awards bronze crown")
 	check(not levels.get_node("LevelRow/Six").disabled, "Completed level six unlocks")
 	check(not levels.get_node("LevelRow/Seven").disabled, "Completed level seven unlocks")
@@ -333,7 +342,8 @@ func _run() -> void:
 	check(not nine.disabled, "Completed level nine unlocks")
 	check(not ten.disabled, "Completed level ten unlocks")
 	nine.pressed.emit()
-	check(not paused and game.current_level.level_name == "Level 9", "Replays level nine")
+	check(not paused and not levels.visible and not completion.visible and game.current_level.level_name == "Level 9",
+			"Replaying level nine from completion closes the menus and resumes play")
 	game._toggle_pause()
 	open_levels.pressed.emit()
 	ten.pressed.emit()
@@ -482,8 +492,8 @@ func early_press_speed(player: PlayerController, fall_ticks: int, early: int, ho
 	Input.action_release("ui_up")
 	return speed
 
-## Level six: a tapped hop is safe under the spiked ceiling, a held jump is not,
-## and its exit ends the game. Layout is sampled from the scene so it can move.
+## Level six: tap to hop under the spiked ceiling, then exit to level seven.
+## Layout is sampled from the scene so it can move.
 func check_level_six(game: Node) -> void:
 	var level = game.current_level
 	var coin_label = game.get_node("UI/CoinLabel")
@@ -813,7 +823,7 @@ func check_coins(game: Node, count: int, total: int, description: String) -> voi
 
 ## Level nine, "Over and Under": hop out under the spiked roof, climb at the
 ## far end, then run back over the roof to the exit above the start. There is
-## no text: the coins and the open sky show the way. Positions are read from
+## no text: the coins and the skylight show the way. Positions are read from
 ## the scene so the course can be reshaped.
 func check_level_nine(game: Node) -> void:
 	var level = game.current_level

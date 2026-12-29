@@ -19,6 +19,34 @@
             }
         },
         {
+            "label": "Godot: check-levels",
+            "type": "process",
+            "command": "python3",
+            "args": [
+                "${workspaceFolder}/tools/dev.py",
+                "check-levels"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [],
+            "group": "test"
+        },
+        {
+            "label": "Godot: playtest",
+            "type": "process",
+            "command": "python3",
+            "args": [
+                "${workspaceFolder}/tools/dev.py",
+                "playtest",
+                "${input:level}"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": []
+        },
+        {
             "label": "Godot: editor",
             "type": "process",
             "command": "python3",
@@ -43,6 +71,14 @@
                 "cwd": "${workspaceFolder}"
             },
             "problemMatcher": []
+        }
+    ],
+    "inputs": [
+        {
+            "id": "level",
+            "type": "promptString",
+            "description": "Starting level for a playtest with temporary progress",
+            "default": "1"
         }
     ]
 }

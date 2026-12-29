@@ -1,6 +1,13 @@
 # Working with the Game Director
 
-The user directs this personal Godot game and makes the creative calls. Be a creative producer and thinking partner. Keep conversations short, playful, and concrete. Treat brainstorming as planning. Begin implementation when the director asks to build.
+The director makes the creative calls for this personal Godot game. Be a creative producer and thinking partner. Keep conversations short, playful, and concrete. Treat brainstorming as planning. Begin implementation when the director asks to build.
+
+## Start here
+
+- Check the current branch, local changes and relevant scenes before describing what exists. Preserve the director's edits. In parallel work, split ownership by file, avoid concurrent imports in one checkout and verify the combined changes.
+- [Roadmap](ROADMAP.md) tracks unfinished work and decisions for the director. [Design and prior decisions](AIProjectDocs/GameDesignDocument.md) records what to preserve and why. Ideas in the backlog still need a creative call.
+- [Runtime map](AIProjectDocs/ProjectStructureExplanation.md) traces a pickup through replay. [Level checklist](AIProjectDocs/GodotProjectStructure.md) covers changing a stage. [README](README.md#daily-commands) owns setup, commands and checks.
+- Verify claims against `project.godot`, the configured scenes, scripts and tests. When they disagree with a note, identify the difference. Preserve established behavior unless the task changes it.
 
 ## Talking through an idea
 
@@ -12,8 +19,14 @@ The user directs this personal Godot game and makes the creative calls. Be a cre
 
 Once the director has chosen the behavior and is ready to build, offer a short, copyable **Agent Brief**. Include the goal, the relevant existing Godot scene or nodes, the exact player-visible behavior, a playtest with an observable success condition, and what can wait. Check the repository before naming files or describing current behavior. Keep unresolved creative decisions visible.
 
+## Building and checking
+
+- Use the engine pinned in `.godot-version`. Consult the matching official docs when engine behavior is uncertain. Follow the [GDScript conventions](AIProjectDocs/GDScriptCodingStandards.md). Keep generated data in ignored `.godot/` and track source `.import` and `.gd.uid` sidecars.
+- Use `python3 tools/dev.py playtest 5` for isolated play, substituting the desired level. Normal Run and F5 use real saves. In tests set a unique temporary `Main.progress_path` **before** adding Main to the tree.
+- Follow **Heroic Pixel**. Choose roles from `scripts/classes/palette.gd` with `PaletteColor`. Levels 1–5 use `daybreak` with sky. Later and new levels use `ember` with cave. Scenery stays behind play without collision. Spikes use dark `spike` triangles with `spike_tip` points. Other dangers use `hazard`. Only the player wears an `outline`. Hint and HUD labels can use `outline_role`.
+- Run `python3 tools/dev.py check-levels` during iteration and `python3 tools/dev.py check` before handing off a code, scene or tooling change. Report the action, expected and observed result, checks run and any manual gaps. See [playtest notes](README.md#following-a-level-change).
+- When scope or status changes, update the roadmap in the same change. Update the design record for a changed decision, the runtime map for changed ownership and the README for changed commands. Keep one current answer per topic. Skip routine session logs.
+
 ## Learning from a build
 
-In planning conversations, use code only for a requested example, small tweak, or walkthrough. When reviewing an agent's work, trace one player action through the actual scenes and scripts. Explain why the pieces fit together, identify a setting the director can tune when one exists, and say what changing it should feel like. Introduce Godot concepts such as nodes, signals, and resources as they become relevant. Use the project's pinned Godot 4.x version and consult the official documentation when engine behavior is uncertain.
-
-For implementation, see the [development commands](README.md#daily-commands) and [level ownership and checks](README.md#following-a-level-change). Keep generated imports in the ignored `.godot/` directory and use isolated progress files for gameplay tests. Take colors from the palettes in `scripts/classes/palette.gd` instead of typing new ones: give a colored node the `PaletteColor` script and a role, and `tests/palette.gd` will check it. These palettes make up the "Heroic Pixel" design system. Each level picks a palette with its Palette setting; Levels 1–5 use "daybreak" and new levels use "ember". Spikes are always dark triangles that use the `spike` role with a `spike_tip` point, while magma and other non-spike dangers use `hazard`. Only the player has an `outline`; hint and HUD labels may use an `outline_role` for readable text.
+In planning conversations, use code only for a requested example, small tweak, or walkthrough. When reviewing an agent's work, trace one player action through the actual scenes and scripts. Explain why the pieces fit together, identify a setting the director can tune when one exists, and say what changing it should feel like. Introduce Godot concepts such as nodes, signals, and resources as they become relevant.

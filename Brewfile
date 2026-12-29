@@ -1,3 +1,2 @@
-# Development tools for macOS. See .godot-version for the tested engine version.
-cask "godot"
+# Optional editor only. Install the pinned Godot build from the archive in README.md.
 cask "visual-studio-code"

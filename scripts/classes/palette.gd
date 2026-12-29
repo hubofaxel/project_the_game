@@ -23,8 +23,14 @@ extends RefCounted
 const DEFAULT := "ember"
 const GROUP := &"palette_color"
 
+# The climb's bronze replay badge stays the same across levels.
+const BADGE := Color(0.83, 0.52, 0.27, 1)
+const BADGE_SHADOW := Color(0.16, 0.09, 0.06, 1)
+
 const THEMES := {
 	"ember": {
+		"badge": BADGE,
+		"badge_shadow": BADGE_SHADOW,
 		"backdrop": Color("#1f1420"),
 		"solid": Color("#47333f"),
 		"ledge": Color("#6e525c"),
@@ -54,6 +60,8 @@ const THEMES := {
 		"text": Color("#fff4e0"),
 	},
 	"daybreak": {
+		"badge": BADGE,
+		"badge_shadow": BADGE_SHADOW,
 		"backdrop": Color("#4a90e2"),
 		"solid": Color("#22463f"),
 		"ledge": Color("#6fbf4e"),
@@ -83,6 +91,8 @@ const THEMES := {
 		"text": Color("#fff4e0"),
 	},
 	"classic": {
+		"badge": BADGE,
+		"badge_shadow": BADGE_SHADOW,
 		"backdrop": Color(0.3, 0.3, 0.3),
 		"solid": Color(0.4, 0.2, 0.1),
 		"ledge": Color(0.47, 0.29, 0.19),

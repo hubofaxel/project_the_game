@@ -23,15 +23,17 @@ var settings: Dictionary = {
 # Private variables
 var _is_paused: bool = false
 var _is_game_over: bool = false
+var _use_settings_file := not OS.get_cmdline_user_args().has("--no-settings")
 
 # Built-in virtual methods
 func _ready() -> void:
-	# Load saved settings
-	_load_settings()
+	# Automated checks and isolated playtests use defaults throughout the run.
+	if _use_settings_file:
+		_load_settings()
 
 func _notification(what: int) -> void:
 	# Save settings when the game is about to close
-	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+	if _use_settings_file and what == NOTIFICATION_WM_CLOSE_REQUEST:
 		_save_settings()
 
 # Public methods

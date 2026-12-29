@@ -1,101 +1,13 @@
-# GDScript Coding Standards
+# GDScript conventions
 
-## Official Documentation Reference
-Based on [Godot 4.x Documentation - GDScript style guide](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_styleguide.html)
+Follow the project's [.editorconfig](../.editorconfig) and the [Godot 4.7 style guide](https://docs.godotengine.org/en/4.7/tutorials/scripting/gdscript/gdscript_styleguide.html). Keep changes local to the feature.
 
-## Naming Conventions
+- Indent GDScript with tabs, displayed four spaces wide. Use UTF-8 and LF.
+- Use `snake_case` for files, functions, signals and variables, `PascalCase` for classes and scene nodes, and `ALL_CAPS` for constants. Prefix internal helpers and state with `_`. Keep existing node paths stable.
+- Type parameters and return values. Use `:=` when the expression has a clear static type. Document exported tuning values with what changing them feels like and their units.
+- Follow the surrounding script's order. Put declarations above engine callbacks, public methods, private helpers and signal handlers. Explain timing, ownership or a design choice when it might be surprising.
+- Inspect the scene's saved connections before adding code connections. Fixed buttons and spikes are wired in scenes. Main connects runtime players, stages and replay slots in code. Avoid double connections.
+- Use `@onready` for live child references and `get_node_or_null` for off-tree checks. Validate required bindings before activation. Guard deferred callbacks against a replaced stage or player.
+- Keep attempt state on its owner. See the [runtime map](ProjectStructureExplanation.md) and [level checklist](GodotProjectStructure.md) before adding another global, a color, or a new gameplay signal.
 
-### Files
-- Use snake_case for file names: `player_controller.gd`, `main_menu.tscn`
-
-### Classes (via `class_name`)
-- Use PascalCase: `PlayerController`, `EnemySpawner`
-
-### Functions and Variables
-- Use snake_case: `func move_player():`, `var player_health = 100`
-- Constants should use ALL_CAPS: `const MAX_SPEED = 500`
-- Signals should use snake_case: `signal health_depleted`
-
-### Private Functions and Variables
-- Prefix with underscore: `func _private_function():`, `var _internal_state = 0`
-
-## Code Structure
-
-### Script Structure
-```gdscript
-# Meta information comment (author, description, etc.)
-class_name MyClass
-extends Node
-
-# Signals
-signal health_changed(new_health)
-
-# Enums
-enum {IDLE, RUNNING, JUMPING}
-
-# Constants
-const MAX_SPEED = 500
-
-# Exported variables
-@export var health: int = 100
-
-# Public variables
-var velocity: Vector2 = Vector2.ZERO
-
-# Private variables
-var _private_var: bool = false
-
-# Onready variables
-@onready var sprite = $Sprite2D
-
-# Built-in virtual methods
-func _ready():
-    pass
-
-func _process(delta):
-    pass
-
-# Public methods
-func take_damage(amount: int) -> void:
-    health -= amount
-    health_changed.emit(health)
-
-# Private methods
-func _handle_movement() -> void:
-    pass
-```
-
-## Best Practices
-
-1. **Type Hints**: Use type hints for function parameters and return values
-   ```gdscript
-   func calculate_damage(base_damage: int, multiplier: float) -> int:
-       return int(base_damage * multiplier)
-   ```
-
-2. **Comments**: Use comments to explain why, not what
-   ```gdscript
-   # Increase speed when player has the speed powerup
-   if has_powerup:
-       speed *= 1.5
-   ```
-
-3. **Signal Connections**: Prefer connecting signals in code rather than in the editor for better tracking
-   ```gdscript
-   func _ready():
-       button.pressed.connect(_on_button_pressed)
-   ```
-
-4. **Node References**: Use `@onready` for node references
-   ```gdscript
-   @onready var animation_player = $AnimationPlayer
-   ```
-
-5. **Error Handling**: Check for null or invalid values
-   ```gdscript
-   if target != null and is_instance_valid(target):
-       # Do something with target
-   ```
-
-## Version Information
-- Documentation based on Godot 4.x
+Run the [development checks](../README.md#daily-commands) and add a regression case for changed behavior. Preserve generated script UIDs when moving a script.

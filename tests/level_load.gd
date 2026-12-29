@@ -4,6 +4,7 @@ extends SceneTree
 const MAIN := preload("res://scenes/main.tscn")
 const LEVEL_ONE := preload("res://scenes/levels/level_1.tscn")
 const LEVEL_TWO := preload("res://scenes/levels/level_2.tscn")
+const MAGMA_RUN := preload("res://scenes/levels/level_10.tscn")
 
 class InvalidLevel extends Node2D:
 	signal coin_count_changed(count: int)
@@ -99,6 +100,14 @@ func _exercise_loads() -> bool:
 	broken_level.free()
 	if packed != OK or game.load_level(broken_exit):
 		return _fail("a level with only a disabled exit shape must be rejected before replacement")
+	var run := MAGMA_RUN.instantiate()
+	run.get_node("PlayerSpawn").free()
+	var spawn_error: String = game.level_contract_error(run)
+	var missing_spawn := PackedScene.new()
+	packed = missing_spawn.pack(run)
+	run.free()
+	if not spawn_error.contains("PlayerSpawn") or packed != OK or game.load_level(missing_spawn):
+		return _fail("Magma Run without PlayerSpawn must be rejected before replacement")
 	if level.is_queued_for_deletion() or player.is_queued_for_deletion() or level.get_parent() != container:
 		return _fail("rejection removed or queued the active Level 1 or its player")
 	await process_frame
