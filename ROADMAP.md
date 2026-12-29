@@ -19,6 +19,14 @@ Last reviewed 2026-12-29 against the ten-level build. This is the single list of
 | --- | --- | --- |
 | 1 | **Controller coverage.** Movement and jump have pad bindings. Level 5's start action binds only E. | With a physical pad, run `python3 tools/dev.py playtest 5`. Record the device and first blocked action through movement, jumping, the climb switch and menus. The director decides whether to support a controller-only route and which button should start the climb. |
 
+## Questions for the director
+
+- **Keep the bigger spike tips?** The bright tips now fill the top half of each spike. The [Heroic Pixel](AIProjectDocs/GameDesignDocument.md#decisions-to-preserve) art plan called for only 2–3 bright pixels at each point. Bigger tips are easier to spot in the dark cave and are the recommended choice. Smaller tips leave the spikes darker and match the plan. The area that hurts is the same either way. To decide, run `python3 tools/dev.py playtest 6` for the cave and `python3 tools/dev.py playtest 3` for the sky. If smaller wins, change `Tips` in [spikes](scenes/hazards/spikes.tscn) and the minimum tip size in the [palette checks](tests/palette.gd).
+
+## Seen but not decided
+
+- **Faint doors and coins** — Palette values give the locked exit about 2:1 contrast against the cave on 6–10. On the pale part of the Daybreak sky the open exit and coins drop to about 1.1:1. Large shapes usually need about 3:1. Look at these in a playtest before choosing a fix.
+
 ## Before extending these systems
 
 - **Progress and menus** — Main owns stage changes, pause and unlocks. The older GameManager fields and unused Game UI script overlap that work. Before introducing new menus or lives, decide which behavior belongs in the game. Keep one owner and test a reset, replay and relaunch. A level file rename needs a plan for existing unlock keys.
