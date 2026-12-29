@@ -4,7 +4,8 @@ The director makes the creative calls for this personal Godot game. Be a creativ
 
 ## Start here
 
-- Check the current branch, local changes and relevant scenes before describing what exists. Preserve the director's edits. In parallel work, split ownership by file, avoid concurrent imports in one checkout and verify the combined changes.
+- Start with `git status -sb` and `git log -3 --oneline`. Check the relevant scenes and preserve the director's edits. In parallel work, split ownership by file, avoid concurrent imports in one checkout and verify the combined changes.
+- [Claude Code](CLAUDE.md) imports this guide and the roadmap. Keep shared instructions here. When reporting CI, match the [validation run](https://github.com/hubofaxel/project_the_game/actions/workflows/validate.yml) to the commit being shared.
 - [Roadmap](ROADMAP.md) tracks unfinished work and decisions for the director. [Design and prior decisions](AIProjectDocs/GameDesignDocument.md) records what to preserve and why. Ideas in the backlog still need a creative call.
 - [Runtime map](AIProjectDocs/ProjectStructureExplanation.md) traces a pickup through replay. [Level checklist](AIProjectDocs/GodotProjectStructure.md) covers changing a stage. [README](README.md#daily-commands) owns setup, commands and checks.
 - Verify claims against `project.godot`, the configured scenes, scripts and tests. When they disagree with a note, identify the difference. Preserve established behavior unless the task changes it.
