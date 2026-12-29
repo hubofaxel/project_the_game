@@ -170,6 +170,7 @@ func _finish_level(level: Node) -> void:
 		_game_paused = true
 		_ui.show_game_over("All levels complete!")
 		$UI/GameOverPanel/VBoxContainer/LevelsButton.show()
+		$UI/GameOverPanel/VBoxContainer/LevelsButton.grab_focus()
 
 func _spawn_player() -> void:
 	# Find spawn point in current level
@@ -198,6 +199,8 @@ func _toggle_pause() -> void:
 	_game_paused = !_game_paused
 	get_tree().paused = _game_paused
 	_pause_menu.visible = _game_paused
+	if _game_paused:
+		$UI/PauseMenu/VBoxContainer/ResumeButton.grab_focus()
 
 # Signal handlers
 func _on_player_died() -> void:
@@ -209,6 +212,7 @@ func _on_player_died() -> void:
 	await get_tree().create_timer(1.0, false).timeout
 	if dead_player.get_ref() == player and is_instance_valid(player):
 		_ui.show_game_over()
+		$UI/GameOverPanel/VBoxContainer/RestartButton.grab_focus()
 
 func _on_pause_menu_resume() -> void:
 	"""
@@ -223,17 +227,33 @@ func _on_pause_menu_quit() -> void:
 	get_tree().quit()
 
 func _open_levels() -> void:
+	var back: Button = $UI/LevelsPanel/Back
+	var previous: Button
+	back.focus_neighbor_top = ^"."
 	for index in range(REPLAY_LEVELS.size()):
 		var button: Button = $UI/LevelsPanel/LevelRow.get_child(index)
 		button.disabled = not _has_beaten(index)
+		# Disabled buttons still accept arrow and Tab focus unless explicitly skipped.
+		button.focus_mode = Control.FOCUS_NONE if button.disabled else Control.FOCUS_ALL
 		button.tooltip_text = "Beat this level to unlock replay." if button.disabled else "Replay level %d" % (index + 1)
+		if button.disabled:
+			continue
+		# Keep horizontal navigation in the row, even with gaps in the saved unlocks.
+		button.focus_neighbor_bottom = button.get_path_to(back)
+		button.focus_neighbor_left = button.get_path_to(previous) if previous else ^"."
+		button.focus_neighbor_right = ^"."
+		if previous:
+			previous.focus_neighbor_right = previous.get_path_to(button)
+		else:
+			back.focus_neighbor_top = back.get_path_to(button)
+		previous = button
 	var five := $UI/LevelsPanel/LevelRow/Five
 	five.get_node("Skull").visible = five.disabled
 	five.get_node("Crown").visible = not five.disabled
 	_pause_menu.hide()
 	_ui.game_over_panel.hide()
 	$UI/LevelsPanel.show()
-	$UI/LevelsPanel/Back.grab_focus()
+	back.grab_focus()
 
 func _has_beaten(index: int) -> bool:
 	var saved: Variant = _progress.get_value("completed", REPLAY_LEVELS[index].resource_path, false)
@@ -241,11 +261,9 @@ func _has_beaten(index: int) -> bool:
 
 func _close_levels() -> void:
 	$UI/LevelsPanel.hide()
-	if current_level.completed:
-		_ui.game_over_panel.show()
-	else:
-		_pause_menu.show()
-		$UI/PauseMenu/VBoxContainer/LevelsButton.grab_focus()
+	var menu: Control = _ui.game_over_panel if current_level.completed else _pause_menu
+	menu.show()
+	menu.get_node("VBoxContainer/LevelsButton").grab_focus()
 
 func _replay_level(index: int) -> void:
 	if not $UI/LevelsPanel.visible or not _has_beaten(index):

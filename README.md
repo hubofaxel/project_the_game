@@ -11,10 +11,12 @@ A ten-level 2D platformer. Collect every coin to open the exit, dodge spikes and
 | Move | A / D or Left / Right |
 | Jump | W or Up. Tap to hop, hold to jump high. |
 | Start the Level 5 climb | E or click **Start magma climb** |
-| Pause, resume or back out of Levels | Escape |
-| Retry or replay | Pause → Reset or Levels. Spikes and active magma automatically restart the attempt and restore its coins. |
+| Pause or resume | Escape. Pause starts on **Resume**, so Enter also returns to play. |
+| Reset the current attempt | Escape → Down → Enter. Spikes and active magma also restart the attempt and restore its coins. |
+| Choose a replay | Escape → Down twice → Enter opens **Levels** on **Back**. Press Up to reach the first completed level, Left or Right to choose, then Enter to play. Locked levels are skipped. |
+| Leave Levels | Press Escape to return to the previous menu. You can also press Down from a level and Enter on **Back**. |
 
-Use the pointer for menu buttons. The [first pause can lack keyboard focus](ROADMAP.md#next-checks). D-pad and left stick bindings exist for movement and jump. The climb action only binds E. Controller-only play still needs hardware testing.
+Use the arrows to move the highlight and Enter to select. The completion screen starts on **Levels** and Game Over starts on **Restart**. Mouse controls still work. D-pad and left stick bindings exist for movement and jump. The climb action only binds E. Controller-only play still needs hardware testing.
 
 ## Development environment
 
@@ -46,9 +48,9 @@ Use **playtest** to try a stage directly. It goes through Main, preserves the au
 | [Palette](tests/palette.gd) | Stored colors, roles, coin gradient, scenery for each replay level and live Daybreak → Ember → Daybreak switches |
 | [Loading](tests/level_load.gd) | Rejected replacements preserve the active attempt, retry works and old signals cannot affect the new stage |
 | [Progression](tests/progression.gd) | All nine coin gates, partial pickup and reset, entry after opening, final pickup inside the door, one completion and the correct saved unlock |
-| [Smoke](tests/smoke.gd) | Movement, jump timing, collisions, hazards, routes, pause, completion, replay and saved unlocks after reloading Main |
+| [Smoke](tests/smoke.gd) | Movement, jump timing, hazards, routes, saved unlocks and keyboard navigation through pause, reset, Game Over, completion and replay |
 
-Headless checks combine inputs, direct pickups, repositioning and button signals. They cannot judge visual clarity or prove every route and menu works with physical controls.
+The keyboard regressions send key presses and releases through Godot and check focus and gameplay outcomes. Other checks also use direct pickups, repositioning and button signals. Use a windowed playtest to judge visibility.
 
 ### Following a level change
 

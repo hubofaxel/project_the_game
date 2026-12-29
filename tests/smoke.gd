@@ -15,6 +15,25 @@ func check(condition: bool, description: String) -> void:
 		failures.append(description)
 		push_error(description)
 
+# Send real key presses and releases through Godot's GUI, including while paused.
+func tap_key(code: Key) -> void:
+	for down in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = code
+		event.physical_keycode = code
+		event.pressed = down
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+		# Main polls Escape in _process. Give the new panel time to lay out.
+		await process_frame
+		await process_frame
+
+func open_levels_with_keyboard() -> void:
+	await tap_key(KEY_ESCAPE)
+	await tap_key(KEY_DOWN)
+	await tap_key(KEY_DOWN)
+	await tap_key(KEY_ENTER)
+
 func _run() -> void:
 	var scene = load(ProjectSettings.get_setting("application/run/main_scene")) as PackedScene
 	if scene == null:
@@ -82,23 +101,43 @@ func _run() -> void:
 	check(not game.player.is_on_floor() and is_zero_approx(game.player.velocity.x), "Letting go in mid-air stops sideways drift")
 	await check_forgiving_jump(game.player)
 
-	game._toggle_pause()
-	await process_frame
+	var pause_menu: Control = game.get_node("UI/PauseMenu")
+	var resume: Button = pause_menu.get_node("VBoxContainer/ResumeButton")
+	var reset: Button = pause_menu.get_node("VBoxContainer/ResetButton")
+	var open_levels: Button = pause_menu.get_node("VBoxContainer/LevelsButton")
+	var levels: Control = game.get_node("UI/LevelsPanel")
+	var back: Button = levels.get_node("Back")
+	var one: Button = levels.get_node("LevelRow/One")
+	var two: Button = levels.get_node("LevelRow/Two")
+	await tap_key(KEY_ESCAPE)
+	check(pause_menu.visible and resume.has_focus(), "Escape focuses Resume on first pause")
 	check(paused, "Pause stops scene tree")
 	check(not game.player.can_process(), "Player does not process while paused")
 	check(game.get_node("UI").can_process(), "Pause menu remains interactive")
 	check(game.can_process(), "Pause input handler remains active")
-	var levels = game.get_node("UI/LevelsPanel")
-	var one = levels.get_node("LevelRow/One")
-	var two = levels.get_node("LevelRow/Two")
-	var open_levels = game.get_node("UI/PauseMenu/VBoxContainer/LevelsButton")
-	open_levels.pressed.emit()
+	await tap_key(KEY_ENTER)
+	check(not paused and not pause_menu.visible and root.gui_get_focus_owner() == null, "Enter resumes and clears menu focus")
+	await tap_key(KEY_ESCAPE)
+	await tap_key(KEY_DOWN)
+	check(reset.has_focus(), "Down from Resume focuses Reset")
+	await tap_key(KEY_DOWN)
+	check(open_levels.has_focus(), "Down from Reset focuses Levels")
+	await tap_key(KEY_ENTER)
 	check(levels.visible and one.disabled and two.disabled, "Unbeaten levels locked")
+	await tap_key(KEY_UP)
+	check(paused and back.has_focus(), "Back keeps focus when every replay is locked")
+	await tap_key(KEY_TAB)
+	check(back.has_focus(), "Tab cannot focus a locked replay")
+	# Even an explicit activation outside keyboard navigation must respect the lock.
 	one.pressed.emit()
 	check(paused and levels.visible, "Locked selection cannot start a level")
-	levels.get_node("Back").pressed.emit()
-	game.get_node("UI/PauseMenu/VBoxContainer/ResumeButton").pressed.emit()
-	check(not paused, "Resume button unpauses game")
+	await tap_key(KEY_ESCAPE)
+	check(paused and not levels.visible and open_levels.has_focus(), "Escape returns from Levels to its pause button")
+	await tap_key(KEY_ESCAPE)
+	check(not paused and not pause_menu.visible, "Another Escape resumes the game")
+	if not failures.is_empty():
+		quit(1)
+		return
 
 	check(not game.has_node("UI/ScoreLabel"), "No score in HUD")
 	await touch_exit(game)
@@ -118,9 +157,10 @@ func _run() -> void:
 		check(coin_label.text == "Coins: %d/3" % (index + 1), "Each coin counts once")
 	game.player.take_damage(25)
 	var old_player = weakref(game.player)
-	game._toggle_pause()
-	game.get_node("UI/PauseMenu/VBoxContainer/ResetButton").pressed.emit()
-	check(not paused, "Reset resumes play")
+	await tap_key(KEY_ESCAPE)
+	await tap_key(KEY_DOWN)
+	await tap_key(KEY_ENTER)
+	check(not paused and not pause_menu.visible and root.gui_get_focus_owner() == null, "Escape, Down, Enter resets and resumes play")
 	await process_frame
 	await process_frame
 	check(old_player.get_ref() == null, "Restart frees previous player")
@@ -133,8 +173,8 @@ func _run() -> void:
 	game.player.take_damage(100)
 	await create_timer(1.1).timeout
 	check(game.get_node("UI/GameOverPanel").visible, "Death shows game over")
-	game.get_node("UI/GameOverPanel/VBoxContainer/RestartButton").pressed.emit()
-	await process_frame
+	check(game.get_node("UI/GameOverPanel/VBoxContainer/RestartButton").has_focus(), "Game Over focuses Restart")
+	await tap_key(KEY_ENTER)
 	check(not game.get_node("UI/GameOverPanel").visible, "Restart hides game over")
 	check(game.player.health == 100, "Restart restores player health")
 	await check_walls(game)
@@ -146,11 +186,17 @@ func _run() -> void:
 			break
 	Input.action_release("ui_right")
 	check(game.current_level.level_name == "Level 2", "Walking right collects three coins and reaches level two")
-	game._toggle_pause()
-	open_levels.pressed.emit()
+	await open_levels_with_keyboard()
 	check(not one.disabled and two.disabled, "Only level one unlocked")
-	levels.get_node("Back").pressed.emit()
-	game._toggle_pause()
+	await tap_key(KEY_UP)
+	check(one.has_focus(), "Up from Back reaches the first completed level")
+	await tap_key(KEY_RIGHT)
+	check(one.has_focus(), "Right skips locked levels")
+	await tap_key(KEY_DOWN)
+	check(back.has_focus(), "Down from the replay row returns to Back")
+	await tap_key(KEY_ENTER)
+	check(paused and open_levels.has_focus(), "Back restores focus to the pause menu's Levels button")
+	await tap_key(KEY_ESCAPE)
 	await check_walls(game)
 	game.restart_game()
 	game._toggle_pause()
@@ -327,13 +373,16 @@ func _run() -> void:
 	await check_level_ten(game)
 	var completion: Control = game.get_node("UI/GameOverPanel")
 	var replay_button: Button = completion.get_node("VBoxContainer/LevelsButton")
-	check(replay_button.is_visible_in_tree(), "Completion offers level replay")
-	replay_button.pressed.emit()
-	check(paused and levels.visible and not completion.visible, "Levels opens over the paused final level")
-	levels.get_node("Back").pressed.emit()
-	check(paused and replay_button.is_visible_in_tree() and not levels.visible and not game.get_node("UI/PauseMenu").visible,
-			"Back returns to the completion panel and keeps the game paused")
-	replay_button.pressed.emit()
+	check(replay_button.is_visible_in_tree() and replay_button.has_focus(), "Completion focuses Levels")
+	await tap_key(KEY_ENTER)
+	check(paused and levels.visible and not completion.visible and back.has_focus(), "Levels opens over the paused final level")
+	await tap_key(KEY_ENTER)
+	check(paused and replay_button.has_focus() and not levels.visible and not pause_menu.visible,
+			"Back restores focus to Levels on the completion panel")
+	await tap_key(KEY_ENTER)
+	await tap_key(KEY_ESCAPE)
+	check(paused and replay_button.has_focus(), "Escape also returns to completion without resuming")
+	await tap_key(KEY_ENTER)
 	check(levels.visible and not completion.visible, "Levels reopens after Back")
 	check(not five.disabled and five.get_node("Crown").visible and not five.get_node("Skull").visible, "Winning awards bronze crown")
 	check(not levels.get_node("LevelRow/Six").disabled, "Completed level six unlocks")
@@ -341,13 +390,22 @@ func _run() -> void:
 	check(not levels.get_node("LevelRow/Eight").disabled, "Completed level eight unlocks")
 	check(not nine.disabled, "Completed level nine unlocks")
 	check(not ten.disabled, "Completed level ten unlocks")
-	nine.pressed.emit()
+	await tap_key(KEY_UP)
+	for step in range(9):
+		await tap_key(KEY_RIGHT)
+	check(ten.has_focus(), "Right traverses the unlocked row to level ten")
+	await tap_key(KEY_LEFT)
+	check(nine.has_focus(), "Left selects level nine")
+	await tap_key(KEY_ENTER)
 	check(not paused and not levels.visible and not completion.visible and game.current_level.level_name == "Level 9",
 			"Replaying level nine from completion closes the menus and resumes play")
-	game._toggle_pause()
-	open_levels.pressed.emit()
-	ten.pressed.emit()
-	check(not paused and game.current_level.level_name == "Level 10" and not game.current_level.running, "Level ten replay starts with the magma waiting")
+	await open_levels_with_keyboard()
+	await tap_key(KEY_UP)
+	for step in range(9):
+		await tap_key(KEY_RIGHT)
+	await tap_key(KEY_ENTER)
+	check(not paused and not levels.visible and root.gui_get_focus_owner() == null and game.current_level.level_name == "Level 10"
+			and not game.current_level.running, "Keyboard replay from pause starts level ten with the magma waiting")
 	game._toggle_pause()
 	open_levels.pressed.emit()
 	five.pressed.emit()

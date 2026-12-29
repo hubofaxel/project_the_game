@@ -26,7 +26,8 @@ The separate [game_ui.gd](../scripts/ui/game_ui.gd) has an old health-bar interf
 ## Interruptions and endings
 
 - **Spike or active magma** — The level sets `restarting` and emits `spike_death`. Main ignores stale requests from outgoing stages and reloads the same scene. Reset also reloads it. Coins, platform timers and the player belong to that instance.
-- **Pause** — Main and UI keep processing while the stage is paused. Escape toggles pause or closes Levels. Back returns to whichever panel opened Levels during ordinary play or completion.
-- **Final exit** — A null `next_level` ends the campaign. Main saves the completion, leaves the stage in place, pauses, and shows **All levels complete!** with Levels available. A replay dismisses the panels and resumes play.
+- **Pause** — Main and UI keep processing while the stage is paused. Escape opens pause on Resume. Main gives focus to Restart after a Game Over.
+- **Levels** — Each time Main opens the panel it excludes locked buttons from keyboard focus and connects the remaining buttons in roster order. Back starts focused and stays reachable with Down. Back or Escape restores focus to the Levels button on the previous panel.
+- **Final exit** — A null `next_level` ends the campaign. Main saves the completion, leaves the stage in place, pauses, and shows **All levels complete!** with Levels focused. A replay dismisses the panels and resumes play.
 
 See the [verification matrix](../README.md#validation-and-version-control) for the test that exercises each boundary.
