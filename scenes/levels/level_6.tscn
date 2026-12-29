@@ -42,29 +42,40 @@ drag_horizontal_enabled = true
 drag_left_margin = 0.1
 drag_right_margin = 0.1
 
-[node name="HopHint" type="Label" parent="."]
-offset_left = 180.0
-offset_top = 120.0
-offset_right = 740.0
-offset_bottom = 160.0
+[node name="JumpHints" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="HopHint" type="Label" parent="JumpHints"]
+offset_left = 230.0
+offset_top = 140.0
+offset_right = 610.0
+offset_bottom = 180.0
+mouse_filter = 2
 theme_override_font_sizes/font_size = 28
 text = "Tap jump for a small hop"
 horizontal_alignment = 1
+theme_override_constants/outline_size = 8
 theme_override_colors/font_color = Color(1, 0.95686275, 0.8784314, 1)
+theme_override_colors/font_outline_color = Color(0.078431375, 0.047058824, 0.078431375, 1)
 script = ExtResource("palette_color")
 role = "text"
+outline_role = "outline"
 
-[node name="HoldHint" type="Label" parent="."]
-offset_left = 1020.0
-offset_top = 120.0
-offset_right = 1580.0
-offset_bottom = 160.0
+[node name="HoldHint" type="Label" parent="JumpHints"]
+offset_left = 710.0
+offset_top = 140.0
+offset_right = 1090.0
+offset_bottom = 180.0
+mouse_filter = 2
 theme_override_font_sizes/font_size = 28
 text = "Hold jump to go high"
 horizontal_alignment = 1
+theme_override_constants/outline_size = 8
 theme_override_colors/font_color = Color(1, 0.95686275, 0.8784314, 1)
+theme_override_colors/font_outline_color = Color(0.078431375, 0.047058824, 0.078431375, 1)
 script = ExtResource("palette_color")
 role = "text"
+outline_role = "outline"
 
 [node name="PlayerSpawn" type="Marker2D" parent="."]
 position = Vector2(64, 640)

@@ -30,7 +30,7 @@ func _run() -> void:
 		_check_scene(path)
 	_check_coin()
 	var game = MAIN.instantiate()
-	_check_backgrounds(game.REPLAY_LEVELS)
+	_check_level_visuals(game.REPLAY_LEVELS)
 	await _check_switching(game)
 	game.free()
 	for issue in issues:
@@ -121,8 +121,8 @@ func _check_coin() -> void:
 		issues.append("%s Sprite2D: gradient should be coin, coin, coin_rim, coin_rim, faded coin_rim" % COIN_SCENE)
 	coin.free()
 
-# Every level shows its palette's background, behind the level and unable to touch anything.
-func _check_backgrounds(roster: Array) -> void:
+# Every level keeps its scenery behind the course and its spike tips visible.
+func _check_level_visuals(roster: Array) -> void:
 	for script: GDScript in ROLE_SCRIPTS:
 		for role in script.get_script_constant_map().get("ROLES", []):
 			if not Palette.has_role(role):
@@ -142,7 +142,51 @@ func _check_backgrounds(roster: Array) -> void:
 			issues.append("%s: background should be a CanvasLayer behind the level" % path)
 		elif not background.find_children("*", "CollisionObject2D", true, false).is_empty():
 			issues.append("%s: background scenery must not collide or hurt" % path)
+		for spikes in level.find_children("*", "Area2D", true, false):
+			if spikes.scene_file_path == "res://scenes/hazards/spikes.tscn":
+				_check_spike_tips(spikes, path)
 		level.free()
+
+# Check the colored points at the scale used in the course, including the tiny floor spikes.
+func _check_spike_tips(spikes: Area2D, path: String) -> void:
+	var tips := spikes.get_node_or_null("Tips") as Polygon2D
+	if not tips or tips.get("role") != "spike_tip" or not tips.visible or tips.polygons.size() != 4:
+		issues.append("%s: %s needs four visible spike tips" % [path, spikes.name])
+		return
+	for triangle in tips.polygons:
+		if triangle.size() != 3:
+			issues.append("%s: %s needs triangular spike tips" % [path, spikes.name])
+			return
+		var bounds := Rect2(tips.polygon[triangle[0]], Vector2.ZERO)
+		for point in triangle:
+			bounds = bounds.expand(tips.polygon[point])
+		var size := (tips.global_transform * bounds).size.round()
+		if size.x < 6 or size.y < 8:
+			issues.append("%s: %s tip smaller than 6 × 8 pixels" % [path, spikes.name])
+			return
+
+func _check_cave(background: CanvasLayer) -> void:
+	# Sample peak glow and a new drop without waiting for a random drip.
+	background._process(background.pulse_time / 4.0)
+	var cracks: Node2D = background.get_node("Cracks")
+	if cracks.modulate.v <= 0.0 or cracks.modulate.v > 0.55:
+		issues.append("Decorative cracks should stay visible and dimmer than spike tips at peak glow")
+	var globs := background.get_node("Globs")
+	var count := globs.get_child_count()
+	background._drip()
+	if globs.get_child_count() != count + 1:
+		issues.append("Expected one decorative drip")
+		return
+	var drip: ColorRect = globs.get_child(-1)
+	var opacity := drip.modulate.a
+	if drip.color != Palette.of("magma_glow") or opacity <= 0.0 or opacity > 0.5 or drip.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+		issues.append("Cave drips should be translucent amber scenery that ignores input")
+	# Tiny movements must accumulate even if each frame advances less than half a pixel.
+	var start_y := drip.position.y
+	for frame in range(60):
+		background._process(1.0 / 240.0)
+	if drip.position.y <= start_y or drip.modulate.a >= opacity:
+		issues.append("Cave drips should fall and fade even at 240 fps")
 
 # Play a daybreak level, then an ember one, then the daybreak one again in the same game.
 func _check_switching(game: Node) -> void:
@@ -157,6 +201,8 @@ func _check_switching(game: Node) -> void:
 				break
 		await process_frame
 		var palette: String = game.current_level.palette
+		if palette == "ember":
+			_check_cave(game.current_level.get_node("Background"))
 		var checks := {
 			"spikes": [_first_with_role(game.current_level, "spike"), "spike"],
 			"spike tips": [_first_with_role(game.current_level, "spike_tip"), "spike_tip"],

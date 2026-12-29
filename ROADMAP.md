@@ -7,17 +7,17 @@ Last reviewed 2026-12-29 against the ten-level build. This is the single list of
 - **Campaign** — Learn movement, jump timing and spikes, climb above rising magma, cross crumbling platforms and escape the moving wall. All ten stages support replay after completion.
 - **Keyboard menus** — Escape opens pause on Resume. Reset and replay work without a mouse. The picker skips locked levels and restores focus when leaving. [Smoke tests](tests/smoke.gd) send key presses and releases through pause, Game Over and campaign completion. See [controls](README.md#play).
 - **Heroic Pixel** — Daybreak sky on 1–5, Ember cave on 6–10, outlined hero, two-tone spikes and a bronze climb badge.
+- **Scenery in motion** — Both Level 6 jump hints stay in view from spawn through the pit. Larger hot tips distinguish spikes from dim amber cave cracks and drips. The red magma wall and hazard hitboxes are unchanged. [Palette checks](tests/palette.gd) cover scaled tips, peak glow and falling drops. [Smoke tests](tests/smoke.gd) check the hints at spawn and on approach to the big step.
 - **Development** — [Isolated playtests and checks](README.md#daily-commands) cover the campaign order, replay menu, all nine coin gates, resets, rejected destinations, palette changes and a full climb and chase. Automated routes mix player inputs and constructed test situations.
 - **Integration** — The ten-level campaign and Heroic Pixel scenery share the same build. Check the [Linux validation runs on main](https://github.com/hubofaxel/project_the_game/actions/workflows/validate.yml?query=branch%3Amain) for the revision being shared.
 
-**Local verification · 2026-12-29** — Godot 4.7.2 passed the real-time suite and a clean import with fixed-step checks. The run covered 234 smoke assertions, 18 door scenarios and 132 tagged nodes. Windowed checks confirmed that the focus highlight follows keyboard navigation and the menu buttons still accept clicks. Physical controller input and a packaged build remain unverified.
+**Local verification · 2026-12-29** — Godot 4.7.2 passed the fixed-step and real-time suites with 245 smoke assertions, 18 door scenarios and 132 tagged nodes. Windowed playtests at 1280 × 720 used scripted jumps to collect all 14 coins across Levels 6, 9 and 10 and reach their exits. Both hints stayed clear of the cracks. The roof coin, small spikes and moving wall stood out through the glow cycle. Keyboard focus and mouse clicks were also checked in a window. Physical controller input and a packaged build remain unverified.
 
 ## Next checks
 
 | Priority | Work still open | Evidence that closes it |
 | --- | --- | --- |
-| 1 | **Scenery in motion.** At 1280 × 720 the Level 6 hold hint starts partly offscreen and becomes fully visible before the big step. A glowing crack crosses the earlier hop hint as the camera moves. | Run `python3 tools/dev.py playtest 6`, then 9 and 10. Check hint readability while moving and whether a player can tell a safe drip from a lethal tip or wall at speed. Bring any visual changes to the director. |
-| 2 | **Controller coverage.** Movement and jump have pad bindings. Level 5's start action binds only E. | Record the device and first blocked action through movement, jumping, the climb switch and menus. Director decides whether a controller-only route is a goal and which button should start the climb. |
+| 1 | **Controller coverage.** Movement and jump have pad bindings. Level 5's start action binds only E. | With a physical pad, run `python3 tools/dev.py playtest 5`. Record the device and first blocked action through movement, jumping, the climb switch and menus. The director decides whether to support a controller-only route and which button should start the climb. |
 
 ## Before extending these systems
 

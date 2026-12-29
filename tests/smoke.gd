@@ -351,6 +351,9 @@ func _run() -> void:
 	await process_frame
 	check(landed >= steps.size() - 1 and game.current_level.level_name == "Level 6", "Full climb reaches summit and opens level six")
 	await check_level_six(game)
+	if game.current_level.level_name != "Level 7":
+		await _finish(game)
+		return
 	await check_level_seven(game)
 	await check_level_eight(game)
 	var nine: Button = levels.get_node("LevelRow/Nine")
@@ -434,6 +437,9 @@ func _run() -> void:
 	root.add_child(reopened)
 	check(reopened._has_beaten(0) and reopened._has_beaten(1) and reopened._has_beaten(2) and reopened._has_beaten(3) and reopened._has_beaten(4) and reopened._has_beaten(5) and reopened._has_beaten(6) and reopened._has_beaten(7) and reopened._has_beaten(8) and reopened._has_beaten(9), "Replay unlocks survive relaunch")
 	reopened.queue_free()
+	await _finish(game)
+
+func _finish(game: Node) -> void:
 	DirAccess.remove_absolute(game.progress_path)
 	game.queue_free()
 	await process_frame
@@ -550,30 +556,28 @@ func early_press_speed(player: PlayerController, fall_ticks: int, early: int, ho
 	Input.action_release("ui_up")
 	return speed
 
-## Level six: tap to hop under the spiked ceiling, then exit to level seven.
-## Layout is sampled from the scene so it can move.
+func _check_jump_hints(level: Node, where: String) -> void:
+	var bounds: Array[Rect2] = []
+	for hint_name in ["HopHint", "HoldHint"]:
+		var hint := level.find_child(hint_name, true, false) as Label
+		if hint == null:
+			check(false, "Level six needs " + hint_name)
+			return
+		var outline := hint.get_theme_constant("outline_size")
+		var box := hint.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, hint.size)
+		bounds.append(box.grow(outline))
+		check(hint.is_visible_in_tree() and not hint.text.is_empty() and root.get_visible_rect().encloses(bounds.back()),
+				"%s fits on screen %s" % [hint_name, where])
+		check(outline > 0 and hint.get("outline_role") == "outline", "%s has a dark text outline %s" % [hint_name, where])
+	check(not bounds[0].intersects(bounds[1]), "Jump hints stay separate " + where)
+
+## Level six: tap under the low ceilings and hold for the big step and pit.
 func check_level_six(game: Node) -> void:
 	var level = game.current_level
 	var coin_label = game.get_node("UI/CoinLabel")
 	check(coin_label.visible and coin_label.text == "Coins: 0/4", "Level six has four coins")
-	var spike: Node2D = level.get_node("Hazards/SmallSpikes1")
-	game.player.global_position = Vector2(spike.global_position.x - 300, 640)
-	game.player.velocity = Vector2.ZERO
 	await settle(game.player)
-	Input.action_press("ui_right")
-	var hopped := false
-	for frame in range(120):
-		if not hopped and game.player.global_position.x >= spike.global_position.x - 60:
-			press_jump()
-			hopped = true
-		elif hopped:
-			Input.action_release("ui_up")
-		await physics_frame
-		if game.current_level != level or game.player.global_position.x > spike.global_position.x + 100:
-			break
-	Input.action_release("ui_right")
-	Input.action_release("ui_up")
-	check(game.current_level == level and game.player.global_position.x > spike.global_position.x + 100, "Tapped hop clears a small spike under the low ceiling")
+	_check_jump_hints(level, "at spawn")
 
 	var ceiling_coin: Node2D = level.get_node("Collectibles/CorridorCoin")
 	game.player.global_position = Vector2(ceiling_coin.global_position.x, 640)
@@ -587,13 +591,31 @@ func check_level_six(game: Node) -> void:
 	Input.action_release("ui_up")
 	check(game.current_level != level and game.current_level.level_name == "Level 6", "Full jump under the low ceiling hits the spikes")
 
-	for coin in game.current_level.get_node("Collectibles").get_children():
-		game.player.global_position = coin.global_position
-		game.player.velocity = Vector2.ZERO
-		for frame in range(4):
-			await physics_frame
+	level = game.current_level
+	await settle(game.player)
+	var hazards: Node2D = level.get_node("Hazards")
+	var step: Node2D = level.get_node("Platforms/BigStep")
+	var corridor := [
+		[hazards.get_node("SmallSpikes1").global_position.x - 60, 1],
+		[hazards.get_node("SmallSpikes2").global_position.x - 60, 1],
+	]
+	var crossed := await run_jumps(game, corridor, left_of(step) - 160)
+	check(crossed, "Tapped hops clear the first spiked corridor")
+	if not crossed:
+		return
+	_check_jump_hints(level, "as the camera reaches the big step")
+	var course := [
+		[left_of(step) - 110, 60],
+		[right_of(step) - 40, 1],
+		[hazards.get_node("SmallSpikes3").global_position.x - 60, 1],
+		[hazards.get_node("PitSpikes1").global_position.x - 70, 60],
+	]
+	crossed = await run_jumps(game, course, level.get_node("Exit").global_position.x - 100)
+	check(crossed, "Held jumps clear the big step and pit")
+	if not crossed:
+		return
 	check(coin_label.text == "Coins: 4/4", "All level six coins can be picked up")
-	await touch_exit(game)
+	await _run_to_exit(game, "ui_right")
 	check(not paused and game.current_level.level_name == "Level 7", "Level six exit leads to level seven")
 
 ## Level seven: cracked blocks hold the player for their shake time, drop away,
@@ -965,13 +987,17 @@ func check_level_nine(game: Node) -> void:
 	]
 	check(await run_jumps(game, roof, level.get_node("Exit").global_position.x + 120, -1), "Held jumps cross the roof back to the exit")
 	check_coins(game, 5, 5, "Jumping the double spikes on the roof grabs the last coin")
-	Input.action_press("ui_left")
+	await _run_to_exit(game, "ui_left")
+	check(not paused and game.current_level.level_name == "Level 10", "Level nine's rooftop exit leads to level ten")
+
+func _run_to_exit(game: Node, action: String) -> void:
+	var level = game.current_level
+	Input.action_press(action)
 	for frame in range(60):
 		await physics_frame
 		if game.current_level != level:
 			break
-	Input.action_release("ui_left")
-	check(not paused and game.current_level.level_name == "Level 10", "Level nine's rooftop exit leads to level ten")
+	Input.action_release(action)
 
 ## Level ten, "Magma Run": the magma waits until the player sets off, then
 ## slides right and never stops. Touching it restarts the level. The course

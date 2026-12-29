@@ -15,8 +15,8 @@ const ROLES := ["cave_rock", "cave_rock_near", "magma_glow", "magma_glow_core"]
 @export_range(10.0, 600.0, 10.0, "suffix:px/s²") var glob_gravity: float = 160.0
 ## Seconds a glob takes to fade away completely.
 @export_range(0.2, 5.0, 0.1, "suffix:s") var glob_life: float = 1.6
-## A glob is 70% see-through-ish at most, so it reads as glow, not as an object.
-const GLOB_ALPHA := 0.7
+## Keep the amber drops and cracks dimmer than the hot spike tips and coins.
+const GLOB_ALPHA := 0.4
 const GLOB_SIZE := 8.0
 
 var _time := 0.0
@@ -30,7 +30,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	var glow := 0.8 + 0.2 * sin(_time * TAU / pulse_time)
+	var glow := 0.4 + 0.1 * sin(_time * TAU / pulse_time)
 	$Cracks.modulate = Color(glow, glow, glow, 1.0)
 	_wait -= delta
 	if _wait <= 0.0:
@@ -38,9 +38,9 @@ func _process(delta: float) -> void:
 		_drip()
 	for glob in _globs.duplicate():
 		var rect: ColorRect = glob.node
-		glob.speed += glob_gravity * delta
 		glob.age += delta
-		rect.position.y = roundf(rect.position.y + glob.speed * delta)
+		# Round only the displayed position so slow drops keep moving at high frame rates.
+		rect.position.y = roundf(glob.start_y + 0.5 * glob_gravity * glob.age * glob.age)
 		rect.modulate.a = GLOB_ALPHA * clampf(1.0 - glob.age / glob_life, 0.0, 1.0)
 		if glob.age >= glob_life:
 			rect.queue_free()
@@ -64,4 +64,4 @@ func _drip() -> void:
 	rect.position = (crack.position + lowest - rect.size / 2.0).round()
 	rect.modulate.a = GLOB_ALPHA
 	$Globs.add_child(rect)
-	_globs.append({"node": rect, "speed": 0.0, "age": 0.0})
+	_globs.append({"node": rect, "start_y": rect.position.y, "age": 0.0})

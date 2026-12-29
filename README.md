@@ -45,10 +45,10 @@ Use **playtest** to try a stage directly. It goes through Main, preserves the au
 | Suite | What it verifies |
 | --- | --- |
 | [Authoring](tests/level_authoring.gd) | Initial scene, replay order and badges, successor chain, terminal stage, spike connections and required bindings |
-| [Palette](tests/palette.gd) | Stored colors, roles, coin gradient, scenery for each replay level and live Daybreak → Ember → Daybreak switches |
+| [Palette](tests/palette.gd) | Stored colors, roles, coin gradient, spike tip sizes, cave glow and drip motion, scenery and live Daybreak → Ember → Daybreak switches |
 | [Loading](tests/level_load.gd) | Rejected replacements preserve the active attempt, retry works and old signals cannot affect the new stage |
 | [Progression](tests/progression.gd) | All nine coin gates, partial pickup and reset, entry after opening, final pickup inside the door, one completion and the correct saved unlock |
-| [Smoke](tests/smoke.gd) | Movement, jump timing, hazards, routes, saved unlocks and keyboard navigation through pause, reset, Game Over, completion and replay |
+| [Smoke](tests/smoke.gd) | Movement, jump timing, hazards, routes, Level 6 hint visibility, saved unlocks and keyboard navigation through pause, reset, Game Over, completion and replay |
 
 The keyboard regressions send key presses and releases through Godot and check focus and gameplay outcomes. Other checks also use direct pickups, repositioning and button signals. Use a windowed playtest to judge visibility.
 
@@ -58,9 +58,12 @@ Read the [level checklist](AIProjectDocs/GodotProjectStructure.md) for files to 
 
 - **Reset and replay** — Pick up a coin, reset, finish and replay twice. Look for one active player, a fresh coin set, a matching HUD and no delayed Game Over.
 - **Level 5** — Wait, start with E, lose to magma, then try the button and land on the summit. Look for the crown after the win.
+- **Level 6** — Read both hints at spawn. Tap over the small spikes, hold to climb the step and repeat through the second corridor and pit. Both lines should stay clear of the cracks as the camera moves.
 - **Level 8** — Hit the DuckExit spikes, then clear them cleanly.
 - **Level 9** — Drop through the skylight onto safe ground. Collect all five coins and return along the roof.
 - **Level 10** — Wait, leave the start, let the wall catch you, then finish. Open Levels → Back → Levels and replay. The wall should wait again.
+
+In the cave, check that the dim amber drips fall and fade behind the course. Hot spike tips, coins and the red wall should stand out even at the brightest point of the pulse.
 
 Record the scene, player action, expected and observed first contact, transition count, restored coins or visible menu as relevant. Include commands run and gaps.
 

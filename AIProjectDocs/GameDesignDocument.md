@@ -13,7 +13,7 @@ Move and vary jump height with the [current controls](../README.md#play). A pick
 | 3 | 4 | Clear the spikes. A hit returns every coin to its starting position. |
 | 4 | 6 | Traverse a scrolling course while the counter stays put. |
 | 5 · Magma Climb | — | Start the rise with E or the button, then land on the summit. The counter hides. The replay skull becomes a crown. |
-| 6 · Hop and Hold | 4 | Tap under the low ceiling, hold to clear the tall step and pit. |
+| 6 · Hop and Hold | 4 | Both jump hints stay in view for the two corridors. Tap under the low ceilings, hold to clear the tall step and pit. |
 | 7 · Crumble Bridge | 4 | Move before cracked platforms shake loose. Wait for them to return. |
 | 8 · The Crumbling Tower | 4 | Climb past ledge spikes and crumbling footholds without a magma chase. |
 | 9 · Over and Under | 5 | Go out below the roof and back over it. Falling through the skylight lands at a safe rest stop. |
@@ -29,7 +29,7 @@ Stage names here are design shorthand. The [replay menu](../scenes/main.tscn) us
 | One attempt at a time | A failed destination must leave the current player, HUD and unlocks intact. Late signals from a discarded attempt must have no effect. Save the completed stage, including the last one. | `48b9051`, `0435167`, [load test](../tests/level_load.gd) |
 | Menus work from the keyboard | Pause starts on Resume, a win offers Levels and Game Over offers Restart. Keep the highlight on usable buttons. Back returns to the control that opened the picker. | [Keyboard controls](../README.md#play), [key-event tests](../tests/smoke.gd) |
 | The route teaches the late stages | Over and Under replaced Trapdoor Run. Level 9 leads into 10. Both use the course and coins for guidance without in-level labels. Earlier endings are historical. | `b7a2ecc`, [route tests](../tests/smoke.gd) |
-| Heroic Pixel separates danger from decoration | Daybreak sky on 1–5 replaced the early Classic look. Ember cave on 6–10 is the starting point for new stages. Only the hero has a body outline. Dark triangles with hot tips are spikes. Magma uses the hazard color. Drips and clouds never collide. | `f3970d5`, `bf9c5c5`, [palette](../scripts/classes/palette.gd), [visual checks](../tests/palette.gd) |
+| Heroic Pixel separates danger from decoration | Daybreak sky on 1–5 replaced the early Classic look. Ember cave on 6–10 is the starting point for new stages. Only the hero has a body outline. Dark spikes have hot tips at least 6 × 8 pixels at 1280 × 720. Magma uses the hazard color. Cave cracks and falling drops stay dimmer than the tips. Drips and clouds never collide. | `f3970d5`, `bf9c5c5`, [palette](../scripts/classes/palette.gd), [visual checks](../tests/palette.gd) |
 
 ## Useful tuning experiments
 
