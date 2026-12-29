@@ -7,6 +7,7 @@ Last reviewed 2026-12-29 against the ten-level build. This is the single list of
 - **Campaign** — Learn movement, jump timing and spikes, climb above rising magma, cross crumbling platforms and escape the moving wall. All ten stages support replay after completion.
 - **Keyboard menus** — Escape opens pause on Resume. Reset and replay work without a mouse. The picker skips locked levels and restores focus when leaving. [Smoke tests](tests/smoke.gd) send key presses and releases through pause, Game Over and campaign completion. See [controls](README.md#play).
 - **Heroic Pixel** — Daybreak sky on 1–5, Ember cave on 6–10, outlined hero, two-tone spikes and a bronze climb badge.
+- **Doors and coins that stand out** — Coins and both door states have a rim in their own shade, and the locked door shows a padlock. Fill or rim reaches 3:1 contrast against the large sky and cave shapes. [Palette checks](tests/palette.gd) measure it. Collision areas are unchanged.
 - **Scenery in motion** — Both Level 6 jump hints stay in view from spawn through the pit. Larger hot tips distinguish spikes from dim amber cave cracks and drips. The red magma wall and hazard hitboxes are unchanged. [Palette checks](tests/palette.gd) cover scaled tips, peak glow and falling drops. [Smoke tests](tests/smoke.gd) check the hints at spawn and on approach to the big step.
 - **Development** — [Isolated playtests and checks](README.md#daily-commands) cover the campaign order, replay menu, all nine coin gates, resets, rejected destinations, palette changes and a full climb and chase. Automated routes mix player inputs and constructed test situations.
 - **Integration** — The ten-level campaign and Heroic Pixel scenery share the same build. Check the [Linux validation runs on main](https://github.com/hubofaxel/project_the_game/actions/workflows/validate.yml?query=branch%3Amain) for the revision being shared.
@@ -22,10 +23,6 @@ Last reviewed 2026-12-29 against the ten-level build. This is the single list of
 ## Questions for the director
 
 - **Keep the bigger spike tips?** The bright tips now fill the top half of each spike. The [Heroic Pixel](AIProjectDocs/GameDesignDocument.md#decisions-to-preserve) art plan called for only 2–3 bright pixels at each point. Bigger tips are easier to spot in the dark cave and are the recommended choice. Smaller tips leave the spikes darker and match the plan. The area that hurts is the same either way. To decide, run `python3 tools/dev.py playtest 6` for the cave and `python3 tools/dev.py playtest 3` for the sky. If smaller wins, change `Tips` in [spikes](scenes/hazards/spikes.tscn) and the minimum tip size in the [palette checks](tests/palette.gd).
-
-## Seen but not decided
-
-- **Faint doors and coins** — Palette values give the locked exit about 2:1 contrast against the cave on 6–10. On the pale part of the Daybreak sky the open exit and coins drop to about 1.1:1. Large shapes usually need about 3:1. Look at these in a playtest before choosing a fix.
 
 ## Before extending these systems
 

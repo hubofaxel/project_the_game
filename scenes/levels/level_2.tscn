@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" uid="uid://cydsdxwi42pv" path="res://scripts/levels/level_base.gd" id="1_rjnmv"]
 
@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://scenes/levels/level_3.tscn" id="next"]
 [ext_resource type="Script" path="res://scripts/classes/palette_color.gd" id="palette_color"]
 [ext_resource type="PackedScene" path="res://scenes/backgrounds/daybreak_sky.tscn" id="background"]
+[ext_resource type="PackedScene" path="res://scenes/levels/exit_door.tscn" id="exit_door"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_e8g7t"]
 size = Vector2(1280, 40)
@@ -141,14 +142,7 @@ position = Vector2(0, -20)
 scale = Vector2(0.05, 1)
 shape = SubResource("RectangleShape2D_e8g7t")
 
-[node name="ColorRect" type="ColorRect" parent="Exit"]
-offset_left = -32.0
-offset_top = -40.0
-offset_right = 32.0
-color = Color(0.35686275, 0.2901961, 0.34117648, 1)
-script = ExtResource("palette_color")
-role = "exit_locked"
-
+[node name="ColorRect" parent="Exit" instance=ExtResource("exit_door")]
 
 [node name="LeftWall" parent="." instance=ExtResource("wall")]
 position = Vector2(6, 0)

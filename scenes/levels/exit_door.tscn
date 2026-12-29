@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/classes/palette_color.gd" id="palette_color"]
+
+[node name="ExitDoor" type="ColorRect"]
+offset_left = -28.0
+offset_top = -36.0
+offset_right = 28.0
+offset_bottom = -4.0
+color = Color(0.290196078431, 0.235294117647, 0.278431372549, 1)
+script = ExtResource("palette_color")
+role = "exit_locked"
+
+[node name="Rim" type="ColorRect" parent="."]
+show_behind_parent = true
+offset_left = -4.0
+offset_top = -4.0
+offset_right = 60.0
+offset_bottom = 36.0
+color = Color(0.658823529412, 0.576470588235, 0.635294117647, 1)
+script = ExtResource("palette_color")
+role = "exit_locked_rim"
+
+[node name="Padlock" type="Polygon2D" parent="."]
+position = Vector2(28, 16)
+color = Color(0.658823529412, 0.576470588235, 0.635294117647, 1)
+script = ExtResource("palette_color")
+role = "exit_locked_rim"
+polygon = PackedVector2Array(-12, 0, 12, 0, 12, 12, -12, 12, -8, -12, 8, -12, 8, -8, -8, -8, -8, -8, -4, -8, -4, 0, -8, 0, 4, -8, 8, -8, 8, 0, 4, 0)
+polygons = [PackedInt32Array(0, 1, 2, 3), PackedInt32Array(4, 5, 6, 7), PackedInt32Array(8, 9, 10, 11), PackedInt32Array(12, 13, 14, 15)]

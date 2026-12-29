@@ -12,6 +12,9 @@ extends RefCounted
 ##
 ## Spikes are always dark triangles (role "spike") with a hot tip ("spike_tip"); magma
 ## and other dangers that are not spikes use "hazard". Only the hero has an "outline".
+## Coins and exits carry a rim in their own shade instead ("coin_rim", "exit_open_rim",
+## "exit_locked_rim"): dark rims and the dark locked door show on the pale sky, bright
+## fills and the pale locked rim show in the cave.
 ##
 ## Give a ColorRect, Polygon2D, Line2D or Label the PaletteColor script and pick its
 ## role in the Inspector. When a level starts, every tagged node repaints with that
@@ -41,9 +44,11 @@ const THEMES := {
 		"spike": Color("#0d070b"),
 		"spike_tip": Color("#ff6a3d"),
 		"coin": Color("#ffd23f"),
-		"coin_rim": Color("#c47a12"),
-		"exit_locked": Color("#5b4a57"),
+		"coin_rim": Color("#653305"),
+		"exit_locked": Color("#4a3c47"),
+		"exit_locked_rim": Color("#a893a2"),
 		"exit_open": Color("#3ff0a8"),
+		"exit_open_rim": Color("#0b4a35"),
 		"player": Color("#45b8ff"),
 		"eyes": Color("#ffffff"),
 		"pupils": Color("#1f1420"),
@@ -72,9 +77,11 @@ const THEMES := {
 		"spike": Color("#4a0f1c"),
 		"spike_tip": Color("#ff6a4d"),
 		"coin": Color("#ffd23f"),
-		"coin_rim": Color("#c47a12"),
-		"exit_locked": Color("#5b4a57"),
+		"coin_rim": Color("#653305"),
+		"exit_locked": Color("#4a3c47"),
+		"exit_locked_rim": Color("#a893a2"),
 		"exit_open": Color("#3ff0a8"),
+		"exit_open_rim": Color("#0b4a35"),
 		"player": Color("#45b8ff"),
 		"eyes": Color("#ffffff"),
 		"pupils": Color("#1f1420"),
@@ -105,7 +112,9 @@ const THEMES := {
 		"coin": Color("#ffe27a"),
 		"coin_rim": Color("#b8741a"),
 		"exit_locked": Color.DIM_GRAY,
+		"exit_locked_rim": Color.LIGHT_GRAY,
 		"exit_open": Color.LIME_GREEN,
+		"exit_open_rim": Color.DARK_GREEN,
 		"player": Color(0.2, 0.6, 1),
 		"eyes": Color.WHITE,
 		"pupils": Color.BLACK,

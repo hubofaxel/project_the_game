@@ -45,7 +45,7 @@ Use **playtest** to try a stage directly. It goes through Main, preserves the au
 | Suite | What it verifies |
 | --- | --- |
 | [Authoring](tests/level_authoring.gd) | Initial scene, replay order and badges, successor chain, terminal stage, spike connections and required bindings |
-| [Palette](tests/palette.gd) | Stored colors, roles, coin gradient, spike tip sizes, cave glow and drip motion, scenery and live Daybreak → Ember → Daybreak switches |
+| [Palette](tests/palette.gd) | Stored colors, roles, coin and door contrast against the scenery, door states, coin gradient, spike tip sizes, cave glow and drip motion, scenery and live Daybreak → Ember → Daybreak switches |
 | [Loading](tests/level_load.gd) | Rejected replacements preserve the active attempt, retry works and old signals cannot affect the new stage |
 | [Progression](tests/progression.gd) | All nine coin gates, partial pickup and reset, entry after opening, final pickup inside the door, one completion and the correct saved unlock |
 | [Smoke](tests/smoke.gd) | Movement, jump timing, hazards, routes, Level 6 hint visibility, saved unlocks and keyboard navigation through pause, reset, Game Over, completion and replay |

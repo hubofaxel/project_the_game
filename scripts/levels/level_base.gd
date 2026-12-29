@@ -51,6 +51,8 @@ func binding_error(player: PlayerController) -> String:
 		return exit_error
 	if not get_node_or_null("Exit/ColorRect") is ColorRect:
 		return "Exit/ColorRect: expected ColorRect"
+	if not get_node_or_null("Exit/ColorRect/Rim") is ColorRect or not get_node_or_null("Exit/ColorRect/Padlock") is CanvasItem:
+		return "Exit/ColorRect: expected the Rim and Padlock from exit_door.tscn"
 	return ""
 
 func _contact_error(path: NodePath, kind: StringName, player: PlayerController) -> String:
@@ -105,7 +107,10 @@ func _check_open_exit() -> void:
 			_on_exit_entered(body)
 
 func _update_exit() -> void:
-	$Exit/ColorRect.color = Palette.of("exit_open" if _has_all_coins() else "exit_locked", palette)
+	var role := "exit_open" if _has_all_coins() else "exit_locked"
+	$Exit/ColorRect.color = Palette.of(role, palette)
+	$Exit/ColorRect/Rim.color = Palette.of(role + "_rim", palette)
+	$Exit/ColorRect/Padlock.visible = not _has_all_coins()
 
 func _on_exit_entered(body: Node2D) -> void:
 	if restarting or completed or not _has_all_coins():

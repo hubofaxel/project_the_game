@@ -4,6 +4,15 @@ extends SceneTree
 
 const PALETTE_COLOR := preload("res://scripts/classes/palette_color.gd")
 const COIN_SCENE := "res://scenes/collectibles/coin.tscn"
+const DOOR_SCENE := "res://scenes/levels/exit_door.tscn"
+## The large scenery shapes a coin or door can be seen against in each palette.
+const SCENERY := {
+	"daybreak": ["backdrop", "sky_low", "sun", "sun_halo", "cloud", "cloud_shade"],
+	"ember": ["backdrop", "cave_rock", "cave_rock_near"],
+}
+## Each fill and its rim. One of the pair must reach MIN_CONTRAST on every scenery color.
+const RIMMED := {"coin": "coin_rim", "exit_open": "exit_open_rim", "exit_locked": "exit_locked_rim"}
+const MIN_CONTRAST := 3.0
 const MAIN := preload("res://scenes/main.tscn")
 ## Heroic Pixel: only the hero wears an outline.
 const OUTLINED_SCENE := "res://scenes/characters/player.tscn"
@@ -29,6 +38,8 @@ func _run() -> void:
 	for path in _scene_paths("res://scenes"):
 		_check_scene(path)
 	_check_coin()
+	_check_contrast()
+	_check_door()
 	var game = MAIN.instantiate()
 	_check_level_visuals(game.REPLAY_LEVELS)
 	await _check_switching(game)
@@ -119,7 +130,46 @@ func _check_coin() -> void:
 			Palette.of("coin_rim", Palette.DEFAULT), Palette.of("coin_rim", Palette.DEFAULT), rim_fade])
 	if colors != expected:
 		issues.append("%s Sprite2D: gradient should be coin, coin, coin_rim, coin_rim, faded coin_rim" % COIN_SCENE)
+	elif (texture.gradient.offsets[3] - texture.gradient.offsets[2]) * texture.width / 2.0 < 2.0:
+		issues.append("%s Sprite2D: the solid rim should be at least 2 pixels wide" % COIN_SCENE)
 	coin.free()
+
+# WCAG contrast ratio: 1 is identical, 21 is black on white. Large shapes need about 3.
+func _contrast(a: Color, b: Color) -> float:
+	var lights := [a, b].map(func(color: Color) -> float:
+		var linear := color.srgb_to_linear()
+		return 0.2126 * linear.r + 0.7152 * linear.g + 0.0722 * linear.b)
+	return (lights.max() + 0.05) / (lights.min() + 0.05)
+
+func _check_contrast() -> void:
+	for palette: String in SCENERY:
+		for fill: String in RIMMED:
+			var fill_color := Palette.of(fill, palette)
+			var rim_color := Palette.of(RIMMED[fill], palette)
+			if _contrast(fill_color, rim_color) < MIN_CONTRAST:
+				issues.append("%s: %s and its rim blend together" % [palette, fill])
+			for scenery: String in SCENERY[palette]:
+				var behind := Palette.of(scenery, palette)
+				var best := maxf(_contrast(fill_color, behind), _contrast(rim_color, behind))
+				if best < MIN_CONTRAST:
+					issues.append("%s: %s reaches only %.1f:1 against %s" % [palette, fill, best, scenery])
+
+# The rim must stay wide enough to see, inside the door's original 64 × 40 pixels.
+func _check_door() -> void:
+	var door := (load(DOOR_SCENE) as PackedScene).instantiate() as ColorRect
+	var rim: ColorRect = door.get_node("Rim")
+	var outer := Rect2(door.position + rim.position, rim.size)
+	if outer != Rect2(-32, -40, 64, 40) or outer.grow(-4.0) != Rect2(door.position, door.size) or not rim.show_behind_parent:
+		issues.append("%s: expected a 64 × 40 door with a 4 pixel rim behind it" % DOOR_SCENE)
+	door.free()
+
+# The level repaints the whole door when its last coin is collected.
+func _check_door_state(level: Node, state: String, where: String) -> void:
+	var door: ColorRect = level.get_node("Exit/ColorRect")
+	if door.color != Palette.of(state, level.palette) or door.get_node("Rim").color != Palette.of(state + "_rim", level.palette):
+		issues.append("%s: door should show %s with its rim" % [where, state])
+	if door.get_node("Padlock").visible != (state == "exit_locked"):
+		issues.append("%s: only a locked door shows its padlock" % where)
 
 # Every level keeps its scenery behind the course and its spike tips visible.
 func _check_level_visuals(roster: Array) -> void:
@@ -142,6 +192,9 @@ func _check_level_visuals(roster: Array) -> void:
 			issues.append("%s: background should be a CanvasLayer behind the level" % path)
 		elif not background.find_children("*", "CollisionObject2D", true, false).is_empty():
 			issues.append("%s: background scenery must not collide or hurt" % path)
+		var door := level.get_node_or_null("Exit/ColorRect")
+		if door != null and door.scene_file_path != DOOR_SCENE:
+			issues.append("%s: the exit should use %s" % [path, DOOR_SCENE])
 		for spikes in level.find_children("*", "Area2D", true, false):
 			if spikes.scene_file_path == "res://scenes/hazards/spikes.tscn":
 				_check_spike_tips(spikes, path)
@@ -220,6 +273,11 @@ func _check_switching(game: Node) -> void:
 				shown = node.get("color")
 			if shown != expected:
 				issues.append("Level %d (%s): %s shows %s, expected %s" % [number, palette, what, shown, expected])
+		var level: Node = game.current_level
+		_check_door_state(level, "exit_locked", "Level %d before its coins" % number)
+		for coin in level.get_node("Collectibles").get_children():
+			coin.collect()
+		_check_door_state(level, "exit_open", "Level %d after its coins" % number)
 	if FileAccess.file_exists(game.progress_path):
 		DirAccess.remove_absolute(game.progress_path)
 
